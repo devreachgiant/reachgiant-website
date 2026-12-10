@@ -18,9 +18,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 /* Header */
 .top{position:relative;z-index:6}
 .top .wrap{height:88px;display:flex;align-items:center;justify-content:space-between;gap:20px}
-.logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font:700 24px/1 var(--font-display);letter-spacing:-.03em}
+.logo{flex-shrink:0;display:inline-flex;align-items:center;gap:10px;text-decoration:none;font:700 24px/1 var(--font-display);letter-spacing:-.03em}
 .logo .wm{height:30px;width:177px;color:#fff;display:block}
-.nav{display:flex;gap:clamp(18px,2.6vw,40px)}
+.nav{display:flex;justify-content:space-between;gap:8px;flex:0 1 640px;min-width:0;white-space:nowrap}
 .nav a{text-decoration:none;font-size:14px;font-weight:500;letter-spacing:.02em;text-transform:uppercase;color:#E6E6E1;transition:color .2s}
 .nav a:hover,.nav a[aria-current]{color:var(--redt)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:56px;padding:0 28px;border-radius:999px;font:600 16px/1 var(--font-body);text-decoration:none;border:2px solid transparent;cursor:pointer;transition:background .2s,transform .2s,border-color .2s;white-space:nowrap}
@@ -31,7 +31,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .btn-line:hover{border-color:var(--ink)}
 .btn-white{background:#fff;color:#111}
 .btn-white:hover{transform:translateY(-2px)}
-.top .btn{min-height:48px;padding:0 22px;font-size:15px}
+.top .btn{flex-shrink:0;min-height:48px;padding:0 22px;font-size:15px}
 .menu{display:none;position:relative}
 .menu summary{list-style:none;cursor:pointer;width:48px;height:48px;border-radius:50%;background:#1E1E1E;display:grid;place-items:center}
 .menu summary::-webkit-details-marker{display:none}
@@ -39,7 +39,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .menu ul{position:absolute;right:0;top:58px;background:#161616;border:1px solid var(--line);border-radius:18px;padding:10px;min-width:230px;display:grid;box-shadow:0 30px 60px -20px #000}
 .menu a{display:block;padding:12px 14px;border-radius:10px;text-decoration:none;font-weight:500}
 .menu a:hover{background:#222}
-@media (max-width:1000px){.nav{display:none}.menu{display:block}.top-cta{display:none}}
+@media (max-width:1240px),(min-width:2601px){.nav{display:none}.menu{display:block}}
+@media (max-width:1000px){.top-cta{display:none}}
 /* Hero */
 .hero{position:relative;overflow:hidden;isolation:isolate;--ov:clamp(70px,9vw,150px)}
 .hero::before{content:"";position:absolute;z-index:-1;right:-14vw;top:-8vw;width:72vw;height:72vw;border-radius:50%;background:radial-gradient(closest-side,rgba(217,31,15,.30),rgba(217,31,15,0))}

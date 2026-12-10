@@ -17,3 +17,6 @@ AddCharset utf-8 .html .css .js
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>
+
+# Never serve the git history folder
+RedirectMatch 404 /\.git

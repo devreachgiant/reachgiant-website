@@ -1,0 +1,27 @@
+# Netlify settings for the staging site (stage.reachgiant.com).
+# Plain HTML/CSS/JS site: there is nothing to build, Netlify serves this folder as it is.
+
+[build]
+  publish = "."
+  command = ""
+
+# Staging must stay out of search engines: every page and file is sent with
+# "noindex, nofollow". This lives here (not in the HTML) so the pages stay
+# clean if they are ever copied to the live site.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+# Project notes and the local Apache file are not part of the website.
+[[redirects]]
+  from = "/README.md"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/.htaccess"
+  to = "/404"
+  status = 404
+  force = true

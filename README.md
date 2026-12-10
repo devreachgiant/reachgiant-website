@@ -120,3 +120,18 @@ To switch to a different font, for example from Google Fonts:
 3. Save, then refresh the page with **Ctrl + F5**.
 
 Font sizes, weights and spacing stay as they are, so the headings and text keep the same hierarchy.
+
+## Publishing to the staging site
+
+Local folder → GitHub → Netlify → https://stage.reachgiant.com/
+
+1. Make your changes in this folder and check them at http://localhost/new-reachgiant/.
+2. Commit and push to the `website-redesign` branch:
+   ```
+   git add -A
+   git commit -m "Describe the change"
+   git push
+   ```
+3. Netlify sees the push and publishes it within about a minute (project `reachgiant-stage` in the Reachgiant team on the Dev account).
+
+Netlify only builds the `website-redesign` branch; pull-request previews are off. There is no build step: `netlify.toml` tells Netlify to serve this folder as it is, and sends `X-Robots-Tag: noindex, nofollow` on every page so search engines don't index the staging site.

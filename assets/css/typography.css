@@ -1,0 +1,28 @@
+/* =====================================================================
+   TYPOGRAPHY: the one place to set the website's fonts
+   ---------------------------------------------------------------------
+   Every page loads this file first, and every stylesheet (style.css,
+   about.css, work.css) and script (text-editor.js) uses the two
+   variables below instead of naming a font itself.
+
+   To change the font across the whole site:
+     1. Swap the Google Fonts address in the @import line for the new
+        font(s), with the weights listed below.
+     2. Change the font name in --font-body and/or --font-display.
+   Nothing else needs editing.
+
+   Weights in use:  body 400, 500, 600   display 600, 700, 800
+   ===================================================================== */
+
+/* 1. Load the fonts (needs internet; falls back to system fonts offline) */
+@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap");
+
+/* 2. Name the fonts */
+:root{
+  --font-body:Inter,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;    /* text, nav, buttons, labels */
+  --font-display:"Inter Tight",Inter,-apple-system,"Segoe UI",sans-serif;   /* headlines, big numbers, card titles */
+}
+
+/* 3. Apply them everywhere: buttons and form fields don't take the page font by default, so make them inherit it */
+body{font-family:var(--font-body)}
+button,input,select,textarea{font-family:inherit}

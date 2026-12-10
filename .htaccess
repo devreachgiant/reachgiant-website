@@ -1,0 +1,19 @@
+# ReachGiant website: Apache settings (used by XAMPP and most shared hosts)
+
+# Open index.html when someone visits the folder
+DirectoryIndex index.html
+
+# Don't list folder contents (e.g. /assets/) in the browser
+Options -Indexes
+
+# Correct file types
+AddType image/svg+xml .svg
+AddCharset utf-8 .html .css .js
+
+# Make the browser fetch fresh CSS/JS while you edit locally.
+# For the live server you can raise these to a week or more.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|css|js)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

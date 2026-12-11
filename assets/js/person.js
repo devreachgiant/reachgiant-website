@@ -43,8 +43,8 @@ if (cal) {
   document.querySelectorAll('a[href="#book"]').forEach(a => a.addEventListener('click', load));
 }
 
-/* "backed by Giant" pipeline: the four steps rise in one after another when it scrolls into view */
-const flow = document.querySelector('.mflow');
+/* "backed by Giant" scene: starts playing when it scrolls into view */
+const flow = document.querySelector('.mscene');
 if (flow) {
   const show = () => { if (flow.getBoundingClientRect().top < innerHeight * .82) { flow.classList.add('in'); removeEventListener('scroll', show); } };
   if (reduce) flow.classList.add('in');

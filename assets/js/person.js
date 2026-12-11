@@ -35,6 +35,12 @@ if (cal) {
     frame.src = cal.dataset.cal + '?embed_domain=' + encodeURIComponent(location.hostname || 'www.reachgiant.com') +
       '&embed_type=Inline&hide_gdpr_banner=1&primary_color=' + red;
   };
+  /* Calendly tells the page how tall its calendar is, so the frame grows to fit and never shows its own scrollbar */
+  addEventListener('message', e => {
+    if (e.source !== frame.contentWindow || !e.data || e.data.event !== 'calendly.page_height') return;
+    const h = parseInt(e.data.payload && e.data.payload.height, 10);
+    if (h > 300) { frame.style.height = h + 'px'; cal.style.minHeight = h + 'px'; }
+  });
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '600px 0px' });
     io.observe(cal);

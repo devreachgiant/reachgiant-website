@@ -40,6 +40,36 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .menu a{display:block;padding:12px 14px;border-radius:10px;text-decoration:none;font-weight:500}
 .menu a:hover{background:#222}
 @media (max-width:1000px){.nav{display:none}.menu{display:block}.top-cta{display:none}}
+/* ===== Phone menu: a full-width panel under the header, links slide in one by one, the burger turns into a cross ===== */
+@media (max-width:1000px){
+.menu{position:static}
+.menu summary{position:relative;z-index:3;transition:background .25s,transform .25s}
+.menu summary:active{transform:scale(.94)}
+.menu summary svg{display:none}
+.menu summary::before,.menu summary::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:2px;margin:-1px 0 0 -10px;border-radius:2px;background:#fff;transition:transform .35s var(--ease),background .25s}
+.menu summary::before{transform:translateY(-4px)}
+.menu summary::after{transform:translateY(4px)}
+.menu[open] summary{background:var(--red)}
+.menu[open] summary::before{transform:rotate(45deg)}
+.menu[open] summary::after{transform:rotate(-45deg)}
+.menu ul{left:14px;right:14px;top:84px;min-width:0;z-index:2;margin:0;padding:10px;gap:2px;list-style:none;border-radius:22px;background:rgba(20,20,20,.96);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.1);box-shadow:0 40px 80px -24px #000;transform-origin:top right;animation:mnPanel .4s var(--ease) both}
+.menu[open]::after{content:"";position:fixed;left:0;right:0;top:88px;bottom:0;z-index:1;background:rgba(0,0,0,.55);animation:mnFade .3s ease both}
+.menu li{animation:mnItem .45s var(--ease) both}
+.menu li:nth-child(1){animation-delay:.05s}.menu li:nth-child(2){animation-delay:.09s}.menu li:nth-child(3){animation-delay:.13s}.menu li:nth-child(4){animation-delay:.17s}.menu li:nth-child(5){animation-delay:.21s}.menu li:nth-child(6){animation-delay:.25s}.menu li:nth-child(7){animation-delay:.29s}.menu li:nth-child(8){animation-delay:.33s}.menu li:nth-child(9){animation-delay:.37s}
+.menu a{position:relative;display:flex;align-items:center;justify-content:space-between;padding:15px 16px;font-size:17px;transition:background .2s,padding .25s var(--ease),color .2s}
+.menu a::after{content:"";width:8px;height:8px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg);opacity:.35;transition:transform .25s var(--ease),opacity .2s}
+.menu a:hover,.menu a:active{background:#222;padding-left:22px}
+.menu a:hover::after{opacity:1;transform:translateX(3px) rotate(45deg)}
+.menu a[aria-current]{color:var(--redt);background:rgba(217,31,15,.1)}
+.menu li:last-child{margin-top:6px}
+.menu li:last-child a{justify-content:center;background:var(--red);color:#fff;font-weight:600;border-radius:999px;box-shadow:0 14px 34px -14px rgba(217,31,15,.9)}
+.menu li:last-child a::after{display:none}
+.menu li:last-child a:hover{background:var(--red2);padding-left:16px}
+}
+@keyframes mnPanel{from{opacity:0;transform:translateY(-10px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes mnItem{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes mnFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.menu ul,.menu li,.menu[open]::after{animation:none}.menu summary::before,.menu summary::after{transition:none}}
 /* Hero */
 .hero{position:relative;overflow:hidden;isolation:isolate;--ov:clamp(70px,9vw,150px)}
 .hero::before{content:"";position:absolute;z-index:-1;right:-14vw;top:-8vw;width:72vw;height:72vw;border-radius:50%;background:radial-gradient(closest-side,rgba(217,31,15,.30),rgba(217,31,15,0))}

@@ -46,3 +46,14 @@ if (main && !reduce) {
   addEventListener('scroll', check, { passive: true }); addEventListener('resize', check, { passive: true }); check();
 }
 }
+
+/* Phone menu: close it with Escape, by tapping outside it, or after choosing a link on the same page */
+{
+  const closeMenu = () => { const m = document.querySelector('details.menu[open]'); if (m) m.removeAttribute('open'); };
+  addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+  document.addEventListener('click', e => {
+    const m = document.querySelector('details.menu[open]');
+    if (!m) return;
+    if (!m.contains(e.target) || e.target === m || e.target.closest('a')) closeMenu();
+  });
+}

@@ -3,7 +3,7 @@
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* hero portrait leans toward the pointer */
-const vis = document.querySelector('.pvis, .mcall'), inner = vis && vis.querySelector('.pvis-in, .mcall-in');
+const vis = document.querySelector('.pvis, .mcall, .lb'), inner = vis && vis.querySelector('.pvis-in, .mcall-in, .lb-in');
 if (vis && inner && !reduce && matchMedia('(hover:hover) and (pointer:fine)').matches) {
   const hero = vis.closest('.hero');
   hero.addEventListener('pointermove', e => {
@@ -55,5 +55,13 @@ if (flow) {
   const show = () => { if (flow.getBoundingClientRect().top < innerHeight * .82) { flow.classList.add('in'); removeEventListener('scroll', show); } };
   if (reduce) flow.classList.add('in');
   else { addEventListener('scroll', show, { passive: true }); show(); }
+}
+
+/* Luke: the "walk away with" cards and the AI stack start playing when they scroll into view */
+const runEls = [...document.querySelectorAll('.lgain, .lstack')];
+if (runEls.length) {
+  const chk = () => runEls.forEach(el => { if (!el.classList.contains('in') && el.getBoundingClientRect().top < innerHeight * .85) el.classList.add('in'); });
+  if (reduce) runEls.forEach(el => el.classList.add('in'));
+  else { addEventListener('scroll', chk, { passive: true }); chk(); }
 }
 }

@@ -1,4 +1,4 @@
-/* Industries (industries.html): search over the industry cards, a glow that follows the pointer, cards that rise as their group scrolls into view, and the typing search card in the hero */
+/* Industries (industries.html): search over the industry tiles, a circle that grows from the pointer, tiles that rise as their group scrolls in, the detail sheet each tile opens, and the typing search card in the hero */
 (function(){
 var cards=[].slice.call(document.querySelectorAll('.ic')),groups=[].slice.call(document.querySelectorAll('.cg')),
  q=document.getElementById('q'),clr=document.getElementById('clr'),res=document.getElementById('cres'),empty=document.getElementById('empty'),
@@ -6,7 +6,7 @@ var cards=[].slice.call(document.querySelectorAll('.ic')),groups=[].slice.call(d
 var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches,term='';
 function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim()}
 
-/* ---- search: cards that don't match leave, the rest rise in again ---- */
+/* ---- search: tiles that don't match leave, the rest rise in again ---- */
 function search(){
  var n=0;
  groups.forEach(function(g){
@@ -26,22 +26,54 @@ function search(){
 }
 var t;
 q.addEventListener('input',function(){clr.hidden=!q.value;clearTimeout(t);t=setTimeout(function(){term=norm(q.value);search()},110)});
-q.addEventListener('keydown',function(e){if(e.key==='Enter'){term=norm(q.value);search();var f=grid.querySelector('.ic:not([hidden]) a');if(f&&term)f.focus()}});
+q.addEventListener('keydown',function(e){if(e.key==='Enter'){term=norm(q.value);search();var f=grid.querySelector('.ic:not([hidden]) .ic-open');if(f&&term)f.focus()}});
 clr.addEventListener('click',function(){q.value='';term='';search();q.focus()});
 try{var u=new URLSearchParams(location.search),q0=u.get('q');if(q0){q.value=q0;term=norm(q0);search()}}catch(e){}
 
-/* ---- the glow inside a card follows the pointer ---- */
-grid.addEventListener('pointermove',function(e){
- var c=e.target.closest('.ic');if(!c)return;
+/* ---- the dark circle on a tile grows out from where the pointer is ---- */
+function aim(e){
+ var c=e.target.closest&&e.target.closest('.ic');if(!c)return;
  var r=c.getBoundingClientRect();
  c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px');
-});
+}
+grid.addEventListener('pointerenter',aim,true);
+grid.addEventListener('pointermove',aim);
+grid.addEventListener('pointerleave',function(e){aim(e)},true);
 
-/* ---- each group draws its line and raises its cards as it scrolls into view ---- */
+/* ---- each group draws its line and raises its tiles as it scrolls into view ---- */
 if('IntersectionObserver' in window){
  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.1});
  groups.forEach(function(g){io.observe(g)});
 }else groups.forEach(function(g){g.classList.add('in')});
+
+/* ---- the detail sheet: a tile opens its own text (kept in a <template> inside it) ---- */
+var dlg=document.getElementById('dg'),main=document.getElementById('dg-main'),
+ dT=document.getElementById('dg-t'),dC=document.getElementById('dg-cat'),root=document.documentElement,from=null;
+function openSheet(card){
+ if(!dlg||typeof dlg.showModal!=='function')return;
+ var tpl=card.querySelector('.ic-tpl');if(!tpl)return;
+ from=card.querySelector('.ic-open');
+ dT.textContent=card.getAttribute('data-title');dC.textContent=card.getAttribute('data-cat');
+ main.innerHTML='';main.appendChild(tpl.content.cloneNode(true));main.scrollTop=0;
+ dlg.classList.remove('closing');root.classList.add('dg-open');dlg.showModal();
+}
+function shut(){
+ dlg.classList.remove('closing');dlg.close();root.classList.remove('dg-open');
+ if(from&&document.contains(from))from.focus({preventScroll:true});
+}
+function closeSheet(){
+ if(!dlg.open||dlg.classList.contains('closing'))return;
+ if(reduce){shut();return}
+ dlg.classList.add('closing');
+ setTimeout(shut,260);
+}
+if(dlg){
+ grid.addEventListener('click',function(e){var b=e.target.closest('.ic-open');if(b)openSheet(b.closest('.ic'))});
+ document.getElementById('dg-x').addEventListener('click',closeSheet);
+ dlg.addEventListener('click',function(e){if(e.target===dlg)closeSheet()});
+ dlg.addEventListener('cancel',function(e){e.preventDefault();closeSheet()});
+ dlg.addEventListener('close',function(){if(!dlg.open)root.classList.remove('dg-open')});
+}
 })();
 
 /* ---- hero: the search card types an industry, shows its three service pages, lights each one, then moves on ---- */
@@ -56,10 +88,11 @@ function visible(){return inview&&!document.hidden}
 async function ready(){while(!visible())await sleep(400)}
 function rows(name){
  res.innerHTML='';
- [].forEach.call(cards[name].querySelectorAll('a[data-s]'),function(l,k){
+ var svc=[];try{svc=JSON.parse(cards[name].getAttribute('data-svc'))}catch(e){}
+ svc.forEach(function(s,k){
   var li=document.createElement('li');li.style.setProperty('--k',k);
   li.innerHTML='<span><b></b><small></small></span><i>'+ARROW+'</i>';
-  li.querySelector('b').textContent=l.getAttribute('data-s');li.querySelector('small').textContent=l.getAttribute('data-t');
+  li.querySelector('b').textContent=s[0];li.querySelector('small').textContent=s[1];
   res.appendChild(li);
  });
 }

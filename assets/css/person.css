@@ -131,6 +131,7 @@
 
 /* ---------- Banner: a Zoom call that is already underway ---------- */
 .m2 .lead{max-width:31em}
+.m2 .hero-grid{margin-bottom:calc(var(--rad) + clamp(48px,6vw,96px))}
 .mcall{position:relative;z-index:2;justify-self:center;width:min(100%,540px);opacity:0;animation:stagein .9s var(--ease) .2s forwards;perspective:1100px}
 .mcall::before{content:"";position:absolute;inset:-12% -8%;background:radial-gradient(closest-side,rgba(239,59,42,.26),transparent 72%);filter:blur(10px);animation:mcglow 6s ease-in-out infinite;pointer-events:none}
 .mcall-in{position:relative;transform:rotateX(var(--ry,0deg)) rotateY(var(--rx,0deg));transform-style:preserve-3d;transition:transform .6s var(--ease)}

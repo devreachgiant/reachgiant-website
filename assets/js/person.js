@@ -3,7 +3,7 @@
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* hero portrait leans toward the pointer */
-const vis = document.querySelector('.pvis, .mcall, .lb'), inner = vis && vis.querySelector('.pvis-in, .mcall-in, .lb-in');
+const vis = document.querySelector('.pvis, .mcall, .lh'), inner = vis && vis.querySelector('.pvis-in, .mcall-in, .lh-in');
 if (vis && inner && !reduce && matchMedia('(hover:hover) and (pointer:fine)').matches) {
   const hero = vis.closest('.hero');
   hero.addEventListener('pointermove', e => {
@@ -63,5 +63,19 @@ if (runEls.length) {
   const chk = () => runEls.forEach(el => { if (!el.classList.contains('in') && el.getBoundingClientRect().top < innerHeight * .85) el.classList.add('in'); });
   if (reduce) runEls.forEach(el => el.classList.add('in'));
   else { addEventListener('scroll', chk, { passive: true }); chk(); }
+}
+
+/* Luke: the three points are buttons. Picking one holds that layer lit; picking it again returns to the automatic cycle. */
+const ls = document.querySelector('.lstack');
+if (ls) {
+  const btns = [...ls.querySelectorAll('.ls-b')];
+  const pick = n => {
+    const off = ls.dataset.pick === String(n);
+    if (off) { delete ls.dataset.pick; ls.classList.remove('manual'); }
+    else { ls.dataset.pick = String(n); ls.classList.add('manual'); }
+    btns.forEach((b, i) => b.setAttribute('aria-pressed', !off && i + 1 === n ? 'true' : 'false'));
+  };
+  btns.forEach((b, i) => b.addEventListener('click', () => pick(i + 1)));
+  ls.querySelectorAll('.lp').forEach(g => g.addEventListener('click', () => pick(+g.dataset.n)));
 }
 }

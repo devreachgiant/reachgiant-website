@@ -88,7 +88,7 @@ if (ls) {
       const p = Math.max(0, Math.min(1, (vh * .85 - r.top) / (vh * .5 + r.height)));
       ls.style.setProperty('--sp', p.toFixed(3));
       if (ls.dataset.user) return;
-      ls.dataset.pick = String(p < .34 ? 3 : p < .67 ? 2 : 1);
+      ls.dataset.pick = String(p < .34 ? 1 : p < .67 ? 2 : 3);
       ls.classList.add('manual', 'scrolling');
       clearTimeout(idle);
       idle = setTimeout(() => { if (!ls.dataset.user) { ls.classList.remove('manual', 'scrolling'); delete ls.dataset.pick; } }, 1600);

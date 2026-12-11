@@ -6,9 +6,6 @@
 /* ---------- Hero ---------- */
 .phero .copy h1{font-size:clamp(44px,6vw,92px)}
 .phero .hero-grid{margin-bottom:clamp(40px,5vw,90px)}
-.pfacts{display:flex;flex-wrap:wrap;gap:8px}
-.pfacts li{display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border:1px solid var(--line);border-radius:999px;font-size:14px;color:#D8D8D3;background:rgba(20,20,20,.7)}
-.pfacts svg{width:16px;height:16px;color:var(--redt);flex:none}
 
 .pvis{position:relative;z-index:2;justify-self:center;width:min(100%,470px);aspect-ratio:4/5;opacity:0;animation:stagein .9s var(--ease) .2s forwards;perspective:1100px}
 .pvis-in{position:absolute;inset:0;transform:rotateX(var(--ry,0deg)) rotateY(var(--rx,0deg));transform-style:preserve-3d;transition:transform .6s var(--ease)}

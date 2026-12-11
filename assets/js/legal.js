@@ -1,10 +1,8 @@
-/* ===== Legal pages: reading progress, "On this page" tracking, section reveals, hero tilt ===== */
+/* ===== Legal pages: reading progress, current-section marker, section reveals, hero tilt ===== */
 {
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const doc = document.querySelector('.legal');
 const secs = [...document.querySelectorAll('.lsec')];
-const links = [...document.querySelectorAll('.toc a')];
-const ind = document.querySelector('.toc .ind');
 const bar = document.querySelector('.lprog');
 
 /* reading progress: 0 at the top of the document, 1 at its end */
@@ -17,7 +15,7 @@ function progress() {
   bar.style.setProperty('--p', p.toFixed(4));
 }
 
-/* the section nearest the top third of the window is "current" */
+/* the section nearest the top third of the window is "current" (its red marker lights up) */
 let current = -1;
 function spy() {
   const line = innerHeight * .33;
@@ -26,19 +24,6 @@ function spy() {
   if (i === current) return;
   current = i;
   secs.forEach((s, k) => s.classList.toggle('on', k === i));
-  links.forEach((a, k) => {
-    a.classList.toggle('on', k === i);
-    if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-  });
-  const a = links[i];
-  if (!a) return;
-  if (ind && ind.offsetParent) {
-    ind.style.setProperty('--y', a.offsetTop + 'px');
-    ind.style.setProperty('--h', a.offsetHeight + 'px');
-  }
-  /* on phones the list is a sideways row: keep the current item in view */
-  const row = a.closest('ol');
-  if (row && row.scrollWidth > row.clientWidth) row.scrollTo({ left: a.offsetLeft - 16, behavior: reduce ? 'auto' : 'smooth' });
 }
 
 addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { progress(); spy(); }); } }, { passive: true });

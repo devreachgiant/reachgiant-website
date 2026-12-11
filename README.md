@@ -26,8 +26,11 @@ New Reachgiant/
 ├── locations.html             Areas we serve: animated California map, search and filter for every city, the city cards
 ├── industries.html            Industries we serve: a search card that types an industry in the hero, then a heading ("Industry", as on the live site) and a flat grid of industry cards in the live site's order. Each card has a summary, a line from the live page, its three service pages as rows, and a Learn more button that opens the full text and a "Where AI fits" note
 ├── industries/                One page per industry and service (97 pages, e.g. `industries/meta-ads-for-clinics.html`, address `/industries/meta-ads-for-clinics` as on the live site). All use `assets/css/industry.css` and `assets/js/industry.js`
+    > **Not on the staging site.** `netlify.toml` answers every `/industries` address with the 404 page, and the footer's Industry link goes to reachgiant.com/industry. The files stay here and still open locally.
 ├── locations/                One page per city and city service (109 pages, e.g. `locations/san-diego.html`, address `/locations/san-diego`). They use the shared header and footer from `assets/js/site-layout.js` and the booking popup; their styles are in `assets/css/location.css`
 ├── contact.html               Contact page: message form, booking calendar, FAQ
+├── pricing.html               Pricing page: plan builder for Growth Marketing, Outbound Sales, Websites & Branding and AI Systems (prices are set at the top of `assets/js/pricing.js`). It has the shared header but no shared footer
+├── 404.html                   Page shown for any address that does not exist: animated "4 0 4", a short site-search log and links to popular pages
 ├── book-meeting.html          Book a meeting page: self-playing booking scene, the team, the 45-minute plan, calendar, FAQ
 ├── privacy-policy.html        Privacy policy (live wording), with a contents list that follows your scroll
 ├── terms-and-conditions.html  Terms and conditions (live wording), same layout as the privacy policy
@@ -50,6 +53,8 @@ New Reachgiant/
     │   ├── industry.css       The one stylesheet for every page in `industries/` (all rules start with `.ip`). The hero picture is a light mock-up by service (Meta Ads: a social ad, SEO: a search with an AI answer, Web Design: a site building itself); each page sets its industry name, icon, search and button text in its HTML, and `v1` to `v4` on `.ip-scene` picks the background pattern and layout
     │   ├── location.css       The one stylesheet for every page in `locations/` (header and footer come from `style.css`)
     │   ├── contact.css        Extra styles used only on the Contact page
+    │   ├── pricing.css        Extra styles used only on the Pricing page
+    │   ├── not-found.css      Extra styles used only on the 404 page
     │   ├── legal.css          Styles shared by the Privacy policy and Terms pages
     │   ├── book.css           Extra styles used only on the Book a meeting page
     │   └── person.css         Styles shared by the Luke and Matthew booking pages
@@ -70,6 +75,8 @@ New Reachgiant/
     │   ├── locations.js       Areas we serve only: search, region and service filters, map buttons, hero numbers
     │   ├── industries.js      Industries only: cards that animate in as you scroll, the sheet the Learn more button opens, and the typing search card in the hero
     │   ├── industry.js        Single industry pages: rise-in on scroll, process line, FAQ, hero pointer tilt, and the intro video (loads only when play is pressed)
+    │   ├── pricing.js         Pricing page only: the plan builder, plan tabs, website packages, steps, FAQ and reveal on scroll
+    │   ├── not-found.js       404 page only: the typed site-search log, stars and the pointer effect
     │   └── booking-popup.js   Opens the Calendly booking window from any "Book a call" button
     └── images/
         ├── favicon.svg        Browser tab icon (the R mark)

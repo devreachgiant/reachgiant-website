@@ -42,7 +42,7 @@ const SITE = {
         ['Our story',    'about'],
         ['Testimonials', 'reviews'],
         ['Location',     'locations'],
-        ['Industry',     'industries'],
+        ['Industry',     'https://www.reachgiant.com/industry'],
       ]],
       ['Our services', [
         ['SEO and AI search', 'https://www.reachgiant.com/services/seo'],

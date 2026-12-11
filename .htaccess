@@ -48,5 +48,10 @@ AddCharset utf-8 .html .css .js
   RewriteRule ^(.+?)/?$ $1.html [L]
 </IfModule>
 
+# Page shown for addresses that do not exist (404.html).
+# The path starts at the web server's root: /new-reachgiant/ is the XAMPP folder.
+# On a host where the site sits at the root, change it to /404.html.
+ErrorDocument 404 /new-reachgiant/404.html
+
 # Never serve the git history folder
 RedirectMatch 404 /\.git

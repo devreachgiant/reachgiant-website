@@ -19,7 +19,7 @@ const SITE = {
     ['Services',     'services'],
     ['Work',         'work'],
     ['About',        'about'],
-    ['Meet us',      'https://www.reachgiant.com/meet-us'],
+    ['Meet us',      'contact'],
     ['Client login', 'https://giant.reachgiant.com'],
   ],
 

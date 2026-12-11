@@ -65,17 +65,36 @@ if (runEls.length) {
   else { addEventListener('scroll', chk, { passive: true }); chk(); }
 }
 
-/* Luke: the three points are buttons. Picking one holds that layer lit; picking it again returns to the automatic cycle. */
+/* Luke: the three points are buttons. Picking one holds that layer lit; picking it again returns to the automatic cycle.
+   While the page is being scrolled the stack follows the scroll instead: the layers pull apart and the lit layer moves up it
+   (data, then AI, then person). A moment after scrolling stops, the automatic cycle takes over again, unless a layer was picked. */
 const ls = document.querySelector('.lstack');
 if (ls) {
   const btns = [...ls.querySelectorAll('.ls-b')];
+  const sync = () => btns.forEach((b, i) => b.setAttribute('aria-pressed', ls.dataset.user && ls.dataset.pick === String(i + 1) ? 'true' : 'false'));
   const pick = n => {
-    const off = ls.dataset.pick === String(n);
-    if (off) { delete ls.dataset.pick; ls.classList.remove('manual'); }
-    else { ls.dataset.pick = String(n); ls.classList.add('manual'); }
-    btns.forEach((b, i) => b.setAttribute('aria-pressed', !off && i + 1 === n ? 'true' : 'false'));
+    if (ls.dataset.user && ls.dataset.pick === String(n)) { delete ls.dataset.user; delete ls.dataset.pick; ls.classList.remove('manual'); }
+    else { ls.dataset.user = '1'; ls.dataset.pick = String(n); ls.classList.add('manual'); }
+    sync();
   };
   btns.forEach((b, i) => b.addEventListener('click', () => pick(i + 1)));
   ls.querySelectorAll('.lp').forEach(g => g.addEventListener('click', () => pick(+g.dataset.n)));
+
+  if (!reduce) {
+    let idle = 0;
+    const follow = () => {
+      const r = ls.getBoundingClientRect(), vh = innerHeight;
+      if (r.bottom < 0 || r.top > vh) return;
+      const p = Math.max(0, Math.min(1, (vh * .85 - r.top) / (vh * .5 + r.height)));
+      ls.style.setProperty('--sp', p.toFixed(3));
+      if (ls.dataset.user) return;
+      ls.dataset.pick = String(p < .34 ? 3 : p < .67 ? 2 : 1);
+      ls.classList.add('manual', 'scrolling');
+      clearTimeout(idle);
+      idle = setTimeout(() => { if (!ls.dataset.user) { ls.classList.remove('manual', 'scrolling'); delete ls.dataset.pick; } }, 1600);
+    };
+    addEventListener('scroll', follow, { passive: true });
+    follow();
+  }
 }
 }

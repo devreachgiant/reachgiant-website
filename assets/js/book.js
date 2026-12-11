@@ -17,22 +17,20 @@ if (hero && tilt && !reduce && matchMedia('(hover:hover)').matches) {
 }
 
 /* team cards and steps appear as they come into view; the cards also follow the pointer with a soft light */
-const seen = $$('.bm-row, .bstep, .bcal-wrap');
+const seen = $$('.bt-card, .bstep, .bcal-wrap');
 if ('IntersectionObserver' in window && !reduce) {
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
   seen.forEach(el => io.observe(el));
 } else seen.forEach(el => el.classList.add('in'));
 
-/* the red line beside the team fills as you scroll down the three people */
-const rows = $('#bmRows');
-if (rows) {
-  const fill = () => {
-    const r = rows.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, (innerHeight * 0.6 - r.top) / r.height));
-    rows.style.setProperty('--p', p.toFixed(3));
-  };
-  addEventListener('scroll', fill, { passive: true }); addEventListener('resize', fill, { passive: true }); fill();
-}
+/* a soft red light follows the pointer across each team card */
+$$('.bt-card').forEach(card => {
+  card.addEventListener('pointermove', e => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  });
+});
 
 /* "45 minutes": the ring fills and the steps light up as you scroll down the list */
 const plan = $('.bplan'), list = $('#bsteps'), cap = $('#bringCap');

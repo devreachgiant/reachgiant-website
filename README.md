@@ -35,6 +35,7 @@ New Reachgiant/
     ├── css/
     │   ├── typography.css     The website's fonts, set once for every page (see Changing the font)
     │   ├── style.css          Shared styles for every page: colours, type sizes, sections, animations
+    │   ├── page-motion.css    The scroll line, word-by-word headings and glows, shared by every page
     │   ├── about.css          Extra styles used only on the About page
     │   ├── work.css           Extra styles used only on the Our Work page
     │   ├── reviews.css        Extra styles used only on the Client reviews page
@@ -48,6 +49,7 @@ New Reachgiant/
     │   ├── page-content.js    Home only: the TEXT for cards, services, steps, reviews and FAQs (see below)
     │   ├── hero-3d-logo.js    The red 3D "R" in the hero (WebGL; drag to turn; all pages)
     │   ├── scroll-motion.js   Scroll reveals, card hover light, progress bars, About timeline (all pages)
+    │   ├── page-motion.js     Scroll line along the top, headings that rise word by word, slide-ins (all pages)
     │   ├── text-editor.js     Home only: the "Edit text" button (bottom-left)
     │   ├── work.js            Our Work only: project list, cards + filters, hero tilt, ROAS chart
     │   ├── reviews.js         Client reviews only: video stories, every written review, review slider, hero bento grid

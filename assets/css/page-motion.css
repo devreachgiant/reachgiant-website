@@ -1,0 +1,31 @@
+/* ===== Motion shared by every page (see assets/js/page-motion.js) ===== */
+@property --gx{syntax:"<percentage>";inherits:false;initial-value:80%}
+@property --gy{syntax:"<percentage>";inherits:false;initial-value:10%}
+
+/* the scroll line along the top */
+.pm-bar{position:fixed;z-index:60;left:0;top:0;width:100%;height:3px;background:linear-gradient(90deg,#EF3B2A,#FF8B7B);transform-origin:0 50%;transform:scaleX(var(--p,0));pointer-events:none;box-shadow:0 0 10px rgba(239,59,42,.7)}
+
+/* headings: words rise out of a mask */
+.hw{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}
+.hw>span{display:inline-block;transform:translateY(112%)}
+.hsplit.in .hw>span{transform:none;transition:transform .95s var(--ease);transition-delay:calc(var(--i) * 70ms)}
+
+/* things that slide in */
+.sl:not(.hsplit){opacity:0;translate:0 26px}
+.pcal.sl{translate:56px 0}
+.sl.in:not(.hsplit){opacity:1;translate:0 0;transition:opacity .9s var(--ease) .1s,translate 1s var(--ease) .1s}
+
+/* a soft red glow drifts behind every dark section */
+.band.dark{position:relative;isolation:isolate}
+.band.dark::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:radial-gradient(38% 55% at var(--gx) var(--gy),rgba(239,59,42,.16),transparent 70%);pointer-events:none;animation:pmglow 18s ease-in-out infinite alternate}
+@keyframes pmglow{from{--gx:84%;--gy:6%}to{--gx:14%;--gy:92%}}
+
+/* the booking pieces */
+.pcal{animation:pmframe 5s ease-in-out infinite alternate}
+.pnote .btn{position:relative;overflow:hidden}
+.pnote .btn::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%);transform:translateX(-130%);animation:pmsheen 5s ease-in-out 1.5s infinite}
+.psteps li:hover::before,.psteps li:hover>span:first-child{transform:scale(1.12)}
+@keyframes pmsheen{0%,60%{transform:translateX(-130%)}90%,100%{transform:translateX(130%)}}
+@keyframes pmframe{from{box-shadow:0 0 0 1px rgba(239,59,42,0),0 0 0 rgba(239,59,42,0)}to{box-shadow:0 0 0 1px rgba(239,59,42,.35),0 0 46px -12px rgba(239,59,42,.5)}}
+
+@media (prefers-reduced-motion:reduce){.pm-bar{display:none}.band.dark::before,.pnote .btn::after,.pcal{animation:none}}

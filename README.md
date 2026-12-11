@@ -47,7 +47,7 @@ New Reachgiant/
     │   ├── services.css       Extra styles used only on the Services page
     │   ├── locations.css      Extra styles used only on the Areas we serve page
     │   ├── industries.css     Extra styles used only on the Industries page
-    │   ├── industry.css       The one stylesheet for every page in `industries/` (all rules start with `.ip`)
+    │   ├── industry.css       The one stylesheet for every page in `industries/` (all rules start with `.ip`). The hero picture is a light mock-up by service (Meta Ads: a social ad, SEO: a search with an AI answer, Web Design: a site building itself); each page sets its industry name, icon, search and button text in its HTML, and `v1` to `v4` on `.ip-scene` picks the background pattern and layout
     │   ├── location.css       The one stylesheet for every page in `locations/` (header and footer come from `style.css`)
     │   ├── contact.css        Extra styles used only on the Contact page
     │   ├── legal.css          Styles shared by the Privacy policy and Terms pages

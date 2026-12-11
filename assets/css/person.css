@@ -251,32 +251,51 @@
 .g-in,.g-out{opacity:1}
 }
 
-/* ---------- Luke: hero, a clean portrait card on a solid red block with a facts bar ---------- */
+/* ---------- Luke: hero, a portrait with an offset red outline and a live session panel ---------- */
+@property --t{syntax:"<integer>";inherits:false;initial-value:0}
 .l2 .lead{max-width:31em}
 .l2 .hero-grid{margin-bottom:calc(var(--rad) + clamp(48px,6vw,96px))}
-.lh{position:relative;z-index:2;justify-self:end;width:min(100%,440px);margin-top:clamp(20px,3vw,40px);padding:0 22px 40px 0;opacity:0;animation:stagein .9s var(--ease) .2s forwards}
-.lh::before{content:"";position:absolute;inset:-8% -16% -4% -8%;background:radial-gradient(closest-side,rgba(239,59,42,.28),transparent 72%);filter:blur(16px);pointer-events:none}
-.lh-block{position:absolute;left:22px;right:0;top:22px;bottom:62px;border-radius:32px;background:linear-gradient(160deg,#FF5A44,#D91F0F 60%,#8E1208);animation:lhblock 1.1s var(--ease) .5s backwards}
-.lh-ph{position:relative;z-index:1;margin:0;aspect-ratio:4/5;border-radius:32px;overflow:hidden;background:#1A1816;box-shadow:0 30px 60px -28px rgba(0,0,0,.8)}
+.lh{position:relative;z-index:2;justify-self:end;width:min(100%,470px);margin-top:clamp(20px,3vw,40px);padding:0 0 40px;opacity:0;animation:stagein .9s var(--ease) .2s forwards}
+.lh::before{content:"";position:absolute;inset:-8% -16% -4% -8%;background:radial-gradient(closest-side,rgba(239,59,42,.26),transparent 72%);filter:blur(16px);pointer-events:none}
+.lh-frame{position:absolute;z-index:0;left:20px;right:-12px;top:20px;bottom:60px;border-radius:32px;border:1.5px solid rgba(239,59,42,.6);animation:lhframe 1.1s var(--ease) .5s backwards,lhdrift 8s ease-in-out 1.8s infinite alternate}
+.lh-ph{position:relative;z-index:1;margin:0;aspect-ratio:4/5;border-radius:32px;overflow:hidden;background:#1A1816;box-shadow:0 30px 60px -28px rgba(0,0,0,.8);animation:lhwipe 1.3s var(--ease) .35s backwards}
 .lh-ph img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 8%;filter:grayscale(1) contrast(1.06)}
-.lh-bar{position:absolute;z-index:2;left:24px;right:46px;bottom:0;display:grid;grid-template-columns:repeat(2,1fr);padding:14px 6px;border-radius:20px;background:rgba(22,20,18,.88);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(10px);box-shadow:0 20px 40px -18px rgba(0,0,0,.7);animation:lhbar 1s var(--ease) .9s backwards}
-.lh-bar li{display:grid;gap:3px;justify-items:center;text-align:center;animation:lhitem .8s var(--ease) backwards;animation-delay:calc(1.1s + var(--i) * .12s)}
-.lh-bar li + li{border-left:1px solid rgba(255,255,255,.1)}
-.lh-bar b{font:800 clamp(17px,1.5vw,20px)/1.1 var(--font-display);letter-spacing:-.01em;color:#fff}
-.lh-bar small{font:500 12.5px/1.2 var(--font-body);color:#F6A79C}
-@keyframes lhblock{from{transform:translate(-22px,-22px);opacity:0}}
-/* Luke hero: new motion - the photo is revealed top to bottom, a soft light passes over it, the red block drifts behind it */
-.lh-ph{animation:lhwipe 1.3s var(--ease) .35s backwards}
-.lh-ph::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.22) 50%,transparent 60%);transform:translateX(-120%);animation:lhsheen 7s ease-in-out 2.2s infinite;pointer-events:none}
-.lh-block{animation:lhblock 1.1s var(--ease) .5s backwards,lhdrift 8s ease-in-out 1.8s infinite alternate}
-.lh-bar{animation:lhbar 1s var(--ease) .9s backwards,lhbob 6s ease-in-out 2s infinite alternate}
-.lh-bar li{position:relative}
-.lh-bar li::before{content:"";position:absolute;left:28%;right:28%;top:-14px;height:2px;border-radius:2px;background:#EF3B2A;box-shadow:0 0 10px rgba(239,59,42,.8);transform:scaleX(0);animation:lhmark 6s ease-in-out infinite;animation-delay:calc(2s + var(--i) * 3s)}
+.lh-ph::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.2) 50%,transparent 60%);transform:translateX(-120%);animation:lhsheen 7s ease-in-out 2.4s infinite;pointer-events:none}
+.lh-pill{position:absolute;z-index:2;top:18px;left:18px;display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:rgba(15,14,12,.72);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.16);font:600 12.5px/1 var(--font-body);letter-spacing:.02em;color:#fff;animation:lhitem .9s var(--ease) 1.1s backwards}
+.lh-pill i{width:8px;height:8px;border-radius:50%;background:#EF3B2A;box-shadow:0 0 0 0 rgba(239,59,42,.6);animation:lhping 2s ease-out infinite}
+.lh-plan{position:absolute;z-index:3;left:-34px;bottom:0;width:min(310px,88%);padding:18px 20px 20px;border-radius:22px;background:rgba(18,16,14,.93);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);box-shadow:0 28px 50px -20px rgba(0,0,0,.85);animation:lhplan 1s var(--ease) .9s backwards,lhbob 6s ease-in-out 2s infinite alternate}
+.lh-plan-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px}
+.lh-plan-h span{font:700 11.5px/1 var(--font-body);letter-spacing:.12em;text-transform:uppercase;color:#F6A79C}
+.lh-time{font:800 22px/1 var(--font-display);letter-spacing:-.02em;color:#fff;counter-reset:t var(--t);animation:lhclock 9s linear 1.6s infinite}
+.lh-time::after{content:counter(t) " min"}
+.lh-plan ol{display:grid;gap:13px}
+.lh-plan li{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:12px;row-gap:6px;align-items:center}
+.lh-ck{grid-row:1/3;align-self:start;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid rgba(255,255,255,.28)}
+.lh-ck svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.lh-plan b{font:700 15px/1.2 var(--font-display);color:#fff;letter-spacing:-.005em}
+.lh-tr{display:block;height:3px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+.lh-tr i{display:block;height:100%;background:#EF3B2A;transform-origin:left;transform:scaleX(0)}
+.r0 .lh-tr i{animation:lhf0 9s linear 1.6s infinite}.r1 .lh-tr i{animation:lhf1 9s linear 1.6s infinite}.r2 .lh-tr i{animation:lhf2 9s linear 1.6s infinite}
+.r0 .lh-ck{animation:lhc0 9s linear 1.6s infinite}.r1 .lh-ck{animation:lhc1 9s linear 1.6s infinite}.r2 .lh-ck{animation:lhc2 9s linear 1.6s infinite}
+.r0 .lh-ck svg{animation:lht0 9s linear 1.6s infinite}.r1 .lh-ck svg{animation:lht1 9s linear 1.6s infinite}.r2 .lh-ck svg{animation:lht2 9s linear 1.6s infinite}
+@keyframes lhframe{from{transform:translate(-20px,-20px);opacity:0}}
+@keyframes lhplan{from{transform:translateY(34px);opacity:0}}
+@keyframes lhitem{from{transform:translateY(8px);opacity:0}}
 @keyframes lhwipe{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes lhsheen{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
 @keyframes lhdrift{from{translate:0 0}to{translate:10px 10px}}
 @keyframes lhbob{from{translate:0 0}to{translate:0 -8px}}
-@keyframes lhmark{0%,6%{transform:scaleX(0)}16%,46%{transform:scaleX(1)}56%,100%{transform:scaleX(0)}}
+@keyframes lhping{70%,100%{box-shadow:0 0 0 9px rgba(239,59,42,0)}}
+@keyframes lhclock{0%{--t:0}81%,94%{--t:60}100%{--t:0}}
+@keyframes lhf0{0%{transform:scaleX(0)}27%,90%{transform:scaleX(1)}96%,100%{transform:scaleX(0)}}
+@keyframes lhc0{0%{background:transparent;border-color:rgba(255,255,255,.28)}27%,90%{background:#EF3B2A;border-color:#EF3B2A}96%,100%{background:transparent;border-color:rgba(255,255,255,.28)}}
+@keyframes lht0{0%{opacity:0}27%,90%{opacity:1}96%,100%{opacity:0}}
+@keyframes lhf1{0%,27%{transform:scaleX(0)}54%,90%{transform:scaleX(1)}96%,100%{transform:scaleX(0)}}
+@keyframes lhc1{0%,27%{background:transparent;border-color:rgba(255,255,255,.28)}54%,90%{background:#EF3B2A;border-color:#EF3B2A}96%,100%{background:transparent;border-color:rgba(255,255,255,.28)}}
+@keyframes lht1{0%,27%{opacity:0}54%,90%{opacity:1}96%,100%{opacity:0}}
+@keyframes lhf2{0%,54%{transform:scaleX(0)}81%,90%{transform:scaleX(1)}96%,100%{transform:scaleX(0)}}
+@keyframes lhc2{0%,54%{background:transparent;border-color:rgba(255,255,255,.28)}81%,90%{background:#EF3B2A;border-color:#EF3B2A}96%,100%{background:transparent;border-color:rgba(255,255,255,.28)}}
+@keyframes lht2{0%,54%{opacity:0}81%,90%{opacity:1}96%,100%{opacity:0}}
 
 /* Luke AI stack: the layers drop in one after another from the top, and the points follow */
 .p1{--k:0}.p2{--k:1}.p3{--k:2}
@@ -290,8 +309,6 @@
 .ls-pts li:nth-child(2) .ls-b{--k:1}.ls-pts li:nth-child(3) .ls-b{--k:2}
 .p1,.p3,.ls-sh{transition:transform .5s var(--ease)}
 
-@keyframes lhbar{from{transform:translateY(24px);opacity:0}}
-@keyframes lhitem{from{transform:translateY(8px);opacity:0}}
 
 /* ---------- Luke: what you walk away with, three animated cards ---------- */
 .lgain:not(.in) *{animation-play-state:paused}
@@ -393,7 +410,7 @@
 @keyframes lpspk{0%{opacity:0;transform:translateY(0)}10%{opacity:1}90%{opacity:1}100%{opacity:0;transform:translateY(-400px)}}
 
 @media (max-width:1000px){
-.lh{justify-self:center;width:min(100%,420px);margin-top:8px}
+.lh{justify-self:center;width:min(100%,420px);margin-top:8px}.lh-plan{left:10px;right:10px;width:auto}.lh-frame{right:-8px}
 }
 @media (max-width:900px){
 .lg-cards{grid-template-columns:1fr}
@@ -405,7 +422,7 @@
 }
 @media (prefers-reduced-motion:reduce){
 .lh{opacity:1;animation:none}
-.lh-block,.lh-bar,.lh-bar li{animation:none}.lh-ph,.lh-ph::after,.lh-bar li::before{animation:none}.lh-bar li::before{display:none}.lstack:not(.in) .lp,.lstack:not(.in) .ls-b{opacity:1;translate:none}
+.lh-frame,.lh-ph,.lh-ph::after,.lh-pill,.lh-pill i,.lh-plan,.lh-time,.lh-tr i,.lh-ck,.lh-ck svg{animation:none}.lh-time{--t:60}.lh-tr i{transform:scaleX(1)}.lh-ck{background:#EF3B2A;border-color:#EF3B2A}.lh-ck svg{opacity:1}
 .lg-card{opacity:1;transform:none}
 .lgain *,.lstack *{animation:none!important}
 .ga-s .draw{stroke-dashoffset:0}.ga-f .lock{opacity:1}.lp-spk{display:none}.lp-tick{stroke-dashoffset:0}.ls-pts li{opacity:1}

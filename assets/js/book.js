@@ -23,6 +23,20 @@ if ('IntersectionObserver' in window && !reduce) {
   seen.forEach(el => io.observe(el));
 } else seen.forEach(el => el.classList.add('in'));
 
+/* team cards lean slightly towards the pointer */
+if (!reduce && matchMedia('(hover: hover)').matches) {
+  $$('.bm-card').forEach(card => {
+    const art = $('.bm-art', card);
+    card.addEventListener('pointermove', e => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      art.style.setProperty('--ry', (x * 10).toFixed(2) + 'deg');
+      art.style.setProperty('--rx', (-y * 8).toFixed(2) + 'deg');
+    });
+    card.addEventListener('pointerleave', () => { art.style.setProperty('--ry', '0deg'); art.style.setProperty('--rx', '0deg'); });
+  });
+}
+
 /* "45 minutes": the ring fills and the steps light up as you scroll down the list */
 const plan = $('.bplan'), list = $('#bsteps'), cap = $('#bringCap');
 if (plan && list) {

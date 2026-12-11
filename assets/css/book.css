@@ -112,7 +112,7 @@
 .bm-node i::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid var(--red);opacity:0}
 .bm-path.in .bm-node i::after{animation:bmPing 3.9s ease-out infinite;animation-delay:calc(var(--i) * 1.3s + 1.6s)}
 @keyframes bmPing{0%{opacity:.9;transform:scale(.6)}35%,100%{opacity:0;transform:scale(1.9)}}
-.bm-grid{align-items:start}
+.bm-grid{align-items:stretch}
 .bm-card{display:grid;justify-items:center;text-align:center;gap:clamp(30px,3vw,40px);transition:opacity .8s var(--ease) calc(var(--i) * 140ms),translate .9s var(--ease) calc(var(--i) * 140ms)}
 .bjs .bm-card{opacity:0;translate:0 46px}
 .bjs .bm-card.in{opacity:1;translate:0 0}
@@ -130,6 +130,15 @@
 .bm-card:hover .bm-txt h3::after{width:84px}
 .bm-role{color:var(--redt);font-weight:600;font-size:16px}
 .bm-bio{color:var(--soft);font-size:16px;line-height:1.62;max-width:25em;margin-top:6px}
+.bm-card{position:relative;grid-template-rows:auto 1fr}
+.bm-txt{grid-template-rows:auto auto 1fr auto;align-content:stretch}
+.bm-go{align-self:end;justify-self:center}
+.bm-ph{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .3s ease-out;will-change:transform}
+.bm-go{display:inline-flex;align-items:center;justify-content:center;margin-top:12px;padding:13px 24px;border-radius:999px;border:1.5px solid rgba(15,14,12,.2);font:600 14.5px/1 var(--font-body);color:#111;background:transparent;text-decoration:none;transition:background-color .3s,border-color .3s,color .3s,box-shadow .3s,transform .3s var(--ease)}
+.bm-go::after{content:"";position:absolute;inset:-6px -6px -6px;border-radius:30px}
+.bm-card:hover .bm-go,.bm-card:focus-within .bm-go{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 14px 26px -12px rgba(217,31,15,.7);transform:translateY(-2px)}
+.bm-go:focus-visible{outline:3px solid var(--red);outline-offset:4px}
+.bm-card:focus-within .bm-art::before{inset:-18px -18px -26px;border-color:var(--red);border-style:solid}
 @keyframes bmFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 @keyframes bmBreathe{0%,100%{opacity:.55}50%{opacity:1}}
 

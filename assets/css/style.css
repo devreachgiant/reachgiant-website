@@ -228,6 +228,8 @@ main>section.stats{border-radius:0;margin-top:0}
 .soc a:hover{border-color:#fff;color:#fff}
 .soc svg{width:18px;height:18px}
 .fbase{margin-top:48px;padding-top:24px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
+.fbase>span:first-child{order:-2}.fbase .flegal{order:-1;display:flex;flex-wrap:wrap;gap:6px 20px;margin-right:auto}
+.fbase .flegal a{color:inherit;text-decoration:none;transition:color .2s}.fbase .flegal a:hover{color:var(--redt)}
 @media (max-width:900px){.fcols{grid-template-columns:repeat(2,minmax(0,1fr))}.fbrand{grid-column:1/-1}}
 .checkpoint{margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center;background:var(--panel,#1A1917);border:1px solid var(--line,#2A2826);border-radius:22px;padding:28px 32px}
 .checkpoint small{font:600 12px/1 var(--font-body);letter-spacing:.12em;text-transform:uppercase;color:#A39F98}

@@ -1,0 +1,45 @@
+/* ===== Team booking pages (Luke, Matthew): hero tilt, step line, calendar that loads when you reach it ===== */
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* hero portrait leans toward the pointer */
+const vis = document.querySelector('.pvis'), inner = vis && vis.querySelector('.pvis-in');
+if (vis && inner && !reduce && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+  const hero = vis.closest('.hero');
+  hero.addEventListener('pointermove', e => {
+    const r = vis.getBoundingClientRect();
+    const x = (e.clientX - (r.left + r.width / 2)) / innerWidth, y = (e.clientY - (r.top + r.height / 2)) / innerHeight;
+    inner.style.setProperty('--rx', (x * 16).toFixed(2) + 'deg');
+    inner.style.setProperty('--ry', (-y * 12).toFixed(2) + 'deg');
+  });
+  hero.addEventListener('pointerleave', () => { inner.style.setProperty('--rx', '0deg'); inner.style.setProperty('--ry', '0deg'); });
+}
+
+/* booking steps light up one by one as they scroll past the middle of the window */
+const steps = [...document.querySelectorAll('.psteps li')];
+if (steps.length) {
+  let t = false;
+  const lit = () => { t = false; const mid = innerHeight * .62; steps.forEach(li => li.classList.toggle('lit', li.getBoundingClientRect().top < mid)); };
+  addEventListener('scroll', () => { if (!t) { t = true; requestAnimationFrame(lit); } }, { passive: true });
+  lit();
+}
+
+/* Calendly: the calendar only loads when the booking section comes near, so the page opens fast */
+const cal = document.querySelector('.pcal');
+if (cal) {
+  const frame = cal.querySelector('iframe');
+  const load = () => {
+    if (frame.src) return;
+    const red = (getComputedStyle(document.documentElement).getPropertyValue('--red') || '#D91F0F').trim().replace('#', '').toLowerCase();
+    frame.addEventListener('load', () => cal.classList.add('rdy'), { once: true });
+    frame.src = cal.dataset.cal + '?embed_domain=' + encodeURIComponent(location.hostname || 'www.reachgiant.com') +
+      '&embed_type=Inline&hide_gdpr_banner=1&primary_color=' + red;
+  };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '600px 0px' });
+    io.observe(cal);
+  } else load();
+  /* "Book" buttons in the hero jump down and start loading at once */
+  document.querySelectorAll('a[href="#book"]').forEach(a => a.addEventListener('click', load));
+}
+}

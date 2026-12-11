@@ -57,6 +57,11 @@ const SITE = {
     ],
     copyright: '© 2026 ReachGiant®. All rights reserved.',
     slogan:    'Human-Led. AI-Accelerated.',
+    // Small links in the bottom row, next to the copyright line
+    legal: [
+      ['Privacy policy',       'privacy-policy.html'],
+      ['Terms and conditions', 'terms-and-conditions.html'],
+    ],
   },
 };
 
@@ -72,11 +77,10 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 const isLocal = href => !/^[a-z]+:/i.test(href);
 const pageName = href => href.split(/[?#]/)[0].replace(/\.html$/, '');
 
-// Which page is open? Works for /about.html, /about (Netlify) and folder URLs like /new-reachgiant/
-const localPages = new Set([...SITE.menu, ...SITE.footer.columns.flatMap(c => c[1])]
-  .map(l => l[1]).filter(isLocal).map(pageName));
-const last = decodeURIComponent(location.pathname).split('/').filter(Boolean).pop() || '';
-const here = localPages.has(pageName(last)) ? pageName(last) : 'index';
+// Which page is open? /about.html and /about (Netlify) give "about"; a folder address
+// ending in / (the site root, or /new-reachgiant/ locally) is the home page.
+const path = decodeURIComponent(location.pathname);
+const here = path.endsWith('/') ? 'index' : pageName(path.split('/').pop());
 
 const link = ([text, href]) => {
   const ext = /calendly\.com/.test(href) ? ' target="_blank" rel="noopener"' : '';
@@ -116,7 +120,7 @@ ${f.social.map(([name, href]) => `<a href="${esc(href)}" aria-label="ReachGiant 
 </div>
 ${f.columns.map(([title, links]) => `<div><h3>${esc(title)}</h3><ul>${links.map(l => `<li>${link(l)}</li>`).join('')}</ul></div>`).join('\n')}
 </div>
-<div class="fbase"><span>${esc(f.copyright)}</span><span>${esc(f.slogan)}</span></div>
+<div class="fbase"><span>${esc(f.copyright)}</span><span>${esc(f.slogan)}</span><span class="flegal">${(f.legal || []).map(link).join('')}</span></div>
 </div>`;
 }
 

@@ -56,7 +56,7 @@ function visible(){return inview&&!document.hidden}
 async function ready(){while(!visible())await sleep(400)}
 function rows(name){
  res.innerHTML='';
- [].forEach.call(cards[name].querySelectorAll('a'),function(l,k){
+ [].forEach.call(cards[name].querySelectorAll('a[data-s]'),function(l,k){
   var li=document.createElement('li');li.style.setProperty('--k',k);
   li.innerHTML='<span><b></b><small></small></span><i>'+ARROW+'</i>';
   li.querySelector('b').textContent=l.getAttribute('data-s');li.querySelector('small').textContent=l.getAttribute('data-t');

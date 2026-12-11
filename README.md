@@ -114,6 +114,7 @@ The closing "Talk growth" section is still part of each page's own HTML.
 | Luke / Matthew page text, or their Calendly link | `luke-coaching.html` / `matthew.html` (the calendar link is in `data-cal`) |
 | Footer **Privacy / Terms** links | `legal` in `assets/js/site-layout.js` |
 | Fonts (every page) | `assets/css/typography.css` |
+| Heading sizes (every page) | `assets/css/style.css`, the top of the file: `--fs-h1` is the banner heading and `--fs-h2` is every section heading. Change the two values and all pages follow. The closing "Talk growth with ReachGiant" heading has its own size, and the long Privacy and Terms documents keep smaller headings. |
 | Colours (the red is `--red`), spacing, sizes | `assets/css/style.css`, `:root` at the top (affects every page) |
 | Team photos                                        | Replace the files in `assets/images/team/` (portrait, about 600×800) |
 | Book-a-call links                                   | Header button: `cta` in `assets/js/site-layout.js`. Buttons inside pages: search the page for `calendly` |

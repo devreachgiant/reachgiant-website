@@ -3,7 +3,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 .btn:active{transform:scale(.97)}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,3vw,48px);align-items:center}
 .hero-body{display:grid;gap:26px;justify-items:start;padding:clamp(28px,5vw,72px) 0 clamp(64px,8vw,110px);position:relative;z-index:3}
-.hero h1{font-size:clamp(46px,6.6vw,100px)}
 .hero-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr)}
 .deck{position:relative;z-index:3;display:grid;gap:16px;padding:20px 0 clamp(40px,6vw,80px)}
 .deck::before{content:"";position:absolute;z-index:-1;inset:-6% -8%;border-radius:50%;background:conic-gradient(from 0deg,rgba(217,31,15,.0),rgba(217,31,15,.35),rgba(217,31,15,0) 60%);filter:blur(50px);animation:spin 16s linear infinite}
@@ -30,7 +29,6 @@ a.gc:hover{border-color:rgba(239,59,42,.7);background:linear-gradient(145deg,rgb
 .hero-body{padding-bottom:0}
 .gc:nth-child(n){margin-inline:0}
 }
-.hero h1{font-size:clamp(44px,6.4vw,92px)}
 .card a.go{margin-top:auto;padding-top:10px;font-weight:600;font-size:15px;text-decoration:none;display:inline-flex;gap:8px;align-items:center;min-height:44px;color:var(--ink);word-break:break-word}
 .card a.go svg{width:16px;height:16px;transition:transform .45s var(--ease)}
 .card a.go:hover{color:var(--redt)}
@@ -53,11 +51,10 @@ a.gc:hover{border-color:rgba(239,59,42,.7);background:linear-gradient(145deg,rgb
 .glass{padding:18px;border-radius:24px}
 .tabs button{font-size:14px;gap:6px;padding:0 6px;white-space:nowrap;min-height:46px}
 .tabs button svg{width:16px;height:16px}
-.form-grid .side h2{font-size:clamp(30px,9vw,40px)}
+.form-grid .side h2{font-size:var(--fs-h2)}
 }
 @media (max-width:380px){
 .tabs button svg{display:none}
-.hero h1{font-size:44px}
 }
 @media (min-width:901px) and (max-width:1100px){
 .gc b{font-size:15px}
@@ -77,7 +74,7 @@ a.gc:hover{border-color:rgba(239,59,42,.7);background:linear-gradient(145deg,rgb
 }
 .form-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,80px);align-items:start}
 .form-grid .side{display:grid;gap:22px;justify-items:start;position:sticky;top:32px}
-.form-grid h2{font-size:clamp(32px,4.1vw,54px);text-wrap:balance}
+.form-grid h2{font-size:var(--fs-h2);text-wrap:balance}
 .form-grid .side p{color:var(--soft);line-height:1.6;max-width:30em}
 .talk{display:grid;gap:12px}
 .talk li{display:flex;gap:12px;align-items:flex-start;line-height:1.5;color:#E6E4DE}
@@ -146,7 +143,7 @@ a.gc:hover{border-color:rgba(239,59,42,.7);background:linear-gradient(145deg,rgb
 }
 .faq-sec{background:#fff;--panel:var(--ivory)}
 .faq .hd{display:grid;gap:20px;justify-items:start;position:sticky;top:32px}
-.faq h2{font-size:clamp(30px,3.4vw,46px);text-wrap:balance}
+.faq h2{font-size:var(--fs-h2);text-wrap:balance}
 .faq .hd p{color:var(--soft);line-height:1.6;max-width:28em}
 @media (max-width:1000px){
 .faq .hd{position:static}

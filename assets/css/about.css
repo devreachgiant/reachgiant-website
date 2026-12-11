@@ -1,6 +1,4 @@
 /* ===== About page: sections that exist only here, built from the homepage tokens ===== */
-@media (min-width:901px){.copy h1{font-size:clamp(36px,4.2vw,62px)}}
-@media (max-width:900px){.copy h1{font-size:min(9vw,64px)}}
 /* the word AI is always picked out in the accent red */
 span.ai{color:var(--redt);font-weight:600}
 .disp .ai,h3 .ai,.klabel .ai{font-weight:inherit}

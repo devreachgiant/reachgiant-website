@@ -251,21 +251,26 @@
 .g-in,.g-out{opacity:1}
 }
 
-/* ---------- Luke: hero, a poster-style card: a huge red first name sits behind the portrait ---------- */
+/* ---------- Luke: hero, the portrait on a light card with red rings pulsing out from behind him ---------- */
 .l2 .lead{max-width:31em}
 .l2 .hero-grid{margin-bottom:calc(var(--rad) + clamp(48px,6vw,96px))}
-.lh{position:relative;z-index:2;justify-self:end;width:min(100%,480px);aspect-ratio:4/5;margin-top:clamp(20px,3vw,40px);border-radius:36px;background:#F1EEE8;overflow:hidden;isolation:isolate;container-type:inline-size;box-shadow:0 40px 80px -36px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.06);opacity:0;animation:stagein .9s var(--ease) .2s forwards}
-.lh-blob{position:absolute;z-index:0;width:70%;aspect-ratio:1;left:15%;top:6%;border-radius:50%;background:radial-gradient(closest-side,rgba(239,59,42,.12),transparent 70%);filter:blur(10px);animation:lhblob 9s ease-in-out infinite alternate}
-.lh-word{position:absolute;z-index:1;left:0;right:0;top:3%;display:flex;justify-content:center;font:800 calc(150cqw / var(--n))/.82 var(--font-display);letter-spacing:-.05em;color:#EF3B2A;transform:translate(calc(var(--mx,0) * -18px),calc(var(--my,0) * -10px));transition:transform .5s var(--ease)}
-.lh-word span{display:block;overflow:hidden;padding-bottom:.06em}
-.lh-word span{animation:lhrise 1.1s var(--ease) backwards;animation-delay:calc(.55s + var(--i) * .1s)}
-.lh-ph{position:absolute;z-index:2;inset:17% 0 0 0;margin:0;mix-blend-mode:multiply;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 14%);mask-image:linear-gradient(to bottom,transparent,#000 14%);animation:lhwipe 1.3s var(--ease) .45s backwards}
-.lh-ph img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 2%;filter:grayscale(1) contrast(1.18) brightness(1.04)}
+.lh{position:relative;z-index:2;justify-self:end;width:min(100%,480px);aspect-ratio:4/5;margin-top:clamp(20px,3vw,40px);border-radius:36px;background:#F1EEE8;overflow:hidden;isolation:isolate;box-shadow:0 40px 80px -36px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.06);opacity:0;animation:stagein .9s var(--ease) .2s forwards}
+.lh-rings{position:absolute;z-index:1;inset:0;width:100%;height:100%;overflow:visible;transform:translate(calc(var(--mx,0) * -12px),calc(var(--my,0) * -8px));transition:transform .5s var(--ease);animation:lhfade 1.4s ease .6s backwards}
+.lh-rings circle{fill:none;vector-effect:non-scaling-stroke}
+.lh-rings .sr{stroke:rgba(239,59,42,.42);stroke-width:1px}
+.lh-rings .pr{stroke:#EF3B2A;stroke-width:2.2px;transform-origin:50px 46px;opacity:0;animation:lhpulse 5.4s cubic-bezier(.2,.6,.3,1) infinite;animation-delay:calc(1s + var(--i) * 1.8s)}
+.lh-rings .od-ring{stroke:rgba(239,59,42,.75);stroke-width:1px;stroke-dasharray:3 6}
+.lh-rings .od-ring2{stroke:rgba(239,59,42,.3);stroke-width:1px;stroke-dasharray:1 7}
+.lh-rings .od{fill:#EF3B2A;stroke:none;filter:drop-shadow(0 0 3px rgba(239,59,42,.9))}
+.lh-rings .orb,.lh-rings .orb2{transform-origin:50px 46px;animation:pspin 18s linear infinite}
+.lh-rings .orb2{animation-duration:30s;animation-direction:reverse}
+.lh-ph{position:absolute;z-index:2;inset:0;margin:0;mix-blend-mode:multiply;animation:lhwipe 1.3s var(--ease) .45s backwards}
+.lh-ph img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 6%;filter:grayscale(1) contrast(1.18) brightness(1.04)}
 .lh::after{content:"";position:absolute;z-index:3;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%);transform:translateX(-120%);animation:lhsheen 7s ease-in-out 2.4s infinite;pointer-events:none}
-@keyframes lhrise{from{transform:translateY(105%)}}
+@keyframes lhfade{from{opacity:0}}
+@keyframes lhpulse{0%{transform:scale(.3);opacity:.95}80%,100%{transform:scale(1.5);opacity:0}}
 @keyframes lhwipe{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes lhsheen{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
-@keyframes lhblob{from{translate:-6% 0;scale:.9}to{translate:6% 8%;scale:1.08}}
 
 /* Luke AI stack: the layers drop in one after another from the top, and the points follow */
 .p1{--k:0}.p2{--k:1}.p3{--k:2}
@@ -392,7 +397,7 @@
 }
 @media (prefers-reduced-motion:reduce){
 .lh{opacity:1;animation:none}
-.lh-blob,.lh-ph,.lh::after,.lh-word span{animation:none}.lh-word{transition:none;transform:none}
+.lh-ph,.lh::after,.lh-rings,.lh-rings .pr,.lh-rings .orb,.lh-rings .orb2{animation:none}.lh-rings{transition:none;transform:none}.lh-rings .pr{opacity:.35;transform:scale(.8)}
 .lg-card{opacity:1;transform:none}
 .lgain *,.lstack *{animation:none!important}
 .ga-s .draw{stroke-dashoffset:0}.ga-f .lock{opacity:1}.lp-spk{display:none}.lp-tick{stroke-dashoffset:0}.ls-pts li{opacity:1}

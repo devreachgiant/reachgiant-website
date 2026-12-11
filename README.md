@@ -25,6 +25,7 @@ New Reachgiant/
 ├── services.html              Services page: core-services hero card, 3 stacked service panels, searchable list of every service, how-it-works timeline
 ├── locations.html             Areas we serve: animated California map, search and filter for every city, the city cards
 ├── industries.html            Industries we serve: a search card that types an industry in the hero, then a heading ("Industry", as on the live site) and a flat grid of industry cards in the live site's order. Each card has a summary, a line from the live page, its three service pages as rows, and a Learn more button that opens the full text and a "Where AI fits" note
+├── industries/                One page per industry and service (97 pages, e.g. `industries/meta-ads-for-clinics.html`, address `/industries/meta-ads-for-clinics` as on the live site). All use `assets/css/industry.css` and `assets/js/industry.js`
 ├── contact.html               Contact page: message form, booking calendar, FAQ
 ├── book-meeting.html          Book a meeting page: self-playing booking scene, the team, the 45-minute plan, calendar, FAQ
 ├── privacy-policy.html        Privacy policy (live wording), with a contents list that follows your scroll
@@ -45,6 +46,7 @@ New Reachgiant/
     │   ├── services.css       Extra styles used only on the Services page
     │   ├── locations.css      Extra styles used only on the Areas we serve page
     │   ├── industries.css     Extra styles used only on the Industries page
+    │   ├── industry.css       The one stylesheet for every page in `industries/` (all rules start with `.ip`)
     │   ├── contact.css        Extra styles used only on the Contact page
     │   ├── legal.css          Styles shared by the Privacy policy and Terms pages
     │   ├── book.css           Extra styles used only on the Book a meeting page
@@ -65,6 +67,7 @@ New Reachgiant/
     │   ├── services.js        Services only: the list of every service (filters, search), hero highlight, timeline, stacked panels
     │   ├── locations.js       Areas we serve only: search, region and service filters, map buttons, hero numbers
     │   ├── industries.js      Industries only: cards that animate in as you scroll, the sheet the Learn more button opens, and the typing search card in the hero
+    │   ├── industry.js        Single industry pages: rise-in on scroll, process line, FAQ, hero pointer tilt, and the intro video (loads only when play is pressed)
     │   └── booking-popup.js   Opens the Calendly booking window from any "Book a call" button
     └── images/
         ├── favicon.svg        Browser tab icon (the R mark)
@@ -110,6 +113,7 @@ The closing "Talk growth" section is still part of each page's own HTML.
 | Services page headings, the 3 service panels, timeline steps | `services.html` |
 | **Cities** on the Areas we serve page (add, remove, rename, their text and links) | `locations.html`, one `<article class="lc">` per city; add the city to the map dots and the counts too |
 | **Industries** page (add, remove or rename an industry, change its lines, its text or its links) | `industries.html`: one `<article class="ic">` per industry, all in one `<div class="cgrid">` (the order here is the order on the page). The card has the name, a summary (`<p class="ic-d">`), a line from the live page (`<p class="ic-ex">`), a "How AI helps" box with one line written for that industry (`<div class="ic-aiq">`, the same text is in the article's `data-ai`, and the sheet shows it too) and one row per service (`<ul class="ic-rows">`, each a link). The text in the sheet is in the `<template class="ic-tpl">` inside the article: one `<section class="dg-s">` per service, with the live page title as its `<h3>`, its paragraphs, a `dg-ai` note ("Where AI fits") and a `dg-link` to the page. `data-svc` on the article holds the service names, titles and links for the hero card. Point each `href` at your own page. |
+| **Single industry pages** (`industries/<name>.html`, 97 of them) | Edit one page directly, or change the look of all of them in `assets/css/industry.css`. The text is the live reachgiant.com text for each page, plus the "AI at work" section, the AI line and the hero picture, which are ours. Links in `industries.html` (hub) point to these pages. When you add a page, copy an existing one, keep its address the same as the file name, and add a `.html` redirect for it in `netlify.toml` (copy one `/industries/…html` block). `/industries` itself is the hub page: Apache handles it in `.htaccess` and Netlify through the `/industries` rewrite in `netlify.toml`. |
 | Privacy policy or Terms wording | `privacy-policy.html` / `terms-and-conditions.html` (each section is one `<section class="lsec">`; the contents list on the left must list the same sections) |
 | Luke / Matthew page text, or their Calendly link | `luke-coaching.html` / `matthew.html` (the calendar link is in `data-cal`) |
 | Footer **Privacy / Terms** links | `legal` in `assets/js/site-layout.js` |

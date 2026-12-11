@@ -6,6 +6,9 @@ DirectoryIndex index.html
 # Don't list folder contents (e.g. /assets/) in the browser
 Options -Indexes
 
+# Needed so /industries (page) is not redirected to the industries/ folder
+DirectorySlash Off
+
 # Correct file types
 AddType image/svg+xml .svg
 AddCharset utf-8 .html .css .js
@@ -31,6 +34,12 @@ AddCharset utf-8 .html .css .js
   RewriteRule ^ %1 [R=301,L,QSA]
   RewriteCond %{THE_REQUEST} \s(/[^\s?]*)\.html[\s?]
   RewriteRule ^ %1 [R=301,L,QSA]
+
+  # /industries is the hub page (industries.html); /industries/<name> are the single pages
+  # in the industries/ folder. /industries/ is sent to /industries.
+  RewriteCond %{THE_REQUEST} \s(/[^\s?]*industries)/[\s?]
+  RewriteRule ^ %1 [R=301,L,QSA]
+  RewriteRule ^industries$ industries.html [L]
 
   # /about (no extension) opens about.html when that file exists
   RewriteCond %{REQUEST_FILENAME} !-d

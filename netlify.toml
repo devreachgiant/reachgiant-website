@@ -104,3 +104,598 @@
   to = "/terms-and-conditions"
   status = 301
   force = true
+
+# Industries: /industries is the hub page; /industries/<name> are the single pages.
+[[redirects]]
+  from = "/industries"
+  to = "/industries.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/industries/"
+  to = "/industries"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-accounting-firms.html"
+  to = "/industries/meta-ads-for-accounting-firms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-architecture-firms.html"
+  to = "/industries/meta-ads-for-architecture-firms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-cafes-and-coffee-shops.html"
+  to = "/industries/meta-ads-for-cafes-and-coffee-shops"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-catering-services.html"
+  to = "/industries/meta-ads-for-catering-services"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-clinics.html"
+  to = "/industries/meta-ads-for-clinics"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-contractors-and-builders.html"
+  to = "/industries/meta-ads-for-contractors-and-builders"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-dental-offices.html"
+  to = "/industries/meta-ads-for-dental-offices"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-ecommerce-businesses.html"
+  to = "/industries/meta-ads-for-ecommerce-businesses"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-education.html"
+  to = "/industries/meta-ads-for-education"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-enterprises.html"
+  to = "/industries/meta-ads-for-enterprises"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-event-planners.html"
+  to = "/industries/meta-ads-for-event-planners"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-fashion-and-apparel-brands.html"
+  to = "/industries/meta-ads-for-fashion-and-apparel-brands"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-financial-advisors.html"
+  to = "/industries/meta-ads-for-financial-advisors"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-gyms-and-fitness-centers.html"
+  to = "/industries/meta-ads-for-gyms-and-fitness-centers"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-home-healthcare.html"
+  to = "/industries/meta-ads-for-home-healthcare"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-hospitals.html"
+  to = "/industries/meta-ads-for-hospitals"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-hotels-and-resorts.html"
+  to = "/industries/meta-ads-for-hotels-and-resorts"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-it-service-providers.html"
+  to = "/industries/meta-ads-for-it-service-providers"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-law-firms.html"
+  to = "/industries/meta-ads-for-law-firms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-logistics-providers.html"
+  to = "/industries/meta-ads-for-logistics-providers"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-moving-companies.html"
+  to = "/industries/meta-ads-for-moving-companies"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-photography-studios.html"
+  to = "/industries/meta-ads-for-photography-studios"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-real-estate-agencies.html"
+  to = "/industries/meta-ads-for-real-estate-agencies"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-restaurants.html"
+  to = "/industries/meta-ads-for-restaurants"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-retail-stores.html"
+  to = "/industries/meta-ads-for-retail-stores"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-saas-companies.html"
+  to = "/industries/meta-ads-for-saas-companies"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-salons-spas.html"
+  to = "/industries/meta-ads-for-salons-spas"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-small-businesses.html"
+  to = "/industries/meta-ads-for-small-businesses"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-software-development-firms.html"
+  to = "/industries/meta-ads-for-software-development-firms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-startups.html"
+  to = "/industries/meta-ads-for-startups"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-supermarkets.html"
+  to = "/industries/meta-ads-for-supermarkets"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-tech-startups.html"
+  to = "/industries/meta-ads-for-tech-startups"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/meta-ads-for-warehousing-businesses.html"
+  to = "/industries/meta-ads-for-warehousing-businesses"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-accounting-firms.html"
+  to = "/industries/seo-services-for-accounting-firms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-architecture-firms.html"
+  to = "/industries/seo-services-for-architecture-firms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-cafes-coffee-shops.html"
+  to = "/industries/seo-services-for-cafes-coffee-shops"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-catering-services.html"
+  to = "/industries/seo-services-for-catering-services"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-clinics.html"
+  to = "/industries/seo-services-for-clinics"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-contractors-builders.html"
+  to = "/industries/seo-services-for-contractors-builders"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-dental-offices.html"
+  to = "/industries/seo-services-for-dental-offices"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-ecommerce-businesses.html"
+  to = "/industries/seo-services-for-ecommerce-businesses"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-education.html"
+  to = "/industries/seo-services-for-education"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-enterprises.html"
+  to = "/industries/seo-services-for-enterprises"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-event-planners.html"
+  to = "/industries/seo-services-for-event-planners"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-fashion-apparel-brands.html"
+  to = "/industries/seo-services-for-fashion-apparel-brands"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-financial-advisors.html"
+  to = "/industries/seo-services-for-financial-advisors"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-gyms-fitness-centers.html"
+  to = "/industries/seo-services-for-gyms-fitness-centers"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-home-healthcare.html"
+  to = "/industries/seo-services-for-home-healthcare"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-hospitals.html"
+  to = "/industries/seo-services-for-hospitals"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-hotels-resorts.html"
+  to = "/industries/seo-services-for-hotels-resorts"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-it-service-providers.html"
+  to = "/industries/seo-services-for-it-service-providers"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-logistics-providers.html"
+  to = "/industries/seo-services-for-logistics-providers"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-moving-companies.html"
+  to = "/industries/seo-services-for-moving-companies"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-photography-studios.html"
+  to = "/industries/seo-services-for-photography-studios"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-real-estate-agencies.html"
+  to = "/industries/seo-services-for-real-estate-agencies"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-restaurants.html"
+  to = "/industries/seo-services-for-restaurants"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-retail-stores.html"
+  to = "/industries/seo-services-for-retail-stores"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-saas-companies.html"
+  to = "/industries/seo-services-for-saas-companies"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-salons-spas.html"
+  to = "/industries/seo-services-for-salons-spas"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-small-businesses.html"
+  to = "/industries/seo-services-for-small-businesses"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-software-development-firms.html"
+  to = "/industries/seo-services-for-software-development-firms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-startups.html"
+  to = "/industries/seo-services-for-startups"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-supermarkets.html"
+  to = "/industries/seo-services-for-supermarkets"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-tech-startups.html"
+  to = "/industries/seo-services-for-tech-startups"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/seo-services-for-warehousing-businesses.html"
+  to = "/industries/seo-services-for-warehousing-businesses"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-accounting-firms.html"
+  to = "/industries/web-design-services-for-accounting-firms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-architecture-firms.html"
+  to = "/industries/web-design-services-for-architecture-firms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-cafes-and-coffee-shops.html"
+  to = "/industries/web-design-services-for-cafes-and-coffee-shops"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-catering-services.html"
+  to = "/industries/web-design-services-for-catering-services"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-clinics.html"
+  to = "/industries/web-design-services-for-clinics"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-contractors-and-builders.html"
+  to = "/industries/web-design-services-for-contractors-and-builders"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-dental-offices.html"
+  to = "/industries/web-design-services-for-dental-offices"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-ecommerce-businesses.html"
+  to = "/industries/web-design-services-for-ecommerce-businesses"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-education.html"
+  to = "/industries/web-design-services-for-education"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-enterprises.html"
+  to = "/industries/web-design-services-for-enterprises"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-event-planners.html"
+  to = "/industries/web-design-services-for-event-planners"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-fashion-and-apparel-brands.html"
+  to = "/industries/web-design-services-for-fashion-and-apparel-brands"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-financial-advisors.html"
+  to = "/industries/web-design-services-for-financial-advisors"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-home-healthcare.html"
+  to = "/industries/web-design-services-for-home-healthcare"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-hospitals.html"
+  to = "/industries/web-design-services-for-hospitals"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-hotels-and-resorts.html"
+  to = "/industries/web-design-services-for-hotels-and-resorts"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-it-service-providers.html"
+  to = "/industries/web-design-services-for-it-service-providers"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-law-firms.html"
+  to = "/industries/web-design-services-for-law-firms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-logistics-providers.html"
+  to = "/industries/web-design-services-for-logistics-providers"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-moving-companies.html"
+  to = "/industries/web-design-services-for-moving-companies"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-photography-studios.html"
+  to = "/industries/web-design-services-for-photography-studios"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-real-estate-agencies.html"
+  to = "/industries/web-design-services-for-real-estate-agencies"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-restaurants.html"
+  to = "/industries/web-design-services-for-restaurants"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-retail-stores.html"
+  to = "/industries/web-design-services-for-retail-stores"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-saas-companies.html"
+  to = "/industries/web-design-services-for-saas-companies"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-salons-and-spas.html"
+  to = "/industries/web-design-services-for-salons-and-spas"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-small-businesses.html"
+  to = "/industries/web-design-services-for-small-businesses"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-software-development-firms.html"
+  to = "/industries/web-design-services-for-software-development-firms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-startups.html"
+  to = "/industries/web-design-services-for-startups"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-supermarkets.html"
+  to = "/industries/web-design-services-for-supermarkets"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-tech-startups.html"
+  to = "/industries/web-design-services-for-tech-startups"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries/web-design-services-for-warehousing-businesses.html"
+  to = "/industries/web-design-services-for-warehousing-businesses"
+  status = 301
+  force = true

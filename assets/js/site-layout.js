@@ -76,6 +76,10 @@ const ICONS = {
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const isLocal = href => !/^[a-z]+:/i.test(href);
+// Pages inside a folder (e.g. industries/meta-ads-for-clinics) load this file as ../assets/js/site-layout.js,
+// so every link to a page in the main folder needs the same ../ in front.
+const ROOT = ((document.currentScript && document.currentScript.getAttribute('src')) || '').replace(/assets\/js\/site-layout\.js.*$/, '');
+const fix = href => !isLocal(href) || /^[#?]/.test(href) ? href : href === './' ? (ROOT || './') : ROOT + href;
 const pageName = href => {
   const n = href.split(/[?#]/)[0].replace(/\.html$/, '').replace(/^\.\//, '');
   return n === '' ? 'index' : n;
@@ -89,9 +93,9 @@ const here = path.endsWith('/') ? 'index' : pageName(path.split('/').pop());
 const link = ([text, href]) => {
   const ext = /calendly\.com/.test(href) ? ' target="_blank" rel="noopener"' : '';
   const cur = isLocal(href) && pageName(href) === here ? ' aria-current="page"' : '';
-  return `<a href="${esc(href)}"${cur}${ext}>${esc(text)}</a>`;
+  return `<a href="${esc(fix(href))}"${cur}${ext}>${esc(text)}</a>`;
 };
-const logo = '<a class="logo" href="./" aria-label="ReachGiant home"><svg class="wm" viewBox="0 0 870 148" aria-hidden="true"><use href="#rglogo"/></svg></a>';
+const logo = '<a class="logo" href="' + (ROOT || './') + '" aria-label="ReachGiant home"><svg class="wm" viewBox="0 0 870 148" aria-hidden="true"><use href="#rglogo"/></svg></a>';
 
 // Opened by double-clicking a file (file://), there is no web server to map /about to
 // about.html, so add the .html back to clean page links. On a server this does nothing.
@@ -101,7 +105,8 @@ if (location.protocol === 'file:') {
       const h = a.getAttribute('href');
       if (!h || /^([a-z]+:|#|\/\/)/i.test(h)) return;
       const m = h.match(/^([^?#]*)(.*)$/), p = m[1];
-      if (p === './' || p === '') { if (p) a.setAttribute('href', 'index.html' + m[2]); return; }
+      if (p === '') return;
+      if (/\/$/.test(p)) { a.setAttribute('href', p + 'index.html' + m[2]); return; }
       if (/\.[a-z0-9]+$/i.test(p)) return;
       a.setAttribute('href', p.replace(/\/$/, '') + '.html' + m[2]);
     });

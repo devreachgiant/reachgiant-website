@@ -80,6 +80,9 @@
 /* ---------- Booking ---------- */
 .pbook-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,72px);align-items:start}
 .pbook .head{grid-template-columns:1fr;margin-bottom:28px}
+/* Matthew: the closing call-to-action follows the page, so the gap under the calendar is kept tight */
+.m2 ~ main .pbook{padding-bottom:clamp(40px,5vw,64px)}
+.m2 ~ main + .cta{padding-top:clamp(56px,6vw,88px)}
 .psteps{list-style:none;display:grid;gap:0;counter-reset:ps;position:relative}
 .psteps li{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 16px;padding-bottom:26px}
 .psteps li::before{counter-increment:ps;content:counter(ps);grid-row:span 2;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 16px/1 var(--font-display);background:var(--panel);border:1px solid var(--edge);color:var(--ink);position:relative;z-index:1;transition:background .5s var(--ease),color .5s,border-color .5s}

@@ -13,6 +13,7 @@
 /* things that slide in */
 .sl:not(.hsplit){opacity:0;translate:0 26px}
 .pcal.sl{translate:56px 0}
+@media (max-width:1200px){.pcal.sl{translate:0 26px}}
 .sl.in:not(.hsplit){opacity:1;translate:0 0;transition:opacity .9s var(--ease) .1s,translate 1s var(--ease) .1s}
 
 /* a soft red glow drifts behind every dark section */

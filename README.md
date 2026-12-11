@@ -81,6 +81,8 @@ The header menu, the phone ☰ menu, the "Book a free strategy call" button and 
 
 To change a menu or footer link, open `site-layout.js` and edit the lists at the top (`menu`, `cta`, `footer`). Save, reload, and every page shows the change. Each link is `['Text', 'address']`: use the file name for pages in this folder (`'work.html'`) and the full `https://…` address for other websites. The page you are on is highlighted automatically, so there is nothing else to update.
 
+**The "Talk growth with ReachGiant" strategy-call section** (the dark block with the three team photos, above the footer) also lives in `site-layout.js`, in the `callout` list. Edit it once and every page changes. A page can use its own wording, or hide the section, with attributes on its footer line, for example `<footer class="site-foot" data-site-footer data-cta-title="Line one|Line two" data-cta-lead="..." data-cta-secondary="Button text|address">`, or `data-cta="off"` to hide it. Contact and Services use their own wording this way.
+
 When you add a new page, copy an existing one (for example `about.html`): it already has the placeholders and the `site-layout.js` line. Then add the page to `menu` or to a footer column in `site-layout.js` if it should be linked.
 
 The closing "Talk growth" section is still part of each page's own HTML.

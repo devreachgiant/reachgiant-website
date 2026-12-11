@@ -26,6 +26,31 @@ const SITE = {
   // Calendly links open the booking popup instead of a new tab.
   cta: ['Book a free strategy call', 'https://calendly.com/reach-giant/discovery'],
 
+  // The "Talk growth" strategy-call section shown above the footer on every page.
+  // A page can change its words (or hide it) with attributes on its <footer data-site-footer>:
+  //   data-cta="off"                        hide it on that page
+  //   data-cta-eyebrow="..."  data-cta-lead="..."
+  //   data-cta-title="First line|Second line"
+  //   data-cta-secondary="Button text|address"
+  callout: {
+    eyebrow: '45-minute strategy call',
+    title:   ['Talk growth', 'with ReachGiant.'],
+    lead:    "Book a 45-minute strategy call with the ReachGiant growth team. We'll learn about your business and goals, then map out the right plan to help you move forward and get real results.",
+    primary:   ['Book your strategy call', 'https://calendly.com/reach-giant/discovery'],
+    secondary: ['Meet your team', 'https://www.reachgiant.com/book-meeting#rg-team'],
+    team: {
+      title: 'On your call',
+      more:  ['Meet them', 'https://www.reachgiant.com/book-meeting#rg-team'],
+      // [name, role, photo in assets/images/team/, photo alt text, width, height]
+      people: [
+        ['Annie',   'Sales',            'annie.jpg',   'Annie',        600, 800],
+        ['Luke',    'Founder & CEO',    'luke.jpg',    'Luke Griffin', 600, 905],
+        ['Matthew', 'Client Relations', 'matthew.jpg', 'Matthew',      600, 800],
+      ],
+      lead: 'Luke',   // shown slightly larger
+    },
+  },
+
   footer: {
     tagline:  'Smart marketing for brands that want to stand out.',
     email:    'team@reachgiant.com',
@@ -104,10 +129,45 @@ ${logo}
 </div>`;
 }
 
+// The strategy-call section. It is added as the last section of <main>
+// (or just above the footer on a page without <main>).
+function callout(el) {
+  if (el.dataset.cta === 'off' || document.querySelector('section.cta')) return;
+  const c = SITE.callout, d = el.dataset;
+  const title = (d.ctaTitle ? d.ctaTitle.split('|') : c.title).map(s => `<span>${esc(s)}</span>`).join(' ');
+  const [secText, secHref] = d.ctaSecondary ? d.ctaSecondary.split('|') : c.secondary;
+  const [priText, priHref] = c.primary;
+  const t = c.team;
+  const ext = h => /^https?:/.test(h) ? ' target="_blank" rel="noopener"' : '';
+  const html = `<section class="cta" aria-labelledby="cta-h">
+<svg class="mark" viewBox="522 320 184 156" aria-hidden="true"><use href="#rmark"/></svg>
+<div class="wrap cta-grid">
+<div class="cta-copy">
+<p class="cta-eye">${esc(d.ctaEyebrow || c.eyebrow)}</p>
+<h2 class="disp" id="cta-h">${title}</h2>
+<p class="cta-lead">${esc(d.ctaLead || c.lead)}</p>
+<div class="cta-btns">
+<a class="btn btn-red" href="${esc(priHref)}"${ext(priHref)}><svg aria-hidden="true"><use href="#cal"/></svg>${esc(priText)}</a>
+<a class="btn btn-ghost" href="${esc(secHref)}"${ext(secHref)}>${esc(secText)}</a>
+</div>
+</div>
+<aside class="oncall" aria-labelledby="oncall-h">
+<div class="oncall-top"><h3 id="oncall-h">${esc(t.title)}</h3><a href="${esc(t.more[1])}"${ext(t.more[1])}>${esc(t.more[0])}</a></div>
+<ul>
+${t.people.map(([name, role, img, alt, w, h]) => `<li${name === t.lead ? ' class="lead"' : ''}><span class="ph"><img src="assets/images/team/${esc(img)}" alt="${esc(alt)}" width="${w}" height="${h}" loading="lazy" decoding="async"></span><b>${esc(name)}</b><small>${esc(role)}</small></li>`).join('\n')}
+</ul>
+</aside>
+</div>
+</section>`;
+  const main = document.querySelector('main');
+  if (main) main.insertAdjacentHTML('beforeend', html); else el.insertAdjacentHTML('beforebegin', html);
+}
+
 function footer() {
   const el = document.querySelector('[data-site-footer]');
   if (!el) return;
   const f = SITE.footer;
+  callout(el);
   el.innerHTML = `<div class="wrap">
 <div class="fcols">
 <div class="fbrand">

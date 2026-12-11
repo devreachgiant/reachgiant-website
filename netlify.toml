@@ -699,3 +699,664 @@
   to = "/industries/web-design-services-for-warehousing-businesses"
   status = 301
   force = true
+
+# Locations: /locations is the hub page; /locations/<name> are the city pages.
+[[redirects]]
+  from = "/locations"
+  to = "/locations.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/locations/berkeley.html"
+  to = "/locations/berkeley"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/beverly-hills.html"
+  to = "/locations/beverly-hills"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/burbank.html"
+  to = "/locations/burbank"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/california.html"
+  to = "/locations/california"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/carlsbad.html"
+  to = "/locations/carlsbad"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/chula-vista.html"
+  to = "/locations/chula-vista"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/el-cajon.html"
+  to = "/locations/el-cajon"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/elk-grove.html"
+  to = "/locations/elk-grove"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/folsom.html"
+  to = "/locations/folsom"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/fremont.html"
+  to = "/locations/fremont"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/glendale.html"
+  to = "/locations/glendale"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/la-jolla.html"
+  to = "/locations/la-jolla"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/long-beach.html"
+  to = "/locations/long-beach"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/los-angeles.html"
+  to = "/locations/los-angeles"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/meta-ads-california-sacramento-folsom.html"
+  to = "/locations/meta-ads-california-sacramento-folsom"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/meta-ads-california-sacramento-rancho-cordova.html"
+  to = "/locations/meta-ads-california-sacramento-rancho-cordova"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/meta-ads-california-sacramento-roseville.html"
+  to = "/locations/meta-ads-california-sacramento-roseville"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/meta-ads-california-san-diego-el-cajon.html"
+  to = "/locations/meta-ads-california-san-diego-el-cajon"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/meta-ads-california-san-diego-oceanside.html"
+  to = "/locations/meta-ads-california-san-diego-oceanside"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/meta-ads-services-berkeley.html"
+  to = "/locations/meta-ads-services-berkeley"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/meta-ads-services-beverly-hills.html"
+  to = "/locations/meta-ads-services-beverly-hills"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/meta-ads-services-burbank.html"
+  to = "/locations/meta-ads-services-burbank"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/meta-ads-services-california.html"
+  to = "/locations/meta-ads-services-california"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/meta-ads-services-fremont.html"
+  to = "/locations/meta-ads-services-fremont"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/meta-ads-services-glendale.html"
+  to = "/locations/meta-ads-services-glendale"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/meta-ads-services-la-jolla.html"
+  to = "/locations/meta-ads-services-la-jolla"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/meta-ads-services-long-beach.html"
+  to = "/locations/meta-ads-services-long-beach"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/meta-ads-services-los-angeles.html"
+  to = "/locations/meta-ads-services-los-angeles"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/meta-ads-services-oakland.html"
+  to = "/locations/meta-ads-services-oakland"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/meta-ads-services-palo-alto.html"
+  to = "/locations/meta-ads-services-palo-alto"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/meta-ads-services-pasadena.html"
+  to = "/locations/meta-ads-services-pasadena"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/meta-ads-services-redwood-city.html"
+  to = "/locations/meta-ads-services-redwood-city"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/meta-ads-services-san-diego.html"
+  to = "/locations/meta-ads-services-san-diego"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/meta-ads-services-san-francisco-bay-area.html"
+  to = "/locations/meta-ads-services-san-francisco-bay-area"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/meta-ads-services-san-mateo.html"
+  to = "/locations/meta-ads-services-san-mateo"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/meta-ads-services-santa-monica.html"
+  to = "/locations/meta-ads-services-santa-monica"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/meta-ads-services-sunnyvale.html"
+  to = "/locations/meta-ads-services-sunnyvale"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/meta-ads-services-torrance.html"
+  to = "/locations/meta-ads-services-torrance"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/oakland.html"
+  to = "/locations/oakland"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/oceanside.html"
+  to = "/locations/oceanside"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/palo-alto.html"
+  to = "/locations/palo-alto"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/pasadena.html"
+  to = "/locations/pasadena"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/rancho-cordova.html"
+  to = "/locations/rancho-cordova"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/redwood-city.html"
+  to = "/locations/redwood-city"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/roseville.html"
+  to = "/locations/roseville"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/sacramento.html"
+  to = "/locations/sacramento"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/san-diego.html"
+  to = "/locations/san-diego"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/san-francisco-bay-area.html"
+  to = "/locations/san-francisco-bay-area"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/san-mateo.html"
+  to = "/locations/san-mateo"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/santa-monica.html"
+  to = "/locations/santa-monica"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/seo-services-california.html"
+  to = "/locations/seo-services-california"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/seo-services-california-el-cajon.html"
+  to = "/locations/seo-services-california-el-cajon"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/seo-services-california-los-angeles-beverly-hills.html"
+  to = "/locations/seo-services-california-los-angeles-beverly-hills"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/seo-services-california-los-angeles-burbank.html"
+  to = "/locations/seo-services-california-los-angeles-burbank"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/seo-services-california-los-angeles-glendale.html"
+  to = "/locations/seo-services-california-los-angeles-glendale"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/seo-services-california-los-angeles-long-beach.html"
+  to = "/locations/seo-services-california-los-angeles-long-beach"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/seo-services-california-los-angeles-pasadena.html"
+  to = "/locations/seo-services-california-los-angeles-pasadena"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/seo-services-california-los-angeles-santa-monica.html"
+  to = "/locations/seo-services-california-los-angeles-santa-monica"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/seo-services-california-los-angeles-torrance.html"
+  to = "/locations/seo-services-california-los-angeles-torrance"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/seo-services-california-sacramento.html"
+  to = "/locations/seo-services-california-sacramento"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/seo-services-california-sacramento-elk-grove.html"
+  to = "/locations/seo-services-california-sacramento-elk-grove"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/seo-services-california-sacramento-folsom.html"
+  to = "/locations/seo-services-california-sacramento-folsom"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/seo-services-california-sacramento-rancho-cordova.html"
+  to = "/locations/seo-services-california-sacramento-rancho-cordova"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/seo-services-california-sacramento-roseville.html"
+  to = "/locations/seo-services-california-sacramento-roseville"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/seo-services-california-san-diego-carlsbad.html"
+  to = "/locations/seo-services-california-san-diego-carlsbad"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/seo-services-california-san-diego-el-cajon.html"
+  to = "/locations/seo-services-california-san-diego-el-cajon"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/seo-services-california-san-diego-la-jolla.html"
+  to = "/locations/seo-services-california-san-diego-la-jolla"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/seo-services-california-san-diego-oceanside.html"
+  to = "/locations/seo-services-california-san-diego-oceanside"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/seo-services-california-san-francisco-berkeley.html"
+  to = "/locations/seo-services-california-san-francisco-berkeley"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/seo-services-california-san-francisco-fremont.html"
+  to = "/locations/seo-services-california-san-francisco-fremont"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/seo-services-california-san-francisco-oakland.html"
+  to = "/locations/seo-services-california-san-francisco-oakland"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/seo-services-california-san-francisco-palo-alto.html"
+  to = "/locations/seo-services-california-san-francisco-palo-alto"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/seo-services-california-san-francisco-redwood-city.html"
+  to = "/locations/seo-services-california-san-francisco-redwood-city"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/seo-services-california-san-francisco-san-mateo.html"
+  to = "/locations/seo-services-california-san-francisco-san-mateo"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/seo-services-california-san-francisco-sunnyvale.html"
+  to = "/locations/seo-services-california-san-francisco-sunnyvale"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/seo-services-chula-vista.html"
+  to = "/locations/seo-services-chula-vista"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/seo-services-los-angeles.html"
+  to = "/locations/seo-services-los-angeles"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/seo-services-san-diego.html"
+  to = "/locations/seo-services-san-diego"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/sseo-services-california-san-francisco-palo-alto.html"
+  to = "/locations/sseo-services-california-san-francisco-palo-alto"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/sunnyvale.html"
+  to = "/locations/sunnyvale"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/torrance.html"
+  to = "/locations/torrance"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/web-design-services-berkeley.html"
+  to = "/locations/web-design-services-berkeley"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/web-design-services-beverly-hills.html"
+  to = "/locations/web-design-services-beverly-hills"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/web-design-services-burbank.html"
+  to = "/locations/web-design-services-burbank"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/web-design-services-california.html"
+  to = "/locations/web-design-services-california"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/web-design-services-carlsbad.html"
+  to = "/locations/web-design-services-carlsbad"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/web-design-services-chula-vista.html"
+  to = "/locations/web-design-services-chula-vista"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/web-design-services-el-cajon.html"
+  to = "/locations/web-design-services-el-cajon"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/web-design-services-elk-grove.html"
+  to = "/locations/web-design-services-elk-grove"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/web-design-services-folsom.html"
+  to = "/locations/web-design-services-folsom"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/web-design-services-fremont.html"
+  to = "/locations/web-design-services-fremont"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/web-design-services-glendale.html"
+  to = "/locations/web-design-services-glendale"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/web-design-services-la-jolla.html"
+  to = "/locations/web-design-services-la-jolla"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/web-design-services-long-beach.html"
+  to = "/locations/web-design-services-long-beach"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/web-design-services-los-angeles.html"
+  to = "/locations/web-design-services-los-angeles"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/web-design-services-oakland.html"
+  to = "/locations/web-design-services-oakland"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/web-design-services-oceanside.html"
+  to = "/locations/web-design-services-oceanside"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/web-design-services-palo-alto.html"
+  to = "/locations/web-design-services-palo-alto"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/web-design-services-pasadena.html"
+  to = "/locations/web-design-services-pasadena"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/web-design-services-rancho-cordova.html"
+  to = "/locations/web-design-services-rancho-cordova"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/web-design-services-redwood-city.html"
+  to = "/locations/web-design-services-redwood-city"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/web-design-services-roseville.html"
+  to = "/locations/web-design-services-roseville"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/web-design-services-sacramento.html"
+  to = "/locations/web-design-services-sacramento"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/web-design-services-san-diego.html"
+  to = "/locations/web-design-services-san-diego"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/web-design-services-san-francisco-bay-area.html"
+  to = "/locations/web-design-services-san-francisco-bay-area"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/web-design-services-san-mateo.html"
+  to = "/locations/web-design-services-san-mateo"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/web-design-services-santa-monica.html"
+  to = "/locations/web-design-services-santa-monica"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/web-design-services-sunnyvale.html"
+  to = "/locations/web-design-services-sunnyvale"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations/web-design-services-torrance.html"
+  to = "/locations/web-design-services-torrance"
+  status = 301
+  force = true

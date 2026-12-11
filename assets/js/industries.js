@@ -43,7 +43,7 @@ if(dlg){
 (function(){
 var dm=document.querySelector('.dm');
 if(!dm||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-var t=dm.querySelector('.dm-t'),res=dm.querySelector('.dm-res'),cards={},inview=true,ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+var t=dm.querySelector('.dm-t'),res=dm.querySelector('.dm-res'),meta=dm.querySelector('.dm-meta span'),cards={},inview=true,ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 [].forEach.call(document.querySelectorAll('.ic'),function(c){cards[c.getAttribute('data-title')]=c});
 var list=['SaaS Companies','Restaurants','Law Firms','Real Estate Agencies','Photography Studios','Clinics'].filter(function(n){return cards[n]});
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
@@ -52,6 +52,7 @@ async function ready(){while(!visible())await sleep(400)}
 function rows(name){
  res.innerHTML='';
  var svc=[];try{svc=JSON.parse(cards[name].getAttribute('data-svc'))}catch(e){}
+ if(meta)meta.textContent=svc.length+' pages for '+name;
  svc.forEach(function(s,k){
   var li=document.createElement('li');li.style.setProperty('--k',k);
   li.innerHTML='<span><b></b><small></small></span><i>'+ARROW+'</i>';
@@ -69,7 +70,7 @@ async function erase(){
  for(var k=t.textContent.length-1;k>=0;k--){t.textContent=t.textContent.slice(0,k);await sleep(24)}
  dm.classList.remove('typing');
 }
-async function hide(){res.className='dm-res out';await sleep(380)}
+async function hide(){res.className='dm-res out';if(meta)meta.textContent='Searching\u2026';await sleep(380)}
 (async function run(){
  await sleep(2600);
  var i=0;
@@ -86,4 +87,15 @@ async function hide(){res.className='dm-res out';await sleep(380)}
  }
 })();
 if('IntersectionObserver' in window)new IntersectionObserver(function(es){inview=es[0].isIntersecting},{threshold:.1}).observe(dm);
+})();
+
+/* ---- hero: the card tilts a little towards the pointer ---- */
+(function(){
+var hero=document.querySelector('.hero'),demo=document.querySelector('.demo');
+if(!hero||!demo||!window.matchMedia('(hover:hover) and (min-width:1001px)').matches||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+hero.addEventListener('pointermove',function(e){
+ var r=hero.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+ demo.style.setProperty('--ty',(x*9).toFixed(2)+'deg');demo.style.setProperty('--tx',(-y*7).toFixed(2)+'deg');
+});
+hero.addEventListener('pointerleave',function(){demo.style.removeProperty('--ty');demo.style.removeProperty('--tx')});
 })();

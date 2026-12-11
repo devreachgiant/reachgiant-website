@@ -8,12 +8,12 @@
 .hero h1.in-h{font-size:clamp(34px,3.8vw,56px);letter-spacing:-.045em}
 .inh .lead b{color:var(--ink)}
 .inh .lead{max-width:28em}
-.hero-grid.inh{padding-bottom:clamp(30px,4vw,60px);grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.hero-grid.inh{padding-top:clamp(34px,5vw,76px);padding-bottom:clamp(30px,4vw,60px);grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
 .inh .hero-body{display:grid;gap:26px;justify-items:start;align-content:center}
 
 /* ---- hero: a search card that types an industry and shows its three service pages ---- */
 .inv{position:relative;z-index:3;display:grid;place-items:center;padding:20px 0 clamp(40px,6vw,80px)}
-.demo{position:relative;width:min(100%,480px);display:grid;place-items:center;padding:36px 0}
+.demo{position:relative;width:min(100%,480px);display:grid;place-items:center;padding:52px 0;transform:perspective(1100px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg));transition:transform .6s cubic-bezier(.2,.85,.2,1)}
 .demo-glow{position:absolute;inset:8% -4%;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--red-rgb),.42),rgba(var(--red-rgb),0));filter:blur(36px);animation:inbreath 7s ease-in-out infinite}
 @keyframes inbreath{50%{transform:scale(1.14);opacity:.75}}
 .demo-ring{position:absolute;left:50%;top:50%;width:96%;aspect-ratio:1;border-radius:50%;border:1px solid rgba(var(--red-rgb),.4);opacity:0;animation:dmring 6.4s ease-out infinite}
@@ -28,7 +28,7 @@
 .dm-caret{flex:none;width:2px;height:26px;margin-left:-9px;background:var(--red-glow);animation:dmcaret 1s steps(1) infinite}
 @keyframes dmcaret{50%{opacity:0}}
 .dm{--rowh:68px}
-.dm-res{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px;align-content:start;min-height:calc(var(--rowh)*3 + 20px)}
+.dm-res{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px;align-content:start;min-height:calc(var(--rowh)*3 + 20px)}
 .dm-res li{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:14px;height:var(--rowh);padding:0 16px 0 20px;border-radius:18px;border:1px solid rgba(var(--white-rgb),.1);background:rgba(var(--white-rgb),.04);overflow:hidden;transition:opacity .4s,transform .5s cubic-bezier(.2,.85,.2,1),border-color .4s}
 .dm-res li::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,var(--red),#ff5a3d);transform:scaleX(0);transform-origin:left;transition:transform .65s cubic-bezier(.2,.85,.2,1)}
 .dm-res li.hot{border-color:var(--red)}
@@ -47,6 +47,21 @@
 .dm-badge svg{width:54%;height:54%}
 @keyframes incore{from{opacity:0;transform:scale(.4)}}
 @keyframes dmbob{50%{transform:translateY(9px)}}
+
+/* the card: a light that travels round its edge, a status line, two floating chips */
+@property --dma{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes dmspin{to{--dma:360deg}}
+.dm::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--dma),transparent 0 58%,rgba(255,106,77,.0) 58%,rgba(255,106,77,.95) 88%,rgba(255,255,255,.9) 94%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask-composite:exclude;animation:dmspin 5.5s linear infinite;pointer-events:none}
+.dm-meta{display:flex;align-items:center;gap:9px;height:18px;margin:12px 4px 0;color:rgba(255,255,255,.62);font:600 12.5px/1 var(--font-body);letter-spacing:.02em}
+.dm-meta i{flex:none;width:7px;height:7px;border-radius:50%;background:#35d07f;animation:dmping 2s ease-out infinite}
+.dm-meta span{transition:opacity .3s}
+.dm-chip{position:absolute;z-index:4;display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid rgba(var(--white-rgb),.18);border-radius:999px;background:rgba(15,14,12,.74);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:600 12.5px/1 var(--font-body);white-space:nowrap;box-shadow:0 18px 30px -16px rgba(0,0,0,.7)}
+.dm-chip svg{width:14px;height:14px;color:#ff6a4d;animation:dgtw 2.4s ease-in-out infinite}
+.dm-chip i{flex:none;width:8px;height:8px;border-radius:50%;background:#35d07f;animation:dmping 2s ease-out infinite}
+.dm-chip.c1{left:14px;top:2px;animation:dmbob2 6s ease-in-out infinite}
+.dm-chip.c2{right:14px;bottom:2px;animation:dmbob 7s ease-in-out -2s infinite}
+@keyframes dmbob2{50%{transform:translateY(-8px)}}
+@keyframes dmping{0%{box-shadow:0 0 0 0 rgba(53,208,127,.55)}70%,100%{box-shadow:0 0 0 9px rgba(53,208,127,0)}}
 
 /* ---- the industry tiles and the detail sheet each one opens ---- */
 .ex-hd{display:grid;gap:14px;max-width:700px}
@@ -153,11 +168,14 @@ html.dg-open{overflow:hidden}
  .dg-x{right:12px;top:12px}
 }
 @media (max-width:560px){
- .demo{padding:28px 0}
+ .demo{padding:50px 0}
  .dm{padding:16px;border-radius:24px}
  .dm-q{height:58px}
  .dm{--rowh:62px}
  .dm-badge{width:56px;right:4px}
+ .dm-chip{font-size:11.5px;padding:8px 12px}
+ .dm-chip.c1{left:6px}
+ .dm-chip.c2{right:6px}
  .cgrid{grid-template-columns:1fr;gap:16px}
  .ic{padding:26px 20px 22px 24px}
  .ic-badge{display:none}
@@ -165,7 +183,8 @@ html.dg-open{overflow:hidden}
 }
 @media (prefers-reduced-motion:reduce){
  .in-h .ln>span{animation:none;transform:none}
- .demo-glow,.demo-ring,.dm,.dm-badge,.dm-caret{animation:none}
+ .demo-glow,.demo-ring,.dm,.dm-badge,.dm-caret,.dm::before,.dm-chip,.dm-chip svg,.dm-chip i,.dm-meta i{animation:none}
+ .demo{transform:none;transition:none}
  .demo-ring{display:none}
  .dm-res li,.dm-res li::before,.dm-res i{transition:none}
  .ic.in,.ic-ai svg,.dg[open],.dg[open]::backdrop,.dg.closing,.dg[open] .dg-s,.dg-glow,.dg-chip svg{animation:none}

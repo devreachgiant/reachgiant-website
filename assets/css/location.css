@@ -1157,3 +1157,10 @@ a.fra-chip:hover{transform:translateY(-2px)}
 @media (max-width:900px){.fr{grid-template-columns:1fr;gap:28px}.fr .fr-v,.fr.flip .fr-v{position:static;order:-1;width:100%;max-width:560px;margin-inline:auto}.vz{aspect-ratio:16/11}}
 @media (max-width:520px){.vz{border-radius:24px;aspect-ratio:1}.vz .tag{left:14px;top:14px}.v-post{width:70%}.v-feed{width:44%}.vz .chip{right:6%}}
 @media (prefers-reduced-motion:reduce){.vz,.vz [data-d],.v-build .bd>*{opacity:1!important;transform:none!important;transition:none!important}.vz *{animation:none!important}}
+/* Active service tab: concave curves where it meets the dark panel */
+.svt button::after{content:"";position:absolute;left:-20px;right:-20px;bottom:0;height:20px;pointer-events:none;opacity:0;transition:opacity .3s ease;
+  background:radial-gradient(circle at 0 0,transparent 19.5px,var(--dark) 20px) left bottom/20px 20px no-repeat,radial-gradient(circle at 100% 0,transparent 19.5px,var(--dark) 20px) right bottom/20px 20px no-repeat}
+.svt button[aria-selected="true"]::after{opacity:1;transition:opacity .35s ease .25s}
+.svt button:first-child::after{left:0;background-size:0 0,20px 20px}
+.svt button:last-child::after{right:0;background-size:20px 20px,0 0}
+@media (max-width:900px){.svt button::after{display:none}}

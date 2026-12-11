@@ -1,34 +1,7 @@
-/* Industries (industries.html): search over the industry tiles, a circle that grows from the pointer, tiles that rise as their group scrolls in, the detail sheet each tile opens, and the typing search card in the hero */
+/* Industries (industries.html): a circle that grows from the pointer, tiles that rise as they scroll in, the detail sheet each tile opens, and the typing search card in the hero */
 (function(){
-var cards=[].slice.call(document.querySelectorAll('.ic')),groups=[].slice.call(document.querySelectorAll('.cg')),
- q=document.getElementById('q'),clr=document.getElementById('clr'),res=document.getElementById('cres'),empty=document.getElementById('empty'),
- grid=document.getElementById('cgs');
-var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches,term='';
-function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim()}
-
-/* ---- search: tiles that don't match leave, the rest rise in again ---- */
-function search(){
- var n=0;
- groups.forEach(function(g){
-  var shown=0;
-  [].forEach.call(g.querySelectorAll('.ic'),function(c){
-   var ok=!term||norm(c.getAttribute('data-name')+' '+c.getAttribute('data-cat')).indexOf(term)>-1;
-   c.hidden=!ok;
-   if(ok){shown++;n++;c.style.setProperty('--k',Math.min(shown-1,10));if(!reduce){c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}}
-  });
-  g.hidden=!shown;
-  if(shown)g.classList.add('in');
- });
- var safe=q.value.replace(/[<>&]/g,'');
- if(!term)res.innerHTML=res.getAttribute('data-idle').replace(/^(\d+)/,'<b>$1</b>');
- else res.innerHTML=n?'<b>'+n+'</b> '+(n===1?'match':'matches')+' for “'+safe+'”':'Nothing matches “'+safe+'”';
- empty.hidden=n!==0;clr.hidden=!q.value;
-}
-var t;
-q.addEventListener('input',function(){clr.hidden=!q.value;clearTimeout(t);t=setTimeout(function(){term=norm(q.value);search()},110)});
-q.addEventListener('keydown',function(e){if(e.key==='Enter'){term=norm(q.value);search();var f=grid.querySelector('.ic:not([hidden]) .ic-open');if(f&&term)f.focus()}});
-clr.addEventListener('click',function(){q.value='';term='';search();q.focus()});
-try{var u=new URLSearchParams(location.search),q0=u.get('q');if(q0){q.value=q0;term=norm(q0);search()}}catch(e){}
+var grid=document.getElementById('cgs'),reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var tiles=[].slice.call(grid.querySelectorAll('.ic'));
 
 /* ---- the dark circle on a tile grows out from where the pointer is ---- */
 function aim(e){
@@ -40,11 +13,11 @@ grid.addEventListener('pointerenter',aim,true);
 grid.addEventListener('pointermove',aim);
 grid.addEventListener('pointerleave',function(e){aim(e)},true);
 
-/* ---- each group draws its line and raises its tiles as it scrolls into view ---- */
+/* ---- each tile rises as it scrolls into view ---- */
 if('IntersectionObserver' in window){
- var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.1});
- groups.forEach(function(g){io.observe(g)});
-}else groups.forEach(function(g){g.classList.add('in')});
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+ tiles.forEach(function(c){io.observe(c)});
+}else tiles.forEach(function(c){c.classList.add('in')});
 
 /* ---- the detail sheet: a tile opens its own text (kept in a <template> inside it) ---- */
 var dlg=document.getElementById('dg'),main=document.getElementById('dg-main'),

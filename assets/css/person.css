@@ -116,7 +116,7 @@
 .pchip .pi{width:30px;height:30px}
 .pchip b{font-size:14px}
 .pchip.c1{left:0}.pchip.c2{right:0}
-.pcal,.pcal iframe{min-height:960px;height:960px}
+.pcal{min-height:0}.pcal iframe{min-height:0;height:760px}
 }
 @media (prefers-reduced-motion:reduce){
 .pvis,.pchip{animation:none;opacity:1}

@@ -168,3 +168,6 @@ a.gc:hover{border-color:rgba(239,59,42,.7);background:linear-gradient(145deg,rgb
 .calpane .frame{margin-inline:-12px}
 .tabs{margin:2px 2px 0}
 }
+/* Space between the hero (text, buttons, contact cards) and the big "Ask away" line below it */
+.hero-grid{margin-bottom:clamp(40px,5vw,90px)}
+@media (max-width:900px){.hero-grid{margin-bottom:110px}}

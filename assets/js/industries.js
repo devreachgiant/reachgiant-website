@@ -17,6 +17,8 @@ function openSheet(card){
  var tpl=card.querySelector('.ic-tpl');if(!tpl)return;
  from=card.querySelector('.ic-more');
  dT.textContent=card.getAttribute('data-title');dC.textContent=card.getAttribute('data-cat');
+ var dIn=document.getElementById('dg-in'),ai=card.getAttribute('data-ai');
+ if(dIn&&ai)dIn.textContent=ai+' We plan the ads, the search work and the website so you show up in both.';
  main.innerHTML='';main.appendChild(tpl.content.cloneNode(true));main.scrollTop=0;
  dlg.classList.remove('closing');root.classList.add('dg-open');dlg.showModal();
 }

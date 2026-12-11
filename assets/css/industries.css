@@ -102,6 +102,13 @@
 .ic-more:hover,.ic-more:focus-visible{background:var(--red);box-shadow:0 14px 26px -12px rgba(var(--red-rgb),.7)}
 .ic-more:hover i,.ic-more:focus-visible i{background:#fff;color:var(--red);transform:rotate(-45deg)}
 .ic-more:active{transform:scale(.97)}
+.ic-aiq{position:relative;margin:2px 0 0;padding:16px 18px 16px 20px;border-radius:18px;background:rgba(var(--red-rgb),.07);border:1px solid rgba(var(--red-rgb),.2);overflow:hidden;transition:background .35s,border-color .35s}
+.ic-aiq::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(var(--red-rgb),.14) 50%,transparent 70%);transform:translateX(-120%);animation:aiqsw 6.5s ease-in-out infinite;pointer-events:none}
+.ic-aih{display:flex;align-items:center;gap:7px;margin-bottom:7px;color:var(--redt);font:800 11px/1 var(--font-body);letter-spacing:.12em;text-transform:uppercase}
+.ic-aih svg{width:14px;height:14px;animation:dgtw 2.6s ease-in-out infinite}
+.ic-aiq p{margin:0;color:var(--ink);font:500 14.5px/1.6 var(--font-body)}
+.ic:hover .ic-aiq{background:rgba(var(--red-rgb),.11);border-color:rgba(var(--red-rgb),.4)}
+@keyframes aiqsw{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
 .ic-ai{display:inline-flex;align-items:center;gap:7px;color:var(--soft);font:600 12.5px/1.2 var(--font-body)}
 .ic-ai svg{width:14px;height:14px;color:var(--red);animation:dgtw 2.6s ease-in-out infinite}
 .ic-more:focus-visible,.ic-rows a:focus-visible{outline:3px solid var(--red);outline-offset:3px}
@@ -187,7 +194,7 @@ html.dg-open{overflow:hidden}
  .demo{transform:none;transition:none}
  .demo-ring{display:none}
  .dm-res li,.dm-res li::before,.dm-res i{transition:none}
- .ic.in,.ic-ai svg,.dg[open],.dg[open]::backdrop,.dg.closing,.dg[open] .dg-s,.dg-glow,.dg-chip svg{animation:none}
+ .ic.in,.ic-ai svg,.ic-aih svg,.ic-aiq::after,.dg[open],.dg[open]::backdrop,.dg.closing,.dg[open] .dg-s,.dg-glow,.dg-chip svg{animation:none}
  .ic:not(.in){opacity:1}
  .ic,.ic::before,.ic-rows a,.ic-ri,.ic-rows i svg,.ic-more,.ic-more i,.dg-x,.dg-link::after,.dg-link svg{transition:none}
 }

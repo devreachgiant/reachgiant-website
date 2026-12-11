@@ -23,6 +23,7 @@ New Reachgiant/
 ├── work.html                  Our Work page: hero with the "Giant at the center" orbit, featured result, projects, AI section, process timeline
 ├── reviews.html               Client reviews page: hero bento grid, video stories player, two-row review slider, mission
 ├── services.html              Services page: core-services hero card, 3 stacked service panels, searchable list of every service, how-it-works timeline
+├── locations.html             Areas we serve: animated California map, search and filter for every city, the city cards
 ├── contact.html               Contact page: message form, booking calendar, FAQ
 ├── book-meeting.html          Book a meeting page: self-playing booking scene, the team, the 45-minute plan, calendar, FAQ
 ├── privacy-policy.html        Privacy policy (live wording), with a contents list that follows your scroll
@@ -41,6 +42,7 @@ New Reachgiant/
     │   ├── work.css           Extra styles used only on the Our Work page
     │   ├── reviews.css        Extra styles used only on the Client reviews page
     │   ├── services.css       Extra styles used only on the Services page
+    │   ├── locations.css      Extra styles used only on the Areas we serve page
     │   ├── contact.css        Extra styles used only on the Contact page
     │   ├── legal.css          Styles shared by the Privacy policy and Terms pages
     │   ├── book.css           Extra styles used only on the Book a meeting page
@@ -59,6 +61,7 @@ New Reachgiant/
     │   ├── legal.js           Privacy + Terms only: reading progress bar, contents list that tracks your scroll, card reveals
     │   ├── person.js          Luke + Matthew only: hero tilt, booking steps, loads the Calendly calendar when you reach it
     │   ├── services.js        Services only: the list of every service (filters, search), hero highlight, timeline, stacked panels
+    │   ├── locations.js       Areas we serve only: search, region and service filters, map buttons, hero numbers
     │   └── booking-popup.js   Opens the Calendly booking window from any "Book a call" button
     └── images/
         ├── favicon.svg        Browser tab icon (the R mark)
@@ -102,6 +105,7 @@ The closing "Talk growth" section is still part of each page's own HTML.
 | Reviews page headings, hero bento grid, stats, mission | `reviews.html` |
 | **Every service** list on the Services page (add, remove, rename, categories) | `assets/js/services.js`, the `items` list near the top |
 | Services page headings, the 3 service panels, timeline steps | `services.html` |
+| **Cities** on the Areas we serve page (add, remove, rename, their text and links) | `locations.html`, one `<article class="lc">` per city; add the city to the map dots and the counts too |
 | Privacy policy or Terms wording | `privacy-policy.html` / `terms-and-conditions.html` (each section is one `<section class="lsec">`; the contents list on the left must list the same sections) |
 | Luke / Matthew page text, or their Calendly link | `luke-coaching.html` / `matthew.html` (the calendar link is in `data-cal`) |
 | Footer **Privacy / Terms** links | `legal` in `assets/js/site-layout.js` |

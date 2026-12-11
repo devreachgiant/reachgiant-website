@@ -24,7 +24,7 @@ New Reachgiant/
 ├── reviews.html               Client reviews page: hero bento grid, video stories player, two-row review slider, mission
 ├── services.html              Services page: core-services hero card, 3 stacked service panels, searchable list of every service, how-it-works timeline
 ├── locations.html             Areas we serve: animated California map, search and filter for every city, the city cards
-├── industries.html            Industries we serve: scrolling industry names, search and filters, a card per industry with its Meta Ads, SEO and Web Design text
+├── industries.html            Industries we serve: an orbit of industry icons, a sticky filter column and an index of rows that open to each industry's Meta Ads, SEO and Web Design text
 ├── contact.html               Contact page: message form, booking calendar, FAQ
 ├── book-meeting.html          Book a meeting page: self-playing booking scene, the team, the 45-minute plan, calendar, FAQ
 ├── privacy-policy.html        Privacy policy (live wording), with a contents list that follows your scroll
@@ -64,7 +64,7 @@ New Reachgiant/
     │   ├── person.js          Luke + Matthew only: hero tilt, booking steps, loads the Calendly calendar when you reach it
     │   ├── services.js        Services only: the list of every service (filters, search), hero highlight, timeline, stacked panels
     │   ├── locations.js       Areas we serve only: search, region and service filters, map buttons, hero numbers
-    │   ├── industries.js      Industries only: search and filters, the service pills on each card, Read more, hero numbers
+    │   ├── industries.js      Industries only: search, service and group filters with the sliding marker, rows that open in place, the service switch in each row
     │   └── booking-popup.js   Opens the Calendly booking window from any "Book a call" button
     └── images/
         ├── favicon.svg        Browser tab icon (the R mark)
@@ -109,7 +109,7 @@ The closing "Talk growth" section is still part of each page's own HTML.
 | **Every service** list on the Services page (add, remove, rename, categories) | `assets/js/services.js`, the `items` list near the top |
 | Services page headings, the 3 service panels, timeline steps | `services.html` |
 | **Cities** on the Areas we serve page (add, remove, rename, their text and links) | `locations.html`, one `<article class="lc">` per city; add the city to the map dots and the counts too |
-| **Industries** page (add, remove, rename an industry or its text) | `industries.html`, one `<article class="ic">` per industry with a text block per service; the links go to the live reachgiant.com pages |
+| **Industries** page (add, remove, rename an industry or its text) | `industries.html`, one `<li class="ix">` row per industry with a text block per service; the links go to the live reachgiant.com pages |
 | Privacy policy or Terms wording | `privacy-policy.html` / `terms-and-conditions.html` (each section is one `<section class="lsec">`; the contents list on the left must list the same sections) |
 | Luke / Matthew page text, or their Calendly link | `luke-coaching.html` / `matthew.html` (the calendar link is in `data-cal`) |
 | Footer **Privacy / Terms** links | `legal` in `assets/js/site-layout.js` |

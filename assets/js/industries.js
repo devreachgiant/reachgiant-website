@@ -1,61 +1,71 @@
-/* Industries (industries.html): search, group and service filters, per-card service switch, read more, hero numbers */
+/* Industries (industries.html): the industry index. Search, service and group filters with a sliding marker, rows that open in place, a service switch per row */
 (function(){
-var cards=[].slice.call(document.querySelectorAll('.ic')),
+var rows=[].slice.call(document.querySelectorAll('.ix')),
  q=document.getElementById('q'),clr=document.getElementById('clr'),rc=document.getElementById('rc'),rl=document.getElementById('rl'),empty=document.getElementById('empty'),rst=document.getElementById('rst'),
- chips=[].slice.call(document.querySelectorAll('.chip')),segs=[].slice.call(document.querySelectorAll('.seg'));
+ catBtns=[].slice.call(document.querySelectorAll('#catList .ixs-b')),svcBtns=[].slice.call(document.querySelectorAll('#svcList .ixs-b')),
+ grid=document.getElementById('grid');
 var cat='All industries',svc='All services',term='';
 var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim()}
-function mark(list,val,attr){list.forEach(function(x){var on=x.getAttribute(attr)===val;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})}
-/* show one service's text on a card and point "Learn more" at its page */
-function pick(card,s){
- var tabs=card.querySelectorAll('.it'),panes=card.querySelectorAll('.ic-pane'),href='';
+/* the red marker slides to the chosen item in a list */
+function place(list,btns){
+ var mark=list.querySelector('.ixs-mark'),on=btns.filter(function(b){return b.classList.contains('on')})[0];
+ if(!mark||!on)return;
+ mark.style.height=on.offsetHeight+'px';mark.style.transform='translateY('+on.offsetTop+'px)';
+}
+function mark(btns,attr,val){btns.forEach(function(x){var on=x.getAttribute(attr)===val;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})}
+function marks(){place(document.getElementById('catList'),catBtns);place(document.getElementById('svcList'),svcBtns)}
+/* show one service's text in a row and point "Learn more" at its page */
+function pick(row,s){
+ var tabs=row.querySelectorAll('.it'),panes=row.querySelectorAll('.ic-pane'),href='';
  [].forEach.call(tabs,function(t){var on=t.getAttribute('data-s')===s;t.classList.toggle('on',on);t.setAttribute('aria-selected',on)});
  [].forEach.call(panes,function(p){var on=p.getAttribute('data-s')===s;p.hidden=!on;if(on)href=p.getAttribute('data-href')});
- card.querySelector('.ic-link').setAttribute('href',href);
- var tx=card.querySelector('.ic-txt');if(card.classList.contains('open'))tx.style.maxHeight=tx.scrollHeight+'px';
+ row.querySelector('.ic-link').setAttribute('href',href);
+}
+function setOpen(row,open){
+ row.classList.toggle('open',open);
+ row.querySelector('.ix-head').setAttribute('aria-expanded',open);
 }
 function apply(animate){
  var shown=0;
- cards.forEach(function(c){
-  var has=c.getAttribute('data-svcs').split(',');
-  var ok=(cat==='All industries'||c.getAttribute('data-cat')===cat)
+ rows.forEach(function(r){
+  var has=r.getAttribute('data-svcs').split(',');
+  var ok=(cat==='All industries'||r.getAttribute('data-cat')===cat)
    &&(svc==='All services'||has.indexOf(svc)>-1)
-   &&(!term||norm(c.getAttribute('data-name')+' '+c.getAttribute('data-cat')).indexOf(term)>-1);
-  c.hidden=!ok;
-  if(!ok)return;
-  if(svc!=='All services')pick(c,svc);
-  c.classList.add('in');
-  if(animate&&!reduce){c.style.setProperty('--k',Math.min(shown,14));c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}
+   &&(!term||norm(r.getAttribute('data-name')+' '+r.getAttribute('data-cat')).indexOf(term)>-1);
+  r.hidden=!ok;
+  if(!ok){setOpen(r,false);return}
+  if(svc!=='All services')pick(r,svc);
+  r.classList.add('in');
+  if(animate&&!reduce){r.style.setProperty('--k',Math.min(shown,14));r.classList.remove('pop');void r.offsetWidth;r.classList.add('pop')}
   shown++;
  });
  rc.textContent=shown;rl.textContent=shown===1?'industry':'industries';
  if(animate&&!reduce){rc.classList.remove('bump');void rc.offsetWidth;rc.classList.add('bump')}
  empty.hidden=shown!==0;clr.hidden=!q.value;
  rst.hidden=cat==='All industries'&&svc==='All services'&&!term;
+ marks();
 }
-chips.forEach(function(b){b.addEventListener('click',function(){cat=b.getAttribute('data-c');mark(chips,cat,'data-c');apply(true)})});
-segs.forEach(function(b){b.addEventListener('click',function(){svc=b.getAttribute('data-s');mark(segs,svc,'data-s');apply(true)})});
+catBtns.forEach(function(b){b.addEventListener('click',function(){cat=b.getAttribute('data-c');mark(catBtns,'data-c',cat);apply(true)})});
+svcBtns.forEach(function(b){b.addEventListener('click',function(){svc=b.getAttribute('data-s');mark(svcBtns,'data-s',svc);apply(true)})});
 var t;q.addEventListener('input',function(){clearTimeout(t);t=setTimeout(function(){term=norm(q.value);apply(true)},120);clr.hidden=!q.value});
 clr.addEventListener('click',function(){q.value='';term='';apply(true);q.focus()});
-rst.addEventListener('click',function(){cat='All industries';svc='All services';term='';q.value='';mark(chips,cat,'data-c');mark(segs,svc,'data-s');apply(true)});
-/* the service pills inside a card, and Read more */
-document.getElementById('grid').addEventListener('click',function(e){
+rst.addEventListener('click',function(){cat='All industries';svc='All services';term='';q.value='';mark(catBtns,'data-c',cat);mark(svcBtns,'data-s',svc);apply(true)});
+/* open a row (one at a time) and switch its service */
+grid.addEventListener('click',function(e){
  var tab=e.target.closest('.it');
- if(tab){pick(tab.closest('.ic'),tab.getAttribute('data-s'));return}
- var more=e.target.closest('.ic-more');
- if(more){var c=more.closest('.ic'),tx=c.querySelector('.ic-txt'),open=!c.classList.contains('open');
-  c.classList.toggle('open',open);more.setAttribute('aria-expanded',open);more.textContent=open?'Show less':'Read more';
-  tx.style.maxHeight=open?tx.scrollHeight+'px':'';}
+ if(tab){pick(tab.closest('.ix'),tab.getAttribute('data-s'));return}
+ var head=e.target.closest('.ix-head');
+ if(head){var row=head.closest('.ix'),open=!row.classList.contains('open');
+  rows.forEach(function(r){if(r!==row)setOpen(r,false)});
+  setOpen(row,open);
+  if(open&&!reduce)setTimeout(function(){var r=row.getBoundingClientRect();if(r.top<8||r.top>innerHeight*.6)window.scrollTo({top:scrollY+r.top-90,behavior:'smooth'})},120);}
 });
 /* ?q= from links on other pages */
 try{var u=new URLSearchParams(location.search),q0=u.get('q');if(q0){q.value=q0;term=norm(q0);apply(false)}}catch(e){}
-/* spotlight follows the pointer inside a card */
-document.getElementById('grid').addEventListener('pointermove',function(e){var c=e.target.closest('.ic');if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});
-/* cards fade up as they scroll into view */
-if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:0,rootMargin:'0px 0px -6% 0px'});cards.forEach(function(c){io.observe(c)})}
-else cards.forEach(function(c){c.classList.add('in')});
-/* hero stats count up */
-if(!reduce){[].forEach.call(document.querySelectorAll('.inv-stats b'),function(el){var n=+el.getAttribute('data-n'),s=null;
- setTimeout(function(){requestAnimationFrame(function step(ts){if(!s)s=ts;var p=Math.min((ts-s)/1100,1);el.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)})},1500)})}
+/* rows rise as they scroll into view */
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:0,rootMargin:'0px 0px -6% 0px'});rows.forEach(function(r){io.observe(r)})}
+else rows.forEach(function(r){r.classList.add('in')});
+marks();addEventListener('resize',marks);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(marks);
 })();

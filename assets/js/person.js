@@ -97,4 +97,16 @@ if (ls) {
     follow();
   }
 }
+
+/* Luke hero: the big first name moves a little against the pointer, so the portrait seems to stand in front of it */
+(() => {
+  const lh = document.querySelector('.lh'), hero = document.querySelector('.hero');
+  if (!lh || !hero || reduce) return;
+  hero.addEventListener('pointermove', e => {
+    const r = hero.getBoundingClientRect();
+    lh.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3));
+    lh.style.setProperty('--my', ((e.clientY - r.top) / r.height * 2 - 1).toFixed(3));
+  });
+  hero.addEventListener('pointerleave', () => { lh.style.setProperty('--mx', 0); lh.style.setProperty('--my', 0); });
+})();
 }

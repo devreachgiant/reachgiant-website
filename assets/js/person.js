@@ -3,7 +3,7 @@
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* hero portrait leans toward the pointer */
-const vis = document.querySelector('.pvis'), inner = vis && vis.querySelector('.pvis-in');
+const vis = document.querySelector('.pvis, .mcall'), inner = vis && vis.querySelector('.pvis-in, .mcall-in');
 if (vis && inner && !reduce && matchMedia('(hover:hover) and (pointer:fine)').matches) {
   const hero = vis.closest('.hero');
   hero.addEventListener('pointermove', e => {
@@ -41,5 +41,13 @@ if (cal) {
   } else load();
   /* "Book" buttons in the hero jump down and start loading at once */
   document.querySelectorAll('a[href="#book"]').forEach(a => a.addEventListener('click', load));
+}
+
+/* "backed by Giant" pipeline: the four steps rise in one after another when it scrolls into view */
+const flow = document.querySelector('.mflow');
+if (flow) {
+  const show = () => { if (flow.getBoundingClientRect().top < innerHeight * .82) { flow.classList.add('in'); removeEventListener('scroll', show); } };
+  if (reduce) flow.classList.add('in');
+  else { addEventListener('scroll', show, { passive: true }); show(); }
 }
 }

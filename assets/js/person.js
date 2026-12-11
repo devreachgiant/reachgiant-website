@@ -3,7 +3,7 @@
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* hero portrait leans toward the pointer */
-const vis = document.querySelector('.pvis, .mcall, .lh'), inner = vis && vis.querySelector('.pvis-in, .mcall-in, .lh-in');
+const vis = document.querySelector('.pvis, .mcall'), inner = vis && vis.querySelector('.pvis-in, .mcall-in');
 if (vis && inner && !reduce && matchMedia('(hover:hover) and (pointer:fine)').matches) {
   const hero = vis.closest('.hero');
   hero.addEventListener('pointermove', e => {

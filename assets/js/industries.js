@@ -1,17 +1,7 @@
-/* Industries (industries.html): a circle that grows from the pointer, tiles that rise as they scroll in, the detail sheet each tile opens, and the typing search card in the hero */
+/* Industries (industries.html): tiles that rise as they scroll in, the detail sheet each tile opens, and the typing search card in the hero */
 (function(){
 var grid=document.getElementById('cgs'),reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var tiles=[].slice.call(grid.querySelectorAll('.ic'));
-
-/* ---- the dark circle on a tile grows out from where the pointer is ---- */
-function aim(e){
- var c=e.target.closest&&e.target.closest('.ic');if(!c)return;
- var r=c.getBoundingClientRect();
- c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px');
-}
-grid.addEventListener('pointerenter',aim,true);
-grid.addEventListener('pointermove',aim);
-grid.addEventListener('pointerleave',function(e){aim(e)},true);
 
 /* ---- each tile rises as it scrolls into view ---- */
 if('IntersectionObserver' in window){
@@ -25,7 +15,7 @@ var dlg=document.getElementById('dg'),main=document.getElementById('dg-main'),
 function openSheet(card){
  if(!dlg||typeof dlg.showModal!=='function')return;
  var tpl=card.querySelector('.ic-tpl');if(!tpl)return;
- from=card.querySelector('.ic-open');
+ from=card.querySelector('.ic-more');
  dT.textContent=card.getAttribute('data-title');dC.textContent=card.getAttribute('data-cat');
  main.innerHTML='';main.appendChild(tpl.content.cloneNode(true));main.scrollTop=0;
  dlg.classList.remove('closing');root.classList.add('dg-open');dlg.showModal();
@@ -41,7 +31,7 @@ function closeSheet(){
  setTimeout(shut,260);
 }
 if(dlg){
- grid.addEventListener('click',function(e){var b=e.target.closest('.ic-open');if(b)openSheet(b.closest('.ic'))});
+ grid.addEventListener('click',function(e){var b=e.target.closest('.ic-more');if(b)openSheet(b.closest('.ic'))});
  document.getElementById('dg-x').addEventListener('click',closeSheet);
  dlg.addEventListener('click',function(e){if(e.target===dlg)closeSheet()});
  dlg.addEventListener('cancel',function(e){e.preventDefault();closeSheet()});

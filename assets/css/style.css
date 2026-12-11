@@ -56,14 +56,11 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .menu[open]::after{content:"";position:fixed;left:0;right:0;top:88px;bottom:0;z-index:1;background:rgba(0,0,0,.55);animation:mnFade .3s ease both}
 .menu li{animation:mnItem .45s var(--ease) both}
 .menu li:nth-child(1){animation-delay:.05s}.menu li:nth-child(2){animation-delay:.09s}.menu li:nth-child(3){animation-delay:.13s}.menu li:nth-child(4){animation-delay:.17s}.menu li:nth-child(5){animation-delay:.21s}.menu li:nth-child(6){animation-delay:.25s}.menu li:nth-child(7){animation-delay:.29s}.menu li:nth-child(8){animation-delay:.33s}.menu li:nth-child(9){animation-delay:.37s}
-.menu a{position:relative;display:flex;align-items:center;justify-content:space-between;padding:15px 16px;font-size:17px;transition:background .2s,padding .25s var(--ease),color .2s}
-.menu a::after{content:"";width:8px;height:8px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg);opacity:.35;transition:transform .25s var(--ease),opacity .2s}
+.menu a{position:relative;display:block;padding:15px 16px;font-size:17px;transition:background .2s,padding .25s var(--ease),color .2s}
 .menu a:hover,.menu a:active{background:#222;padding-left:22px}
-.menu a:hover::after{opacity:1;transform:translateX(3px) rotate(45deg)}
 .menu a[aria-current]{color:var(--redt);background:rgba(217,31,15,.1)}
 .menu li:last-child{margin-top:6px}
-.menu li:last-child a{justify-content:center;background:var(--red);color:#fff;font-weight:600;border-radius:999px;box-shadow:0 14px 34px -14px rgba(217,31,15,.9)}
-.menu li:last-child a::after{display:none}
+.menu li:last-child a{text-align:center;background:var(--red);color:#fff;font-weight:600;border-radius:999px;box-shadow:0 14px 34px -14px rgba(217,31,15,.9)}
 .menu li:last-child a:hover{background:var(--red2);padding-left:16px}
 }
 @keyframes mnPanel{from{opacity:0;transform:translateY(-10px) scale(.96)}to{opacity:1;transform:none}}

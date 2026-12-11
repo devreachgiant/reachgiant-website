@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="assets/css/style.css">
 <!-- styles used only on the Services page -->
 <link rel="stylesheet" href="assets/css/services.css">
+<script src="assets/js/site-layout.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -31,15 +32,8 @@
 </defs></svg>
 
 <header class="hero" aria-labelledby="h1">
-<div class="top"><div class="wrap">
-<a class="logo" href="index.html" aria-label="ReachGiant home"><svg class="wm" viewBox="0 0 870 148" aria-hidden="true"><use href="#rglogo"/></svg></a>
-<nav class="nav" aria-label="Main"><a href="index.html">Home</a><a href="services.html" aria-current="page">Services</a><a href="work.html">Work</a><a href="about.html">About</a><a href="https://www.reachgiant.com/meet-us">Meet us</a><a href="https://giant.reachgiant.com">Client login</a></nav>
-<div style="display:flex;gap:10px;align-items:center">
-<a class="btn btn-red top-cta" href="https://calendly.com/reach-giant/discovery" target="_blank" rel="noopener">Book a free strategy call</a>
-<details class="menu"><summary aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></summary>
-<ul><li><a href="index.html">Home</a></li><li><a href="services.html" aria-current="page">Services</a></li><li><a href="work.html">Work</a></li><li><a href="about.html">About</a></li><li><a href="https://www.reachgiant.com/meet-us">Meet us</a></li><li><a href="https://giant.reachgiant.com">Client login</a></li><li><a href="https://calendly.com/reach-giant/discovery" target="_blank" rel="noopener">Book a free strategy call</a></li></ul></details>
-</div>
-</div></div>
+<!-- Header menu: edit it in assets/js/site-layout.js -->
+<div class="top" data-site-header></div><script>SiteLayout.header()</script>
 <div class="wrap hero-grid">
 <div class="hero-body">
 <p class="eyebrow up" style="--d:100ms">Our services</p>
@@ -161,26 +155,8 @@
 </section>
 </main>
 
-<footer class="site-foot">
-<div class="wrap">
-<div class="fcols">
-<div class="fbrand">
-<a class="logo" href="index.html" aria-label="ReachGiant home"><svg class="wm" viewBox="0 0 870 148" aria-hidden="true"><use href="#rglogo"/></svg></a>
-<p>Smart marketing for brands that want to stand out.</p>
-<p><a href="mailto:team@reachgiant.com">team@reachgiant.com</a><br>Based in California, United States</p>
-<div class="soc">
-<a href="https://www.youtube.com/@ReachGiant" aria-label="ReachGiant on YouTube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg></a>
-<a href="https://www.linkedin.com/company/reachgiant" aria-label="ReachGiant on LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.1c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4z"/></svg></a>
-<a href="https://www.facebook.com/Reachgiant" aria-label="ReachGiant on Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v7h4v-7h3l.5-4h-3.5V8.8c0-.5.3-.8.5-.8z"/></svg></a>
-</div>
-</div>
-<div><h3>About us</h3><ul><li><a href="reviews.html">Testimonials</a></li><li><a href="https://www.reachgiant.com/locations">Locations</a></li><li><a href="https://www.reachgiant.com/industry">Industry</a></li></ul></div>
-<div><h3>Our services</h3><ul><li><a href="https://www.reachgiant.com/services/seo">SEO and AI search</a></li><li><a href="https://www.reachgiant.com/services/meta-ads">Meta Ads</a></li><li><a href="https://www.reachgiant.com/services/google-ads">Google Ads</a></li><li><a href="https://www.reachgiant.com/services/web-development">Web development</a></li></ul></div>
-<div><h3>Learn more</h3><ul><li><a href="https://www.reachgiant.com/blog">Blog</a></li><li><a href="contact.html">Contact</a></li><li><a href="https://giant.reachgiant.com">Client login</a></li></ul></div>
-</div>
-<div class="fbase"><span>© 2026 ReachGiant®. All rights reserved.</span><span>Human-Led. AI-Accelerated.</span></div>
-</div>
-</footer>
+<!-- Footer: edit it in assets/js/site-layout.js -->
+<footer class="site-foot" data-site-footer></footer><script>SiteLayout.footer()</script>
 
 <div class="bk" id="bk" hidden role="dialog" aria-modal="true" aria-label="Book a strategy call">
 <div class="bk-bd" data-x></div>

@@ -1,0 +1,124 @@
+/* =====================================================================
+   SITE HEADER & FOOTER: one place for every page
+   ---------------------------------------------------------------------
+   To change the menu or footer, edit the lists in SITE below and save.
+   Every page (Home, About, Work, Services, Reviews, Contact) picks up
+   the change on its next load; nothing else needs editing.
+
+   - Links to pages in this folder: write the file name, e.g. 'work.html'.
+   - Links to other websites: write the full address, starting https://.
+   - The page you are on is highlighted automatically.
+   ===================================================================== */
+(() => {
+const SITE = {
+
+  // Header menu (desktop) and the ☰ phone menu, in this order
+  menu: [
+    ['Home',         'index.html'],
+    ['Services',     'services.html'],
+    ['Work',         'work.html'],
+    ['About',        'about.html'],
+    ['Meet us',      'https://www.reachgiant.com/meet-us'],
+    ['Client login', 'https://giant.reachgiant.com'],
+  ],
+
+  // Red button in the header (also the last item of the phone menu).
+  // Calendly links open the booking popup instead of a new tab.
+  cta: ['Book a free strategy call', 'https://calendly.com/reach-giant/discovery'],
+
+  footer: {
+    tagline:  'Smart marketing for brands that want to stand out.',
+    email:    'team@reachgiant.com',
+    location: 'Based in California, United States',
+    social: [
+      ['YouTube',  'https://www.youtube.com/@ReachGiant'],
+      ['LinkedIn', 'https://www.linkedin.com/company/reachgiant'],
+      ['Facebook', 'https://www.facebook.com/Reachgiant'],
+    ],
+    // Link columns: [column title, [[link text, address], ...]]
+    columns: [
+      ['About us', [
+        ['Our story',    'about.html'],
+        ['Testimonials', 'reviews.html'],
+        ['Location',     'https://www.reachgiant.com/locations'],
+        ['Industry',     'https://www.reachgiant.com/industry'],
+      ]],
+      ['Our services', [
+        ['SEO and AI search', 'https://www.reachgiant.com/services/seo'],
+        ['Meta Ads',          'https://www.reachgiant.com/services/meta-ads'],
+        ['Google Ads',        'https://www.reachgiant.com/services/google-ads-management'],
+        ['Web development',   'https://www.reachgiant.com/services/web-development'],
+      ]],
+      ['Learn more', [
+        ['Blog',         'https://www.reachgiant.com/blog'],
+        ['Contact',      'contact.html'],
+        ['Client login', 'https://giant.reachgiant.com'],
+      ]],
+    ],
+    copyright: '© 2026 ReachGiant®. All rights reserved.',
+    slogan:    'Human-Led. AI-Accelerated.',
+  },
+};
+
+/* ---------- Nothing below needs changing to edit links ---------- */
+
+const ICONS = {
+  YouTube:  '<path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/>',
+  LinkedIn: '<path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.1c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4z"/>',
+  Facebook: '<path d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v7h4v-7h3l.5-4h-3.5V8.8c0-.5.3-.8.5-.8z"/>',
+};
+
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const isLocal = href => !/^[a-z]+:/i.test(href);
+const pageName = href => href.split(/[?#]/)[0].replace(/\.html$/, '');
+
+// Which page is open? Works for /about.html, /about (Netlify) and folder URLs like /new-reachgiant/
+const localPages = new Set([...SITE.menu, ...SITE.footer.columns.flatMap(c => c[1])]
+  .map(l => l[1]).filter(isLocal).map(pageName));
+const last = decodeURIComponent(location.pathname).split('/').filter(Boolean).pop() || '';
+const here = localPages.has(pageName(last)) ? pageName(last) : 'index';
+
+const link = ([text, href]) => {
+  const ext = /calendly\.com/.test(href) ? ' target="_blank" rel="noopener"' : '';
+  const cur = isLocal(href) && pageName(href) === here ? ' aria-current="page"' : '';
+  return `<a href="${esc(href)}"${cur}${ext}>${esc(text)}</a>`;
+};
+const logo = '<a class="logo" href="index.html" aria-label="ReachGiant home"><svg class="wm" viewBox="0 0 870 148" aria-hidden="true"><use href="#rglogo"/></svg></a>';
+
+function header() {
+  const el = document.querySelector('[data-site-header]');
+  if (!el) return;
+  const [ctaText, ctaHref] = SITE.cta;
+  el.innerHTML = `<div class="wrap">
+${logo}
+<nav class="nav" aria-label="Main">${SITE.menu.map(link).join('')}</nav>
+<div style="display:flex;gap:10px;align-items:center">
+<a class="btn btn-red top-cta" href="${esc(ctaHref)}" target="_blank" rel="noopener">${esc(ctaText)}</a>
+<details class="menu"><summary aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></summary>
+<ul>${[...SITE.menu, SITE.cta].map(l => `<li>${link(l)}</li>`).join('')}</ul></details>
+</div>
+</div>`;
+}
+
+function footer() {
+  const el = document.querySelector('[data-site-footer]');
+  if (!el) return;
+  const f = SITE.footer;
+  el.innerHTML = `<div class="wrap">
+<div class="fcols">
+<div class="fbrand">
+${logo}
+<p>${esc(f.tagline)}</p>
+<p><a href="mailto:${esc(f.email)}">${esc(f.email)}</a><br>${esc(f.location)}</p>
+<div class="soc">
+${f.social.map(([name, href]) => `<a href="${esc(href)}" aria-label="ReachGiant on ${esc(name)}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICONS[name] || ''}</svg></a>`).join('\n')}
+</div>
+</div>
+${f.columns.map(([title, links]) => `<div><h3>${esc(title)}</h3><ul>${links.map(l => `<li>${link(l)}</li>`).join('')}</ul></div>`).join('\n')}
+</div>
+<div class="fbase"><span>${esc(f.copyright)}</span><span>${esc(f.slogan)}</span></div>
+</div>`;
+}
+
+window.SiteLayout = { header, footer };
+})();

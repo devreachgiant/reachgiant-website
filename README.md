@@ -25,6 +25,7 @@ New Reachgiant/
 ├── services.html              Services page: core-services hero card, 3 stacked service panels, searchable list of every service, how-it-works timeline
 ├── contact.html               Contact page: message form, booking calendar, FAQ
 ├── .htaccess                  Apache settings (default page, no folder listing)
+├── netlify.toml               Netlify settings for the staging site (no build, noindex header)
 ├── README.md                  This file
 └── assets/
     ├── css/
@@ -36,6 +37,7 @@ New Reachgiant/
     │   ├── services.css       Extra styles used only on the Services page
     │   └── contact.css        Extra styles used only on the Contact page
     ├── js/
+    │   ├── site-layout.js     THE HEADER MENU AND FOOTER for every page (see Header and footer below)
     │   ├── hero-headline.js   Splits the hero headline into letters for the rise-in animation (all pages)
     │   ├── page-content.js    Home only: the TEXT for cards, services, steps, reviews and FAQs (see below)
     │   ├── hero-3d-logo.js    The red 3D "R" in the hero (WebGL; drag to turn; all pages)
@@ -55,15 +57,30 @@ New Reachgiant/
         └── reviews/           Cover pictures for the 7 client video stories (Client reviews page)
 ```
 
-Scripts load at the end of each page in the order listed above. Keep that order.
+`site-layout.js` loads in each page's `<head>`; the other scripts load at the end of each page in the order listed above. Keep that order.
 
-The header, footer and closing "Talk growth" section are copied into both pages, so when you change one of them (a nav link, the email, a footer link), change it in `index.html`, `about.html`, `work.html`, `reviews.html`, `services.html` **and** `contact.html`.
+## Header and footer (shared by every page)
+
+The header menu, the phone ☰ menu, the "Book a free strategy call" button and the whole footer are written **once**, in `assets/js/site-layout.js`. Each page only has two placeholders that it fills in as the page loads:
+
+```html
+<div class="top" data-site-header></div><script>SiteLayout.header()</script>
+...
+<footer class="site-foot" data-site-footer></footer><script>SiteLayout.footer()</script>
+```
+
+To change a menu or footer link, open `site-layout.js` and edit the lists at the top (`menu`, `cta`, `footer`). Save, reload, and every page shows the change. Each link is `['Text', 'address']`: use the file name for pages in this folder (`'work.html'`) and the full `https://…` address for other websites. The page you are on is highlighted automatically, so there is nothing else to update.
+
+When you add a new page, copy an existing one (for example `about.html`): it already has the placeholders and the `site-layout.js` line. Then add the page to `menu` or to a footer column in `site-layout.js` if it should be linked.
+
+The closing "Talk growth" section is still part of each page's own HTML.
 
 ## Where to change things
 
 | To change…                                         | Edit                                     |
 |----------------------------------------------------|------------------------------------------|
-| Hero headline, section headings and intros, nav, footer, stats, "Human + Giant" cards, industries details, CTA section | `index.html` |
+| **Header menu, footer links, email, social links** (every page) | `assets/js/site-layout.js`, the `SITE` lists at the top |
+| Hero headline, section headings and intros, stats, "Human + Giant" cards, industries details, CTA section | `index.html` |
 | Service cards, "What we do" cards, AI SEO cards, the 6 process steps, "Why choose us", industry tags, **client reviews**, **FAQs** | `assets/js/page-content.js` (each is a simple list near the top) |
 | About page text (mission, timeline, team names and roles, values) | `about.html` |
 | Our Work **projects** (add, remove, reorder, change filters) | `assets/js/work.js`, the `PROJECTS` list at the top |
@@ -75,7 +92,7 @@ The header, footer and closing "Talk growth" section are copied into both pages,
 | Fonts (every page) | `assets/css/typography.css` |
 | Colours (the red is `--red`), spacing, sizes | `assets/css/style.css`, `:root` at the top (affects every page) |
 | Team photos                                        | Replace the files in `assets/images/team/` (portrait, about 600×800) |
-| Book-a-call links                                   | Search `index.html` for `book-meeting` and `calendly` |
+| Book-a-call links                                   | Header button: `cta` in `assets/js/site-layout.js`. Buttons inside pages: search the page for `calendly` |
 
 ### The "Edit text" button
 The button at the bottom-left of the Home page lets you change text by clicking it on the page.
@@ -84,13 +101,12 @@ The button at the bottom-left of the Home page lets you change text by clicking 
 - If you don't want the button on the live site, delete the `text-editor.js` line near the bottom of `index.html`.
 
 ## Links
-- In-page links (Services, the "Powered by Giant" card) scroll to sections on this page.
-- The logo and **Home** open `index.html`. **About** and the footer's "Our story" open `about.html`.
-- **Work** opens `work.html` from the About and Our Work pages. On the homepage, Work and "See our work" still point to the live reachgiant.com/our-work (the homepage was left unchanged on purpose).
-- **Client reviews** (`reviews.html`) is linked from the footer "Testimonials" link and the phone menu on the About, Our Work and Reviews pages, and from the Our Work projects section. It is not in the desktop top menu, which has no room for a seventh link. The homepage still links to the live reachgiant.com/review.
-- **Services** opens `services.html` from every page except the homepage, which still scrolls to its own services section.
-- Meet us, Client login, the individual service pages and the blog go to the live site at **reachgiant.com**. When you build any of those pages locally, add them to this folder (for example `work.html`): copy `about.html` as a starting point, keep its header and footer, and point the nav links in every page to the new file.
-
+- **Header menu (every page):** Home, Services, Work, About, Meet us, Client login. Set in `assets/js/site-layout.js`.
+- **Footer (every page):** Our story (About), Testimonials (Client reviews), Contact, and links to the live reachgiant.com pages (locations, industry, individual services, blog). Set in `assets/js/site-layout.js`.
+- Client reviews and Contact are in the footer, not the header menu.
+- **Client login** opens the Giant sign-in page, https://giant.reachgiant.com (www.reachgiant.com/client-login is a "Not Found" page).
+- **Meet us**, the individual service pages and the blog go to the live site at **reachgiant.com**.
+- Calendly ("Book a call") links open the booking popup on every page except Contact, which shows the calendar on the page.
 
 ## Our Work page notes
 - Project cards are built from real client reviews (the same ones on the homepage) plus the WizMoving and ReachGiant case studies from the live site. The Porsche, Spotify and Bulgari tiles on the live page were left out because they look like website-template placeholders.

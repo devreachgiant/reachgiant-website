@@ -414,7 +414,7 @@ main .btn-line:hover{background:var(--ink);color:var(--bg);border-color:var(--in
 .cta .cta-eye{display:inline-flex;align-items:center;gap:12px;font:600 clamp(17px,1.6vw,22px)/1.2 var(--font-body);letter-spacing:-.015em;color:var(--redt)}
 .cta-eye::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 0 5px rgba(217,31,15,.25)}
 .cta h2{font-size:clamp(36px,4.6vw,62px);max-width:none}
-.cta h2 span{display:block}
+.cta h2>span{display:block}
 .cta .cta-lead{color:#C2BFB8;max-width:30em}
 .cta-btns{display:flex;flex-wrap:wrap;gap:12px;padding-top:6px}
 .btn-ghost{border-color:rgba(255,255,255,.75);color:#fff;background:transparent}

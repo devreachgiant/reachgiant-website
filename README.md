@@ -24,6 +24,7 @@ New Reachgiant/
 ├── reviews.html               Client reviews page: hero bento grid, video stories player, two-row review slider, mission
 ├── services.html              Services page: core-services hero card, 3 stacked service panels, searchable list of every service, how-it-works timeline
 ├── contact.html               Contact page: message form, booking calendar, FAQ
+├── book-meeting.html          Book a meeting page: self-playing booking scene, the team, the 45-minute plan, calendar, FAQ
 ├── privacy-policy.html        Privacy policy (live wording), with a contents list that follows your scroll
 ├── terms-and-conditions.html  Terms and conditions (live wording), same layout as the privacy policy
 ├── luke-coaching.html         Book a 1-on-1 coaching session with Luke (Calendly built in)
@@ -42,6 +43,7 @@ New Reachgiant/
     │   ├── services.css       Extra styles used only on the Services page
     │   ├── contact.css        Extra styles used only on the Contact page
     │   ├── legal.css          Styles shared by the Privacy policy and Terms pages
+    │   ├── book.css           Extra styles used only on the Book a meeting page
     │   └── person.css         Styles shared by the Luke and Matthew booking pages
     ├── js/
     │   ├── site-layout.js     THE HEADER MENU AND FOOTER for every page (see Header and footer below)
@@ -53,6 +55,7 @@ New Reachgiant/
     │   ├── text-editor.js     Home only: the "Edit text" button (bottom-left)
     │   ├── work.js            Our Work only: project list, cards + filters, hero tilt, ROAS chart
     │   ├── reviews.js         Client reviews only: video stories, every written review, review slider, hero bento grid
+    │   ├── book.js            Book a meeting only: hero tilt, 45-minute progress ring, calendar loader
     │   ├── legal.js           Privacy + Terms only: reading progress bar, contents list that tracks your scroll, card reveals
     │   ├── person.js          Luke + Matthew only: hero tilt, booking steps, loads the Calendly calendar when you reach it
     │   ├── services.js        Services only: the list of every service (filters, search), hero highlight, timeline, stacked panels

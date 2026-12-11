@@ -251,32 +251,40 @@
 .g-in,.g-out{opacity:1}
 }
 
-/* ---------- Luke: hero, a tall portrait fills the right side and fades into the page; a viewfinder locks onto his face and rings ripple out ---------- */
+/* ---------- Luke: hero, his photo in the middle of a living scene: three points light up in turn and send a pulse to him ---------- */
 .l2 .lead{max-width:31em}
 .l2 .hero-grid{margin-bottom:calc(var(--rad) + clamp(48px,6vw,96px))}
-.l2 .hero-grid > div:first-child{position:relative;z-index:2}
-.lh{position:absolute;z-index:0;right:0;top:0;bottom:0;width:min(56vw,860px);pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent);mask-image:linear-gradient(to bottom,#000 70%,transparent);opacity:0;animation:lhin 1.2s ease .1s forwards}
-.lh::before{content:"";position:absolute;z-index:3;left:0;right:0;top:0;height:140px;background:linear-gradient(to bottom,rgba(15,14,12,.92),rgba(15,14,12,.55) 55%,transparent)}
-.lh-glow{position:absolute;left:30%;top:6%;width:60%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(239,59,42,.34),transparent 72%);filter:blur(18px);animation:lhglow 6s ease-in-out infinite alternate}
-.lh-box{position:absolute;right:0;top:0;width:80%;aspect-ratio:2/3;transform:translate(calc(var(--mx,0) * -14px),calc(var(--my,0) * -8px));transition:transform .6s var(--ease)}
-.lh-ph{position:absolute;inset:0;margin:0;-webkit-mask-image:linear-gradient(to right,transparent 2%,#000 26%);mask-image:linear-gradient(to right,transparent 2%,#000 26%);animation:lhwipe 1.5s var(--ease) .3s backwards}
-.lh-ph img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.14) brightness(.92)}
-.lh-ph::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 62% 52% at 47% 32%,transparent 38%,rgba(15,14,12,.82) 100%)}
-.lh-vf{position:absolute;z-index:2;left:19%;top:7%;width:54%;height:54%;overflow:visible}
-.lh-vf path{fill:none;stroke:#EF3B2A;stroke-width:3px;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 6px rgba(239,59,42,.8))}
-.lh-vf .vf-c{transform-origin:50px 75px;animation:vfin 1.4s var(--ease) 1.3s backwards,vfpulse 3.6s ease-in-out 2.8s infinite}
-.lh-vf .vf-scan{stroke-width:2px;stroke:#FF6A55;opacity:0;animation:vfscan 4.8s ease-in-out 2.2s infinite}
-.lh-rg{position:absolute;z-index:1;left:46%;top:31%;width:120%;aspect-ratio:1;translate:-50% -50%;overflow:visible}
-.lh-rg circle{fill:none;vector-effect:non-scaling-stroke}
-.lh-rg .rg{stroke:#EF3B2A;stroke-width:1.6px;transform-origin:50px 50px;opacity:0;animation:lhripple 6s cubic-bezier(.2,.6,.3,1) infinite;animation-delay:calc(1.8s + var(--i) * 2s)}
-.lh-rg .rg-s{stroke:rgba(239,59,42,.18);stroke-width:1px;stroke-dasharray:2 6}
-@keyframes lhin{to{opacity:1}}
-@keyframes lhwipe{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+.lh{position:relative;z-index:2;justify-self:end;width:min(100%,540px);aspect-ratio:540/500;margin-top:clamp(10px,2vw,30px);container-type:inline-size;opacity:0;animation:stagein .9s var(--ease) .2s forwards}
+.lh::before{content:"";position:absolute;inset:-4%;background:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1.6px) 0 0/22px 22px;-webkit-mask-image:radial-gradient(closest-side,#000 20%,transparent 92%);mask-image:radial-gradient(closest-side,#000 20%,transparent 92%);animation:lhfade 1.6s ease .4s backwards}
+.lh::after{content:"";position:absolute;left:25%;top:20%;width:50%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(239,59,42,.32),transparent 72%);filter:blur(14px);animation:lhglow 6s ease-in-out infinite alternate;pointer-events:none}
+.lh-net{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:1}
+.lh-net circle,.lh-net path{fill:none}
+.lh-net .rn{stroke:rgba(255,255,255,.08);stroke-width:1px;animation:lhfade 1.4s ease .6s backwards}
+.lh-net .spin{transform-origin:270px 250px;animation:pspin 50s linear infinite}
+.lh-net .rd{stroke:rgba(239,59,42,.45);stroke-width:1.2px;stroke-dasharray:2 9}
+.lh-net .cn{stroke:rgba(255,255,255,.16);stroke-width:1.4px;stroke-dasharray:3 6;animation:lhfade 1.2s ease .9s backwards,lhcn 9s linear infinite;animation-delay:.9s,calc(1.6s + var(--k) * 3s)}
+.lh-net .c0{--k:0}.lh-net .c1{--k:1}.lh-net .c2{--k:2}
+.lh-net .dt{fill:#FF6A55;opacity:0;filter:drop-shadow(0 0 5px rgba(239,59,42,1));offset-distance:0%;animation:lhdot 9s linear infinite;animation-delay:calc(1.6s + var(--k) * 3s)}
+.lh-net .d0{--k:0}.lh-net .d1{--k:1}.lh-net .d2{--k:2}
+.lh-av{position:absolute;z-index:2;left:50%;top:50%;width:43%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;transform:translate(calc(var(--mx,0) * 8px),calc(var(--my,0) * 5px));transition:transform .5s var(--ease);animation:lhpop 1s var(--ease) .3s backwards}
+.lh-av::before{content:"";position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 55%,#EF3B2A 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));animation:pspin 5s linear infinite}
+.lh-av img{position:relative;display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 14%;border:4px solid #0F0E0C;filter:grayscale(1) contrast(1.1);box-shadow:0 20px 50px -18px rgba(0,0,0,.9)}
+.lh-pulse{position:absolute;inset:-6px;border-radius:50%;border:2px solid #EF3B2A;opacity:0;animation:lhring 3s ease-out 3.76s infinite}
+.lh-chip{position:absolute;z-index:3;display:inline-flex;align-items:center;gap:2.4cqw;height:12.4cqw;padding:0 4cqw 0 1.8cqw;border-radius:999px;background:rgba(24,22,20,.92);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 30px -14px rgba(0,0,0,.9);transform:translate(calc(var(--mx,0) * -10px),calc(var(--my,0) * -6px));animation:lhchipin .9s var(--ease) backwards,lhfloat 6s ease-in-out infinite alternate,lhlit 9s linear infinite;animation-delay:calc(.6s + var(--k) * .18s),calc(1.5s + var(--k) * .6s),calc(1.6s + var(--k) * 3s)}
+.lh-chip i{display:grid;place-items:center;width:8.4cqw;height:8.4cqw;border-radius:50%;background:rgba(239,59,42,.14);color:#F6A79C}
+.lh-chip i svg{width:55%;height:55%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lh-chip b{font:700 3.4cqw/1 var(--font-display);letter-spacing:-.005em;color:#fff;white-space:nowrap}
+.lh-chip.k0{--k:0;left:8%;top:5%}.lh-chip.k1{--k:1;right:-1%;top:42%}.lh-chip.k2{--k:2;left:9%;bottom:5%}
+@media (min-width:1200px){.lh{width:600px;margin-right:-56px}}
+@keyframes lhfade{from{opacity:0}}
+@keyframes lhpop{from{scale:.6;opacity:0}}
 @keyframes lhglow{from{translate:-8% 0;scale:.9}to{translate:6% 10%;scale:1.1}}
-@keyframes vfin{from{transform:scale(1.7);opacity:0}}
-@keyframes vfpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
-@keyframes vfscan{0%{transform:translateY(6px);opacity:0}12%,88%{opacity:.95}100%{transform:translateY(142px);opacity:0}}
-@keyframes lhripple{0%{transform:scale(.4);opacity:.9}80%,100%{transform:scale(4);opacity:0}}
+@keyframes lhchipin{from{opacity:0;scale:.85}}
+@keyframes lhfloat{from{translate:0 -5px}to{translate:0 6px}}
+@keyframes lhlit{0%{border-color:rgba(255,255,255,.14);box-shadow:0 14px 30px -14px rgba(0,0,0,.9)}4%,26%{border-color:#EF3B2A;box-shadow:0 0 0 4px rgba(239,59,42,.16),0 14px 30px -14px rgba(0,0,0,.9)}34%,100%{border-color:rgba(255,255,255,.14);box-shadow:0 14px 30px -14px rgba(0,0,0,.9)}}
+@keyframes lhcn{0%{stroke:rgba(255,255,255,.16)}4%,26%{stroke:#EF3B2A}34%,100%{stroke:rgba(255,255,255,.16)}}
+@keyframes lhdot{0%,4%{offset-distance:0%;opacity:0}8%{opacity:1}24%{offset-distance:100%;opacity:1}26%,100%{offset-distance:100%;opacity:0}}
+@keyframes lhring{0%{transform:scale(1);opacity:.9}70%,100%{transform:scale(1.45);opacity:0}}
 
 /* Luke AI stack: the layers drop in one after another from the top, and the points follow */
 .p1{--k:0}.p2{--k:1}.p3{--k:2}
@@ -391,7 +399,7 @@
 @keyframes lpspk{0%{opacity:0;transform:translateY(0)}10%{opacity:1}90%{opacity:1}100%{opacity:0;transform:translateY(-400px)}}
 
 @media (max-width:1000px){
-.lh{position:relative;right:auto;top:auto;bottom:auto;width:100%;aspect-ratio:4/5;margin-top:8px;-webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 78%,transparent)}.lh::before{display:none}.lh-box{width:100%}.lh-ph{-webkit-mask-image:none;mask-image:none}.lh-vf{left:20%}
+.lh{justify-self:center;margin-top:8px}
 }
 @media (max-width:900px){
 .lg-cards{grid-template-columns:1fr}
@@ -403,7 +411,7 @@
 }
 @media (prefers-reduced-motion:reduce){
 .lh{opacity:1;animation:none}
-.lh,.lh-glow,.lh-ph,.lh-vf .vf-c,.lh-vf .vf-scan,.lh-rg .rg{animation:none}.lh{opacity:1}.lh-box{transform:none;transition:none}.lh-vf .vf-scan{display:none}.lh-rg .rg{opacity:.3;transform:scale(1.4)}
+.lh,.lh::before,.lh::after,.lh-av,.lh-av::before,.lh-pulse,.lh-chip,.lh-net .cn,.lh-net .dt,.lh-net .rn,.lh-net .spin{animation:none}.lh{opacity:1}.lh-av,.lh-chip{transform:none;transition:none}.lh-net .dt{display:none}
 .lg-card{opacity:1;transform:none}
 .lgain *,.lstack *{animation:none!important}
 .ga-s .draw{stroke-dashoffset:0}.ga-f .lock{opacity:1}.lp-spk{display:none}.lp-tick{stroke-dashoffset:0}.ls-pts li{opacity:1}

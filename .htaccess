@@ -18,5 +18,25 @@ AddCharset utf-8 .html .css .js
   </FilesMatch>
 </IfModule>
 
+# Clean addresses: /about instead of /about.html.
+# - /about.html is sent to /about (and /index.html to the folder itself)
+# - /about is answered with about.html
+# Netlify does the same through netlify.toml; this file is for XAMPP and other Apache hosts.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Only act on what the browser asked for (THE_REQUEST), so the internal rewrite below
+  # cannot loop. %1 is the address the browser used, minus the .html.
+  RewriteCond %{THE_REQUEST} \s(/[^\s?]*/)index\.html[\s?]
+  RewriteRule ^ %1 [R=301,L,QSA]
+  RewriteCond %{THE_REQUEST} \s(/[^\s?]*)\.html[\s?]
+  RewriteRule ^ %1 [R=301,L,QSA]
+
+  # /about (no extension) opens about.html when that file exists
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^(.+?)/?$ $1.html [L]
+</IfModule>
+
 # Never serve the git history folder
 RedirectMatch 404 /\.git

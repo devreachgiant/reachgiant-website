@@ -6,11 +6,11 @@ The ReachGiant website (Home, About and Our Work pages) as a plain HTML/CSS/JS s
 
 **With XAMPP (recommended)**
 1. Open the XAMPP Control Panel and start **Apache**.
-2. Visit **http://localhost/new-reachgiant/** (Home), **…/about.html** (About), **…/work.html** (Our Work) **…/reviews.html** (Client reviews), **…/services.html** (Services) or **…/contact.html** (Contact).
+2. Visit **http://localhost/new-reachgiant/** (Home), **…/about** (About), **…/work** (Our Work), **…/reviews** (Client reviews), **…/services** (Services) or **…/contact** (Contact). Addresses have no `.html`: the other pages are `…/book-meeting`, `…/industries`, `…/locations`, `…/luke-coaching`, `…/matthew`, `…/privacy-policy` and `…/terms-and-conditions`. An old `….html` address is sent to the clean one.
    (`htdocs\new-reachgiant` is a link to this folder, so the address has no space. The old address with `%20` still works.)
 
 **Without XAMPP**
-Double-click `index.html`. Everything works, including the 3D logo.
+Double-click `index.html`. Everything works, including the 3D logo, and the menu links still open the right pages (the script adds `.html` back when there is no server).
 
 The Inter fonts load from Google Fonts, so you need an internet connection to see them. Offline, the page uses system fonts. To change the font on every page, see **Changing the font** below.
 
@@ -31,8 +31,8 @@ New Reachgiant/
 ├── terms-and-conditions.html  Terms and conditions (live wording), same layout as the privacy policy
 ├── luke-coaching.html         Book a 1-on-1 coaching session with Luke (Calendly built in)
 ├── matthew.html               Book a client Zoom call with Matthew (Calendly built in)
-├── .htaccess                  Apache settings (default page, no folder listing)
-├── netlify.toml               Netlify settings for the staging site (no build, noindex header)
+├── .htaccess                  Apache settings (default page, no folder listing, clean addresses without .html)
+├── netlify.toml               Netlify settings for the staging site (no build, noindex header, clean-address redirects)
 ├── README.md                  This file
 └── assets/
     ├── css/
@@ -88,9 +88,9 @@ The header menu, the phone ☰ menu, the "Book a free strategy call" button and 
 <footer class="site-foot" data-site-footer></footer><script>SiteLayout.footer()</script>
 ```
 
-To change a menu or footer link, open `site-layout.js` and edit the lists at the top (`menu`, `cta`, `footer`). Save, reload, and every page shows the change. Each link is `['Text', 'address']`: use the file name for pages in this folder (`'work.html'`) and the full `https://…` address for other websites. The page you are on is highlighted automatically, so there is nothing else to update.
+To change a menu or footer link, open `site-layout.js` and edit the lists at the top (`menu`, `cta`, `footer`). Save, reload, and every page shows the change. Each link is `['Text', 'address']`: use the page name without `.html` for pages in this folder (`'work'`, and `'./'` for the home page) and the full `https://…` address for other websites. Always write links in your own pages the same way (`href="about"`, `href="contact#message"`), never `about.html`. The page you are on is highlighted automatically, so there is nothing else to update.
 
-When you add a new page, copy an existing one (for example `about.html`): it already has the placeholders and the `site-layout.js` line. Then add the page to `menu` or to a footer column in `site-layout.js` if it should be linked.
+When you add a new page, copy an existing one (for example `about.html`): it already has the placeholders and the `site-layout.js` line. Its address is the file name without `.html`. On XAMPP this works through `.htaccess`; on Netlify, add the new page to the clean-address redirects at the bottom of `netlify.toml` (copy one block and change the name). Then add the page to `menu` or to a footer column in `site-layout.js` if it should be linked.
 
 The closing "Talk growth" section is still part of each page's own HTML.
 

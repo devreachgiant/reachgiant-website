@@ -5,7 +5,8 @@
    Every page (Home, About, Work, Services, Reviews, Contact) picks up
    the change on its next load; nothing else needs editing.
 
-   - Links to pages in this folder: write the file name, e.g. 'work.html'.
+   - Links to pages in this folder: write the page name without .html, e.g. 'work'
+     (the home page is './'). Links like /about or #team work the same way.
    - Links to other websites: write the full address, starting https://.
    - The page you are on is highlighted automatically.
    ===================================================================== */
@@ -14,10 +15,10 @@ const SITE = {
 
   // Header menu (desktop) and the ☰ phone menu, in this order
   menu: [
-    ['Home',         'index.html'],
-    ['Services',     'services.html'],
-    ['Work',         'work.html'],
-    ['About',        'about.html'],
+    ['Home',         './'],
+    ['Services',     'services'],
+    ['Work',         'work'],
+    ['About',        'about'],
     ['Meet us',      'https://www.reachgiant.com/meet-us'],
     ['Client login', 'https://giant.reachgiant.com'],
   ],
@@ -38,10 +39,10 @@ const SITE = {
     // Link columns: [column title, [[link text, address], ...]]
     columns: [
       ['About us', [
-        ['Our story',    'about.html'],
-        ['Testimonials', 'reviews.html'],
-        ['Location',     'https://www.reachgiant.com/locations'],
-        ['Industry',     'https://www.reachgiant.com/industry'],
+        ['Our story',    'about'],
+        ['Testimonials', 'reviews'],
+        ['Location',     'locations'],
+        ['Industry',     'industries'],
       ]],
       ['Our services', [
         ['SEO and AI search', 'https://www.reachgiant.com/services/seo'],
@@ -51,7 +52,7 @@ const SITE = {
       ]],
       ['Learn more', [
         ['Blog',         'https://www.reachgiant.com/blog'],
-        ['Contact',      'contact.html'],
+        ['Contact',      'contact'],
         ['Client login', 'https://giant.reachgiant.com'],
       ]],
     ],
@@ -59,8 +60,8 @@ const SITE = {
     slogan:    'Human-Led. AI-Accelerated.',
     // Small links in the bottom row, next to the copyright line
     legal: [
-      ['Privacy policy',       'privacy-policy.html'],
-      ['Terms and conditions', 'terms-and-conditions.html'],
+      ['Privacy policy',       'privacy-policy'],
+      ['Terms and conditions', 'terms-and-conditions'],
     ],
   },
 };
@@ -75,7 +76,10 @@ const ICONS = {
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const isLocal = href => !/^[a-z]+:/i.test(href);
-const pageName = href => href.split(/[?#]/)[0].replace(/\.html$/, '');
+const pageName = href => {
+  const n = href.split(/[?#]/)[0].replace(/\.html$/, '').replace(/^\.\//, '');
+  return n === '' ? 'index' : n;
+};
 
 // Which page is open? /about.html and /about (Netlify) give "about"; a folder address
 // ending in / (the site root, or /new-reachgiant/ locally) is the home page.
@@ -87,7 +91,22 @@ const link = ([text, href]) => {
   const cur = isLocal(href) && pageName(href) === here ? ' aria-current="page"' : '';
   return `<a href="${esc(href)}"${cur}${ext}>${esc(text)}</a>`;
 };
-const logo = '<a class="logo" href="index.html" aria-label="ReachGiant home"><svg class="wm" viewBox="0 0 870 148" aria-hidden="true"><use href="#rglogo"/></svg></a>';
+const logo = '<a class="logo" href="./" aria-label="ReachGiant home"><svg class="wm" viewBox="0 0 870 148" aria-hidden="true"><use href="#rglogo"/></svg></a>';
+
+// Opened by double-clicking a file (file://), there is no web server to map /about to
+// about.html, so add the .html back to clean page links. On a server this does nothing.
+if (location.protocol === 'file:') {
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('a[href]').forEach(a => {
+      const h = a.getAttribute('href');
+      if (!h || /^([a-z]+:|#|\/\/)/i.test(h)) return;
+      const m = h.match(/^([^?#]*)(.*)$/), p = m[1];
+      if (p === './' || p === '') { if (p) a.setAttribute('href', 'index.html' + m[2]); return; }
+      if (/\.[a-z0-9]+$/i.test(p)) return;
+      a.setAttribute('href', p.replace(/\/$/, '') + '.html' + m[2]);
+    });
+  });
+}
 
 function header() {
   const el = document.querySelector('[data-site-header]');

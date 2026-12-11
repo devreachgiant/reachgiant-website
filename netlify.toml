@@ -25,3 +25,82 @@
   to = "/404"
   status = 404
   force = true
+
+# Clean addresses: /about.html is sent to /about (Netlify serves /about from about.html on its own).
+[[redirects]]
+  from = "/index.html"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/about.html"
+  to = "/about"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/work.html"
+  to = "/work"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services.html"
+  to = "/services"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/reviews.html"
+  to = "/reviews"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/contact.html"
+  to = "/contact"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/book-meeting.html"
+  to = "/book-meeting"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industries.html"
+  to = "/industries"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/locations.html"
+  to = "/locations"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/luke-coaching.html"
+  to = "/luke-coaching"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/matthew.html"
+  to = "/matthew"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/privacy-policy.html"
+  to = "/privacy-policy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/terms-and-conditions.html"
+  to = "/terms-and-conditions"
+  status = 301
+  force = true

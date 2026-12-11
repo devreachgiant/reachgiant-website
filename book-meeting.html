@@ -49,21 +49,22 @@
 <div class="bscene up" style="--d:300ms">
 <div class="bs-fx" aria-hidden="true">
 <i class="bs-glow"></i>
+<span class="bs-sparks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
 <svg class="bs-orbit" viewBox="0 0 400 400" focusable="false"><circle class="o1" cx="200" cy="200" r="190"/><circle class="o2" cx="200" cy="200" r="158"/><g class="od1"><circle cx="390" cy="200" r="6"/></g><g class="od2"><circle cx="42" cy="200" r="4.5"/></g></svg>
 <div class="bs-tilt">
+<div class="bs-timer"><svg viewBox="0 0 44 44" focusable="false"><circle class="tb" cx="22" cy="22" r="18"/><circle class="tf" cx="22" cy="22" r="18" pathLength="1"/></svg><b>45</b></div>
 <div class="bs-card">
 <div class="bs-top"><span class="bs-live"></span><b>Strategy call</b><em>45 min</em></div>
 <div class="bs-days"><span style="--i:0">Mon</span><span style="--i:1">Tue</span><span style="--i:2" class=sel>Wed</span><span style="--i:3">Thu</span><span style="--i:4">Fri</span></div>
 <p class="bs-label">Pick a time</p>
 <div class="bs-slots"><span style="--i:0">9:00 am</span><span style="--i:1">10:30 am</span><span style="--i:2" class=sel>1:00 pm</span><span style="--i:3">3:30 pm</span></div>
 <div class="bs-btn">Confirm</div>
-<div class="bs-done"><svg viewBox="0 0 64 64" focusable="false"><circle cx="32" cy="32" r="27"/><path d="M20 33l8 8 17-18"/></svg><b>You're booked</b><small>A confirmation email follows</small></div>
+<div class="bs-done"><svg viewBox="0 0 64 64" focusable="false"><circle cx="32" cy="32" r="27"/><path d="M20 33l8 8 17-18"/></svg><i class="cf" style="--a:0deg;--d:0ms"></i><i class="cf" style="--a:30deg;--d:60ms"></i><i class="cf" style="--a:60deg;--d:30ms"></i><i class="cf" style="--a:90deg;--d:90ms"></i><i class="cf" style="--a:120deg;--d:0ms"></i><i class="cf" style="--a:150deg;--d:60ms"></i><i class="cf" style="--a:180deg;--d:30ms"></i><i class="cf" style="--a:210deg;--d:90ms"></i><i class="cf" style="--a:240deg;--d:0ms"></i><i class="cf" style="--a:270deg;--d:60ms"></i><i class="cf" style="--a:300deg;--d:30ms"></i><i class="cf" style="--a:330deg;--d:90ms"></i><b>You're booked</b><small>A confirmation email follows</small></div>
 <i class="bs-cursor"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 3l14 8-6 2 4 7-3 1.5-4-7-5 4z"/></svg></i>
 </div>
-<div class="bs-team"><span class="av"><img src="assets/images/team/annie.jpg" alt="" width="60" height="60"></span><span class="av"><img src="assets/images/team/luke.jpg" alt="" width="60" height="60"></span><span class="av"><img src="assets/images/team/matthew.jpg" alt="" width="60" height="60"></span><em>On your call</em></div>
+<div class="bs-team"><span class="av" style="--k:0"><img src="assets/images/team/annie.jpg" alt="" width="60" height="60"></span><span class="av" style="--k:1"><img src="assets/images/team/luke.jpg" alt="" width="60" height="60"></span><span class="av" style="--k:2"><img src="assets/images/team/matthew.jpg" alt="" width="60" height="60"></span><em>On your call</em></div>
 </div>
 </div>
-<p class="bs-cap">Illustration of the booking flow</p>
 </div>
 </div>
 </header>
@@ -72,18 +73,30 @@
 <section class="band light bteam" id="team" aria-labelledby="bt-h">
 <div class="wrap">
 <div class="head"><h2 class="disp" id="bt-h">Good people with a clear plan for your growth.</h2><p>Meet the people who take the time to understand your business, help you decide where to focus, and bring the right team together to make it happen.</p></div>
-<ul class="bt-grid">
-<li class="bt-card" style="--i:0">
-<figure class="bt-ph"><img src="assets/images/team/annie.jpg" alt="Annie" width="600" height="800" loading="lazy" decoding="async"><span class="bt-tag"><i aria-hidden="true"></i>Your goals and fit</span></figure>
-<div class="bt-txt"><h3>Annie</h3><p class="bt-role">Sales Representative</p><p>Annie is an excellent listener with a thoughtful, personal approach. She leads your first conversation, asks the right questions, and takes the time to understand your business. She makes sure the team understands what matters to you from the start.</p></div>
+<ul class="bt-stage" id="btStage">
+<li class="bp is-open" tabindex="0" style="--i:0">
+<img src="assets/images/team/annie.jpg" alt="Annie" width="600" height="800" loading="lazy" decoding="async">
+<i class="bp-shade" aria-hidden="true"></i>
+<span class="bp-vname" aria-hidden="true">Annie</span>
+<span class="bp-tag"><i aria-hidden="true"></i>Your goals and fit</span>
+<div class="bp-info"><h3>Annie</h3><p class="bp-role">Sales Representative</p><p class="bp-bio">Annie is an excellent listener with a thoughtful, personal approach. She leads your first conversation, asks the right questions, and takes the time to understand your business. She makes sure the team understands what matters to you from the start.</p></div>
+<b class="bp-bar" aria-hidden="true"></b>
 </li>
-<li class="bt-card" style="--i:1">
-<figure class="bt-ph"><img src="assets/images/team/luke.jpg" alt="Luke Griffin" width="600" height="905" loading="lazy" decoding="async"><span class="bt-tag"><i aria-hidden="true"></i>Strategy and the plan</span></figure>
-<div class="bt-txt"><h3>Luke Griffin</h3><p class="bt-role">Founder &amp; CEO</p><p>Luke founded ReachGiant and leads the sales team. An experienced marketer with a strong commercial instinct, he helps you see where the biggest opportunities lie and which ones deserve your attention. He brings clear thinking and practical direction to your growth plans.</p></div>
+<li class="bp" tabindex="0" style="--i:1">
+<img src="assets/images/team/luke.jpg" alt="Luke Griffin" width="600" height="905" loading="lazy" decoding="async">
+<i class="bp-shade" aria-hidden="true"></i>
+<span class="bp-vname" aria-hidden="true">Luke</span>
+<span class="bp-tag"><i aria-hidden="true"></i>Strategy and the plan</span>
+<div class="bp-info"><h3>Luke Griffin</h3><p class="bp-role">Founder &amp; CEO</p><p class="bp-bio">Luke founded ReachGiant and leads the sales team. An experienced marketer with a strong commercial instinct, he helps you see where the biggest opportunities lie and which ones deserve your attention. He brings clear thinking and practical direction to your growth plans.</p></div>
+<b class="bp-bar" aria-hidden="true"></b>
 </li>
-<li class="bt-card" style="--i:2">
-<figure class="bt-ph"><img src="assets/images/team/matthew.jpg" alt="Matthew" width="600" height="800" loading="lazy" decoding="async"><span class="bt-tag"><i aria-hidden="true"></i>Onboarding and next steps</span></figure>
-<div class="bt-txt"><h3>Matthew</h3><p class="bt-role">Client Relations &amp; General Manager</p><p>Matthew brings a sharp eye for sales strategy and a thoughtful approach to leading the ReachGiant team. As your main point of contact, he connects your business goals with the people doing the work. From onboarding onward, he keeps everyone focused, accountable, and moving in the same direction.</p></div>
+<li class="bp" tabindex="0" style="--i:2">
+<img src="assets/images/team/matthew.jpg" alt="Matthew" width="600" height="800" loading="lazy" decoding="async">
+<i class="bp-shade" aria-hidden="true"></i>
+<span class="bp-vname" aria-hidden="true">Matthew</span>
+<span class="bp-tag"><i aria-hidden="true"></i>Onboarding and next steps</span>
+<div class="bp-info"><h3>Matthew</h3><p class="bp-role">Client Relations &amp; General Manager</p><p class="bp-bio">Matthew brings a sharp eye for sales strategy and a thoughtful approach to leading the ReachGiant team. As your main point of contact, he connects your business goals with the people doing the work. From onboarding onward, he keeps everyone focused, accountable, and moving in the same direction.</p></div>
+<b class="bp-bar" aria-hidden="true"></b>
 </li>
 </ul>
 </div>

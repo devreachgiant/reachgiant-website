@@ -17,15 +17,38 @@ if (hero && tilt && !reduce && matchMedia('(hover:hover)').matches) {
 }
 
 /* team cards and steps appear as they come into view; the cards also follow the pointer with a soft light */
-const seen = $$('.bt-card, .bstep');
+const seen = $$('.bp, .bstep');
 if ('IntersectionObserver' in window && !reduce) {
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
   seen.forEach(el => io.observe(el));
 } else seen.forEach(el => el.classList.add('in'));
-$$('.bt-card').forEach(c => c.addEventListener('pointermove', e => {
-  const r = c.getBoundingClientRect();
-  c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px');
-}, { passive: true }));
+
+/* team panels: hover or focus opens one; left alone, they open in turn */
+const stage = $('#btStage'), panels = $$('.bp', stage || document);
+if (stage && panels.length) {
+  const AUTO = 5500, narrow = matchMedia('(max-width:1000px)');
+  let cur = 0, timer = null, inView = false, held = false;
+  stage.style.setProperty('--auto', AUTO + 'ms');
+  const open = i => { cur = i; panels.forEach((p, k) => p.classList.toggle('is-open', k === i)); };
+  const stop = () => { clearInterval(timer); timer = null; stage.classList.remove('auto'); };
+  const run = () => {
+    stop();
+    if (reduce || narrow.matches || held || !inView) return;
+    stage.classList.add('auto');
+    timer = setInterval(() => { open((cur + 1) % panels.length); stage.classList.remove('auto'); void stage.offsetWidth; stage.classList.add('auto'); }, AUTO);
+  };
+  panels.forEach((p, i) => {
+    p.addEventListener('pointerenter', () => { if (!narrow.matches) { held = true; open(i); run(); } });
+    p.addEventListener('focus', () => { if (!narrow.matches) { held = true; open(i); run(); } });
+    p.addEventListener('click', () => open(i));
+  });
+  stage.addEventListener('pointerleave', () => { held = false; run(); });
+  stage.addEventListener('focusout', e => { if (!stage.contains(e.relatedTarget)) { held = false; run(); } });
+  narrow.addEventListener('change', run);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(es => { inView = es.some(e => e.isIntersecting); run(); }, { threshold: .35 }).observe(stage);
+  }
+}
 
 /* "45 minutes": the ring fills and the steps light up as you scroll down the list */
 const plan = $('.bplan'), list = $('#bsteps'), cap = $('#bringCap');

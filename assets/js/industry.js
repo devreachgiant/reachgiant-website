@@ -62,8 +62,8 @@ if (reduce) {
 
 /* ---- things rise in as they arrive ---- */
 const rise = [
-  '.ip-over-main > *', '.ip-card', '.ip-pts li', '.ip-bul li', '.ip-ai-line', '.ip-node', '.ip-fix-list li',
-  '.ip-step', '.ip-q', '.ip-link-card', '.ip-end-in > *', '.ip-all'
+  '.ip-note', '.ip-read li', '.ip-card', '.ip-pts li', '.ip-bul li', '.ip-ai-line', '.ip-node', '.ip-fix-list li',
+  '.ip-step', '.ip-q', '.ip-link-card', '.ip-all'
 ].join(',');
 const items = $(rise).filter(el => !el.closest('.ip-hero'));
 items.forEach(el => {
@@ -79,7 +79,8 @@ items.forEach(el => io.observe(el));
 /* ---- process line + closing mark follow the scroll ---- */
 const tl = document.querySelector('.ip-tl');
 const steps = $('.ip-step');
-const end = document.querySelector('.ip-end');
+const end = null;
+const read = document.querySelector('.ip-read');
 let tick = false;
 const frame = () => {
   tick = false;
@@ -88,6 +89,10 @@ const frame = () => {
     const p = Math.max(0, Math.min(1, (innerHeight * .62 - r.top) / r.height));
     tl.style.setProperty('--p', p.toFixed(4));
     steps.forEach(s => s.classList.toggle('on', s.getBoundingClientRect().top < innerHeight * .62));
+  }
+  if (read) {
+    const r = read.getBoundingClientRect();
+    read.style.setProperty('--rp', Math.max(0, Math.min(1, (innerHeight * .7 - r.top) / r.height)).toFixed(3));
   }
   if (end) {
     const r = end.getBoundingClientRect();

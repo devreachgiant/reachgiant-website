@@ -150,3 +150,10 @@ ${f.columns.map(([title, links]) => `<div><h3>${esc(title)}</h3><ul>${links.map(
 
 window.SiteLayout = { header, footer };
 })();
+
+/* FAQs on every page: opening one question closes the others in the same list */
+document.addEventListener('toggle', e => {
+  const d = e.target;
+  if (!(d instanceof HTMLDetailsElement) || !d.open || d.classList.contains('menu') || !d.parentElement) return;
+  d.parentElement.querySelectorAll(':scope > details[open]').forEach(o => { if (o !== d) o.open = false; });
+}, true);

@@ -357,7 +357,7 @@ html.ip-vm-lock{overflow:hidden}
 .ov-steps[data-n="2"],.ov-steps[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ov-step{--mx:50%;--my:0%;position:relative;display:grid;align-content:start;gap:18px;padding:30px 28px 32px;border-radius:24px;background:var(--panel);border:1px solid var(--line);overflow:hidden;transition:transform .5s var(--ease),box-shadow .5s var(--ease),border-color .5s,opacity .8s var(--ease)}
 .ov-step::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(380px circle at var(--mx) var(--my),rgba(var(--red-rgb),.09),transparent 60%);opacity:0;transition:opacity .4s}
-.ov-step:hover{transform:translateY(-6px);border-color:rgba(var(--red-rgb),.35);box-shadow:0 30px 60px -36px rgba(var(--red-rgb),.45)}
+.ov-step:hover{border-color:rgba(var(--red-rgb),.35);box-shadow:0 30px 60px -36px rgba(var(--red-rgb),.45)}
 .ov-step:hover::after{opacity:1}
 .ov-num{font:800 clamp(44px,4.4vw,62px)/1 var(--font-display);letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1.5px rgba(var(--red-rgb),.55);transition:opacity .9s var(--ease) calc(var(--i,0) * 120ms + .25s),transform .9s var(--ease) calc(var(--i,0) * 120ms + .25s),color .4s,-webkit-text-stroke-color .4s}
 .ov-step.ip-r:not(.in) .ov-num{opacity:0;transform:translateY(18px)}
@@ -367,10 +367,27 @@ html.ip-vm-lock{overflow:hidden}
 .ov-step.in .ov-bar::after{transform:scaleX(.34)}
 .ov-step:hover .ov-bar::after{transform:none;transition-delay:0s;transition-duration:.6s}
 .ov-step p{margin:0;color:var(--soft);font:400 16px/1.75 var(--font-body);text-wrap:pretty}
-.ov-step.ip-r{transform:translateY(34px) scale(.97)}
-.ov-step.ip-r.in{transform:none}
-.ov-step.ip-r.in:hover{transform:translateY(-6px)}
 @keyframes ovspin{to{transform:rotate(360deg)}}
 @keyframes ovdrift{to{transform:translate(-90px,70px) scale(1.25)}}
 @media (max-width:1000px){.ov-lead-in{column-count:1}.ov-title h2{max-width:none}.ov-steps,.ov-steps[data-n="2"],.ov-steps[data-n="4"]{grid-template-columns:1fr}}
+/* Smooth motion: soft spring easing, blur-in reveal, gentle tilt on hover */
+.ov{--spring:cubic-bezier(.16,1,.3,1)}
+.ov-step{--d:calc(var(--i,0) * 140ms);--rx:0deg;--ry:0deg;--lift:0px;transform:perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--lift));transition:opacity 1s var(--spring) var(--d),translate 1.2s var(--spring) var(--d),scale 1.2s var(--spring) var(--d),filter 1s var(--spring) var(--d),transform .7s var(--spring),box-shadow .7s var(--spring),border-color .6s ease}
+.ov-step.ip-r{transform:perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--lift))}
+.ov-step.ip-r:not(.in){opacity:0;translate:0 46px;scale:.95;filter:blur(8px)}
+.ov-step:hover{--lift:-8px}
+.ov-step::after{transition:opacity .6s var(--spring)}
+.ov-num{transition:opacity 1s var(--spring) calc(var(--d) + .3s),transform 1s var(--spring) calc(var(--d) + .3s),translate .6s var(--spring),color .5s ease,-webkit-text-stroke-color .5s ease}
+.ov-step:hover .ov-num{translate:6px 0}
+.ov-step p{transition:opacity 1s var(--spring) calc(var(--d) + .45s),translate 1s var(--spring) calc(var(--d) + .45s)}
+.ov-step.ip-r:not(.in) p{opacity:0;translate:0 14px}
+.ov-bar::after{transition:transform 1.4s var(--spring);transition-delay:calc(var(--d) + .4s)}
+.ov-lead,.ov-lead.ip-r{transition:opacity 1s var(--spring),clip-path 1.3s var(--spring),scale 1.3s var(--spring);transform:none}
+.ov-lead.ip-r:not(.in){opacity:0;clip-path:inset(10% 8% 10% 8% round 28px);scale:.97}
+.ov-lead.ip-r.in{clip-path:inset(0 0 0 0 round 28px)}
+.ov-lead-in>*{transition:opacity .9s var(--spring),translate .9s var(--spring)}
+.ov-lead.ip-r:not(.in) .ov-lead-in>*{opacity:0;translate:0 18px}
+.ov-lead-in>:nth-child(1){transition-delay:.35s}.ov-lead-in>:nth-child(2){transition-delay:.5s}.ov-lead-in>:nth-child(3){transition-delay:.65s}.ov-lead-in>:nth-child(4){transition-delay:.8s}.ov-lead-in>:nth-child(5){transition-delay:.95s}
+.ov-title.ip-r{transition:opacity 1s var(--spring),transform 1.1s var(--spring)}
+@media (prefers-reduced-motion:reduce){.ov-step,.ov-step p,.ov-lead,.ov-lead-in>*,.ov-num{transition:none!important;translate:none!important;scale:none!important;filter:none!important;clip-path:none!important;opacity:1!important}.ov-step{transform:none!important}}
 @media (prefers-reduced-motion:reduce){.ov-lead::before,.ov-glow{animation:none!important}.ov-num{opacity:1;transform:none;transition:color .4s}.ov-rule,.ov-bar::after{transition:none}.ov-step.ip-r{transform:none}}

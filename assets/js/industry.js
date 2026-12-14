@@ -115,9 +115,16 @@ addEventListener('resize', on, { passive: true });
 frame();
 })();
 
-/* ---- overview cards: soft red light follows the pointer ---- */
-document.querySelectorAll('.ov-step').forEach(el => el.addEventListener('pointermove', ev => {
-  const r = el.getBoundingClientRect();
-  el.style.setProperty('--mx', (ev.clientX - r.left) + 'px');
-  el.style.setProperty('--my', (ev.clientY - r.top) + 'px');
-}));
+/* ---- overview cards: soft red light follows the pointer, gentle tilt ---- */
+const ovCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('.ov-step').forEach(el => {
+  el.addEventListener('pointermove', ev => {
+    const r = el.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+    el.style.setProperty('--mx', x + 'px');
+    el.style.setProperty('--my', y + 'px');
+    if (ovCalm || ev.pointerType !== 'mouse') return;
+    el.style.setProperty('--ry', ((x / r.width - .5) * 6).toFixed(2) + 'deg');
+    el.style.setProperty('--rx', ((.5 - y / r.height) * 5).toFixed(2) + 'deg');
+  });
+  el.addEventListener('pointerleave', () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
+});

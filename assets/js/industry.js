@@ -249,3 +249,16 @@ $('.mx-card').forEach(c => c.addEventListener('pointermove', e => {
   c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
   c.style.setProperty('--my', (e.clientY - r.top) + 'px');
 }));
+
+/* ---- closing section: background logo slides in, then its outline draws ---- */
+{
+  const cta = document.querySelector('section.cta');
+  if (cta && 'IntersectionObserver' in window && !reduce) {
+    cta.classList.add('mk-wait');
+    const io = new IntersectionObserver(es => es.forEach(en => {
+      if (!en.isIntersecting) return;
+      cta.classList.add('mk-in'); cta.classList.remove('mk-wait'); io.disconnect();
+    }), { threshold: .2 });
+    io.observe(cta);
+  }
+}

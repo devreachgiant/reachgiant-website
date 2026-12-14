@@ -911,3 +911,17 @@ html.ip-vm-lock{overflow:hidden}
 .ipv-back{transition:rotate 1s cubic-bezier(.16,1,.3,1),translate 1s cubic-bezier(.16,1,.3,1),opacity .8s}
 @media (max-width:900px){.ipv-card.mn,.ipv-back{width:min(88%,440px)}.ipv-card.mn .ad-img.v3,.ipv-card.mn .se-me,.ipv-card.mn .wb-body{min-height:230px}.ipv-card.mn .wg{zoom:1.05}.ipv-tag{margin-top:-30px}}
 @media (prefers-reduced-motion:reduce){.ipv-card.mn,.ipv-card.mn .wg,.ipv-back,.ipv-glow{transition:none}}
+
+/* ---------- Closing section: animated background logo ---------- */
+.cta svg.mark{animation:mkbreathe 9s ease-in-out infinite}
+.cta svg.mark-trace{opacity:.75;pointer-events:none;overflow:visible;filter:drop-shadow(0 0 6px rgba(240,87,63,.9));animation:none}
+.mark-trace path{fill:none;stroke:#F0573F;stroke-width:.7;stroke-linecap:round;stroke-dasharray:14 86;stroke-dashoffset:0;animation:mktrace 7s linear infinite;animation-delay:calc(var(--k) * -3.5s)}
+@keyframes mktrace{to{stroke-dashoffset:-100}}
+@keyframes mkbreathe{0%,100%{opacity:.11;scale:1}50%{opacity:.2;scale:1.035}}
+/* entrance when the section scrolls into view */
+.cta.mk-wait svg.mark{translate:12vw 0;filter:blur(18px);opacity:0}
+.cta.mk-in svg.mark{translate:0 0;filter:blur(0);transition:translate 1.6s cubic-bezier(.16,1,.3,1),filter 1.4s cubic-bezier(.16,1,.3,1),opacity 1.2s}
+.cta.mk-wait svg.mark-trace path{stroke-dasharray:0 100}
+.cta.mk-in svg.mark-trace path{animation:mkdraw 2.2s cubic-bezier(.65,0,.35,1) .5s both,mktrace 7s linear 2.7s infinite}
+@keyframes mkdraw{from{stroke-dasharray:0 100;stroke-dashoffset:0}to{stroke-dasharray:100 0;stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.cta svg.mark,.mark-trace path{animation:none!important;transition:none!important}.cta.mk-wait svg.mark{translate:0 0;filter:none;opacity:.13}.mark-trace path{stroke-dasharray:none}}

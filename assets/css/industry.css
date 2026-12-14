@@ -359,9 +359,9 @@ html.ip-vm-lock{overflow:hidden}
 .ov-step::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(380px circle at var(--mx) var(--my),rgba(var(--red-rgb),.09),transparent 60%);opacity:0;transition:opacity .4s}
 .ov-step:hover{transform:translateY(-6px);border-color:rgba(var(--red-rgb),.35);box-shadow:0 30px 60px -36px rgba(var(--red-rgb),.45)}
 .ov-step:hover::after{opacity:1}
-.ov-num{font:800 clamp(44px,4.4vw,62px)/1 var(--font-display);letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1.5px rgba(var(--red-rgb),.55);transition:color .5s,-webkit-text-stroke-color .5s}
-.ov-step:hover .ov-num,.ov-step.in .ov-num{animation:ovnum 1s var(--ease) both;animation-delay:calc(var(--i,0) * 120ms + .25s)}
-.ov-step:hover .ov-num{color:var(--red);-webkit-text-stroke-color:var(--red);animation:none}
+.ov-num{font:800 clamp(44px,4.4vw,62px)/1 var(--font-display);letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1.5px rgba(var(--red-rgb),.55);transition:opacity .9s var(--ease) calc(var(--i,0) * 120ms + .25s),transform .9s var(--ease) calc(var(--i,0) * 120ms + .25s),color .4s,-webkit-text-stroke-color .4s}
+.ov-step.ip-r:not(.in) .ov-num{opacity:0;transform:translateY(18px)}
+.ov-step:hover .ov-num{color:var(--red);-webkit-text-stroke-color:var(--red)}
 .ov-bar{display:block;height:3px;border-radius:3px;background:var(--line);position:relative;overflow:hidden}
 .ov-bar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--red),var(--redt));transform-origin:left;transform:scaleX(0);transition:transform 1.2s var(--ease);transition-delay:calc(var(--i,0) * 140ms + .3s)}
 .ov-step.in .ov-bar::after{transform:scaleX(.34)}
@@ -372,6 +372,5 @@ html.ip-vm-lock{overflow:hidden}
 .ov-step.ip-r.in:hover{transform:translateY(-6px)}
 @keyframes ovspin{to{transform:rotate(360deg)}}
 @keyframes ovdrift{to{transform:translate(-90px,70px) scale(1.25)}}
-@keyframes ovnum{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @media (max-width:1000px){.ov-lead-in{column-count:1}.ov-title h2{max-width:none}.ov-steps,.ov-steps[data-n="2"],.ov-steps[data-n="4"]{grid-template-columns:1fr}}
-@media (prefers-reduced-motion:reduce){.ov-lead::before,.ov-glow,.ov-num{animation:none!important}.ov-rule,.ov-bar::after{transition:none}.ov-step.ip-r{transform:none}}
+@media (prefers-reduced-motion:reduce){.ov-lead::before,.ov-glow{animation:none!important}.ov-num{opacity:1;transform:none;transition:color .4s}.ov-rule,.ov-bar::after{transition:none}.ov-step.ip-r{transform:none}}

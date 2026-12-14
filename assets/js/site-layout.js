@@ -15,11 +15,11 @@ const SITE = {
 
   // Header menu (desktop) and the ☰ phone menu, in this order
   menu: [
-    ['Home',         './'],
-    ['Services',     'services'],
-    ['Work',         'work'],
-    ['About',        'about'],
-    ['Meet us',      'contact'],
+    ['Home', './'],
+    ['Services', 'services'],
+    ['Work', 'work'],
+    ['About', 'about'],
+    ['Meet us', 'contact'],
     ['Client login', 'https://giant.reachgiant.com'],
   ],
 
@@ -32,27 +32,27 @@ const SITE = {
     email:    'team@reachgiant.com',
     location: 'Based in California, United States',
     social: [
-      ['YouTube',  'https://www.youtube.com/@ReachGiant'],
+      ['YouTube', 'https://www.youtube.com/@ReachGiant'],
       ['LinkedIn', 'https://www.linkedin.com/company/reachgiant'],
       ['Facebook', 'https://www.facebook.com/Reachgiant'],
     ],
     // Link columns: [column title, [[link text, address], ...]]
     columns: [
       ['About us', [
-        ['Our story',    'about'],
+        ['Our story', 'about'],
         ['Testimonials', 'reviews'],
-        ['Location',     'locations'],
-        ['Industry',     'industries'],
+        ['Location', 'locations'],
+        ['Industry', 'industries'],
       ]],
       ['Our services', [
         ['SEO and AI search', 'https://www.reachgiant.com/services/seo'],
-        ['Meta Ads',          'https://www.reachgiant.com/services/meta-ads'],
-        ['Google Ads',        'https://www.reachgiant.com/services/google-ads-management'],
-        ['Web development',   'https://www.reachgiant.com/services/web-development'],
+        ['Meta Ads', 'https://www.reachgiant.com/services/meta-ads'],
+        ['Google Ads', 'https://www.reachgiant.com/services/google-ads-management'],
+        ['Web development', 'https://www.reachgiant.com/services/web-development'],
       ]],
       ['Learn more', [
-        ['Blog',         'blog'],
-        ['Contact',      'contact'],
+        ['Blog', 'blog'],
+        ['Contact', 'contact'],
         ['Client login', 'https://giant.reachgiant.com'],
       ]],
     ],
@@ -60,7 +60,7 @@ const SITE = {
     slogan:    'Human-Led. AI-Accelerated.',
     // Small links in the bottom row, next to the copyright line
     legal: [
-      ['Privacy policy',       'privacy-policy'],
+      ['Privacy policy', 'privacy-policy'],
       ['Terms and conditions', 'terms-and-conditions'],
     ],
   },

@@ -1,0 +1,205 @@
+# ReachGiant admin panel: what can be edited, and where it is saved.
+# The panel itself is Sveltia CMS (free, open source), loaded by admin/index.html.
+# Saving writes a file into the content/ folder on GitHub; Netlify then runs
+# tools/build.js and the website updates about a minute later.
+
+backend:
+  name: github
+  repo: devreachgiant/reachgiant-website
+  branch: website-redesign
+  commit_messages:
+    create: 'Admin: add {{collection}} "{{slug}}"'
+    update: 'Admin: update {{collection}} "{{slug}}"'
+    delete: 'Admin: delete {{collection}} "{{slug}}"'
+    uploadMedia: 'Admin: upload "{{path}}"'
+    deleteMedia: 'Admin: delete "{{path}}"'
+
+site_url: https://reachgiant-stage.netlify.app
+display_url: https://reachgiant-stage.netlify.app
+logo_url: ../assets/images/favicon.svg
+
+# Pictures uploaded in the panel are stored here
+media_folder: assets/images/blog
+public_folder: assets/images/blog
+
+collections:
+
+  # ------------------------------------------------------------------ BLOG
+  - name: blog
+    label: Blog posts
+    label_singular: Blog post
+    description: >-
+      Every article on the Blog page. A post with article text gets its own page on this site
+      (/blog/its-address). A post without text links to the address in "Article elsewhere".
+    folder: content/blog
+    format: json
+    extension: json
+    create: true
+    delete: true
+    slug: '{{slug}}'
+    identifier_field: title
+    summary: '{{title}}  ·  {{date}}'
+    sortable_fields:
+      fields: [date, title, author]
+      default:
+        field: date
+        direction: descending
+    view_filters:
+      - { label: Has its own page, field: body, pattern: '.' }
+      - { label: Hidden, field: published, pattern: false }
+    fields:
+      - { label: Title, name: title, widget: string }
+      - label: Date
+        name: date
+        widget: datetime
+        format: YYYY-MM-DD
+        time_format: false
+        required: false
+        hint: Newest dates show first on the Blog page.
+      - { label: Author, name: author, widget: string, default: Luke Griffin, required: false }
+      - label: Topic
+        name: topic
+        widget: select
+        required: false
+        hint: Leave empty and the topic is picked from the title.
+        options:
+          - { label: AI, value: ai }
+          - { label: SEO, value: seo }
+          - { label: Google Ads, value: google-ads }
+          - { label: Meta Ads, value: meta-ads }
+          - { label: Websites, value: web }
+          - { label: Strategy, value: strategy }
+      - label: Picture
+        name: image
+        widget: image
+        required: false
+        hint: Shown on the card and at the top of the article. Wide pictures work best (about 1600 x 900).
+      - { label: Picture description (for screen readers and Google), name: image_alt, widget: string, required: false }
+      - label: Short summary
+        name: excerpt
+        widget: text
+        required: false
+        hint: One or two sentences, shown under the title and used as the search-result description.
+      - label: Article text
+        name: body
+        widget: markdown
+        required: false
+        hint: Write the article here. Use Heading 2 for sections. Leave it empty to link to an article on another site instead.
+      - label: Article elsewhere (address)
+        name: link
+        widget: string
+        required: false
+        hint: Only used when "Article text" is empty, e.g. https://www.reachgiant.com/blog-post/...
+      - { label: Show on the website, name: published, widget: boolean, default: true }
+      - { label: Order (older posts), name: order, widget: hidden, required: false }
+
+  # ------------------------------------------------------------------ PAGES
+  - name: pages
+    label: Pages
+    label_singular: Page
+    description: >-
+      The browser title and Google description of each page, and text changes.
+      To change text: copy a sentence exactly as it appears on the page into "Text now",
+      and write the new wording in "Change it to".
+    folder: content/pages
+    format: json
+    extension: json
+    create: false
+    delete: false
+    identifier_field: name
+    summary: '{{name}}'
+    sortable_fields:
+      fields: [order, name]
+      default:
+        field: order
+        direction: ascending
+    fields:
+      - { label: Page, name: name, widget: string, readonly: true }
+      - { label: File, name: file, widget: hidden }
+      - { label: Order, name: order, widget: hidden }
+      - label: Browser title
+        name: title
+        widget: string
+        hint: Shown in the browser tab and as the blue link in Google. About 50 to 60 characters.
+      - label: Google description
+        name: description
+        widget: text
+        hint: The grey text under the link in Google. About 140 to 160 characters.
+      - label: Text changes
+        name: changes
+        widget: list
+        required: false
+        label_singular: text change
+        summary: '{{fields.find}}  →  {{fields.replace}}'
+        fields:
+          - { label: Text now (copy it exactly from the page), name: find, widget: text }
+          - { label: Change it to, name: replace, widget: text }
+
+  # ------------------------------------------------------------------ SITE
+  - name: settings
+    label: Site settings
+    files:
+      - name: site
+        label: Header menu and footer
+        file: content/settings/site.json
+        format: json
+        description: >-
+          The menu at the top of every page and the footer at the bottom.
+          For a page of this website, write its name without .html (e.g. about); the home page is ./
+          For another website, write the full address starting with https://
+        fields:
+          - label: Header menu
+            name: menu
+            widget: list
+            label_singular: menu link
+            summary: '{{fields.text}}  →  {{fields.href}}'
+            fields:
+              - { label: Text, name: text, widget: string }
+              - { label: Address, name: href, widget: string }
+          - label: Red header button
+            name: cta
+            widget: object
+            summary: '{{fields.text}}'
+            fields:
+              - { label: Text, name: text, widget: string }
+              - { label: Address, name: href, widget: string, hint: A Calendly address opens the booking popup. }
+          - label: Footer
+            name: footer
+            widget: object
+            fields:
+              - { label: Tagline, name: tagline, widget: string }
+              - { label: Email, name: email, widget: string }
+              - { label: Location, name: location, widget: string }
+              - label: Social links
+                name: social
+                widget: list
+                label_singular: social link
+                summary: '{{fields.name}}'
+                fields:
+                  - { label: Network, name: name, widget: select, options: [YouTube, LinkedIn, Facebook] }
+                  - { label: Address, name: href, widget: string }
+              - label: Link columns
+                name: columns
+                widget: list
+                label_singular: column
+                summary: '{{fields.title}}'
+                fields:
+                  - { label: Column title, name: title, widget: string }
+                  - label: Links
+                    name: links
+                    widget: list
+                    label_singular: link
+                    summary: '{{fields.text}}  →  {{fields.href}}'
+                    fields:
+                      - { label: Text, name: text, widget: string }
+                      - { label: Address, name: href, widget: string }
+              - { label: Copyright line, name: copyright, widget: string }
+              - { label: Slogan, name: slogan, widget: string }
+              - label: Small bottom links
+                name: legal
+                widget: list
+                label_singular: link
+                summary: '{{fields.text}}'
+                fields:
+                  - { label: Text, name: text, widget: string }
+                  - { label: Address, name: href, widget: string }

@@ -1,0 +1,124 @@
+{
+  "menu": [
+    {
+      "text": "Home",
+      "href": "./"
+    },
+    {
+      "text": "Services",
+      "href": "services"
+    },
+    {
+      "text": "Work",
+      "href": "work"
+    },
+    {
+      "text": "About",
+      "href": "about"
+    },
+    {
+      "text": "Meet us",
+      "href": "contact"
+    },
+    {
+      "text": "Client login",
+      "href": "https://giant.reachgiant.com"
+    }
+  ],
+  "cta": {
+    "text": "Book a free strategy call",
+    "href": "https://calendly.com/reach-giant/discovery"
+  },
+  "footer": {
+    "tagline": "Smart marketing for brands that want to stand out.",
+    "email": "team@reachgiant.com",
+    "location": "Based in California, United States",
+    "social": [
+      {
+        "name": "YouTube",
+        "href": "https://www.youtube.com/@ReachGiant"
+      },
+      {
+        "name": "LinkedIn",
+        "href": "https://www.linkedin.com/company/reachgiant"
+      },
+      {
+        "name": "Facebook",
+        "href": "https://www.facebook.com/Reachgiant"
+      }
+    ],
+    "columns": [
+      {
+        "title": "About us",
+        "links": [
+          {
+            "text": "Our story",
+            "href": "about"
+          },
+          {
+            "text": "Testimonials",
+            "href": "reviews"
+          },
+          {
+            "text": "Location",
+            "href": "locations"
+          },
+          {
+            "text": "Industry",
+            "href": "industries"
+          }
+        ]
+      },
+      {
+        "title": "Our services",
+        "links": [
+          {
+            "text": "SEO and AI search",
+            "href": "https://www.reachgiant.com/services/seo"
+          },
+          {
+            "text": "Meta Ads",
+            "href": "https://www.reachgiant.com/services/meta-ads"
+          },
+          {
+            "text": "Google Ads",
+            "href": "https://www.reachgiant.com/services/google-ads-management"
+          },
+          {
+            "text": "Web development",
+            "href": "https://www.reachgiant.com/services/web-development"
+          }
+        ]
+      },
+      {
+        "title": "Learn more",
+        "links": [
+          {
+            "text": "Blog",
+            "href": "blog"
+          },
+          {
+            "text": "Contact",
+            "href": "contact"
+          },
+          {
+            "text": "Client login",
+            "href": "https://giant.reachgiant.com"
+          }
+        ]
+      }
+    ],
+    "copyright": "© 2026 ReachGiant®. All rights reserved.",
+    "slogan": "Human-Led. AI-Accelerated.",
+    "legal": [
+      {
+        "text": "Privacy policy",
+        "href": "privacy-policy"
+      },
+      {
+        "text": "Terms and conditions",
+        "href": "terms-and-conditions"
+      }
+    ]
+  }
+}

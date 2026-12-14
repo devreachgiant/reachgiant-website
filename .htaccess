@@ -37,10 +37,11 @@ AddCharset utf-8 .html .css .js
 
   # /industries and /locations are hub pages (industries.html, locations.html); /industries/<name>
   # and /locations/<name> are the single pages in those folders. A trailing / is sent to the hub.
-  RewriteCond %{THE_REQUEST} \s(/[^\s?]*(?:industries|locations))/[\s?]
+  RewriteCond %{THE_REQUEST} \s(/[^\s?]*(?:industries|locations|blog))/[\s?]
   RewriteRule ^ %1 [R=301,L,QSA]
   RewriteRule ^industries$ industries.html [L]
   RewriteRule ^locations$ locations.html [L]
+  RewriteRule ^blog$ blog.html [L]
 
   # /about (no extension) opens about.html when that file exists
   RewriteCond %{REQUEST_FILENAME} !-d

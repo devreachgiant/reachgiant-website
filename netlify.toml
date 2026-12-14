@@ -1,9 +1,10 @@
 # Netlify settings for the staging site (stage.reachgiant.com).
-# Plain HTML/CSS/JS site: there is nothing to build, Netlify serves this folder as it is.
+# Plain HTML/CSS/JS site. Before publishing, Netlify runs tools/build.js, which applies what
+# was saved in the admin panel (/admin, files in content/) to the pages, menu and blog.
 
 [build]
   publish = "."
-  command = ""
+  command = "node tools/build.js"
 
 # Staging must stay out of search engines: every page and file is sent with
 # "noindex, nofollow". This lives here (not in the HTML) so the pages stay
@@ -668,6 +669,24 @@
   from = "/contact.html"
   to = "/contact"
   status = 301
+  force = true
+
+# Blog: /blog is the list (blog.html); /blog/<name> are the article pages in the blog folder.
+[[redirects]]
+  from = "/blog"
+  to = "/blog.html"
+  status = 200
+
+[[redirects]]
+  from = "/blog/"
+  to = "/blog"
+  status = 301
+
+# The admin panel's build script and its template are not pages.
+[[redirects]]
+  from = "/tools/*"
+  to = "/404.html"
+  status = 404
   force = true
 
 [[redirects]]

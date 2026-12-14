@@ -14,6 +14,28 @@ Double-click `index.html`. Everything works, including the 3D logo, and the menu
 
 The Inter fonts load from Google Fonts, so you need an internet connection to see them. Offline, the page uses system fonts. To change the font on every page, see **Changing the font** below.
 
+## Admin panel (/admin): blog, pages, menu and footer
+
+Open **https://reachgiant-stage.netlify.app/admin/** (or `http://localhost/new-reachgiant/admin/` on your computer). It edits:
+
+- **Blog posts**: add, edit, hide or delete articles, upload pictures. A post with article text gets its own page at `/blog/<its-address>`; a post without text links to "Article elsewhere" (the older posts link to the articles on reachgiant.com).
+- **Pages**: each page's browser title, Google description, and text changes ("Text now" → "Change it to").
+- **Site settings**: the header menu, the red header button and the whole footer.
+
+How it works: the panel ([Sveltia CMS](https://github.com/sveltia/sveltia-cms), loaded in `admin/index.html`, set up in `admin/config.yml`) saves JSON files in `content/`. On every deploy Netlify runs `node tools/build.js`, which writes them into the site:
+
+| Saved in | Becomes |
+|---|---|
+| `content/blog/<address>.json` | `assets/data/blog-posts.js` (the Blog page list) and `blog/<address>.html` (template: `tools/templates/blog-post.html`) |
+| `content/pages/<page>.json` | the `<title>`, description and text of that page |
+| `content/settings/site.json` | the `SITE` lists in `assets/js/site-layout.js` |
+
+So don't edit `assets/data/blog-posts.js`, `blog/*.html` or the `SITE` lists by hand: the next build overwrites them. Edit the `content/` files (or use the panel) instead.
+
+**Signing in on the staging site:** click "Sign In Using Access Token" and paste a GitHub token that can write to `devreachgiant/reachgiant-website` (GitHub → Settings → Developer settings → Fine-grained tokens → only this repository → Contents: Read and write). Each save becomes a commit on the `website-redesign` branch; the site updates about a minute later.
+
+**On your computer:** open the panel in Chrome or Edge, click "Work with Local Repository" and choose the `New Reachgiant` folder. Saves go straight into the files. Then run `node tools/build.js` and reload the page to see them; commit and push as usual.
+
 ## Folder structure
 
 ```
@@ -100,7 +122,7 @@ The header menu, the phone ☰ menu, the "Book a free strategy call" button and 
 <footer class="site-foot" data-site-footer></footer><script>SiteLayout.footer()</script>
 ```
 
-To change a menu or footer link, open `site-layout.js` and edit the lists at the top (`menu`, `cta`, `footer`). Save, reload, and every page shows the change. Each link is `['Text', 'address']`: use the page name without `.html` for pages in this folder (`'work'`, and `'./'` for the home page) and the full `https://…` address for other websites. Always write links in your own pages the same way (`href="about"`, `href="contact#message"`), never `about.html`. The page you are on is highlighted automatically, so there is nothing else to update.
+To change a menu or footer link, use the admin panel (Site settings), or edit `content/settings/site.json` and run `node tools/build.js`: it rewrites the lists at the top of `site-layout.js` (`menu`, `cta`, `footer`), and every page shows the change. Each link is `['Text', 'address']`: use the page name without `.html` for pages in this folder (`'work'`, and `'./'` for the home page) and the full `https://…` address for other websites. Always write links in your own pages the same way (`href="about"`, `href="contact#message"`), never `about.html`. The page you are on is highlighted automatically, so there is nothing else to update.
 
 When you add a new page, copy an existing one (for example `about.html`): it already has the placeholders and the `site-layout.js` line. Its address is the file name without `.html`. On XAMPP this works through `.htaccess`; on Netlify, add the new page to the clean-address redirects at the bottom of `netlify.toml` (copy one block and change the name). Then add the page to `menu` or to a footer column in `site-layout.js` if it should be linked.
 

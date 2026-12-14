@@ -77,7 +77,7 @@ if (reduce) {
 
 /* ---- things rise in as they arrive ---- */
 const rise = [
-  '.ip-note', '.ip-read li', '.ip-card', '.ip-pts li', '.ip-bul li', '.ip-ai-line', '.ip-node', '.ip-fix-list li',
+  '.ov-title', '.ov-lead', '.ov-step', '.ip-card', '.ip-pts li', '.ip-bul li', '.ip-ai-line', '.ip-node', '.ip-fix-list li',
   '.ip-step', '.ip-q', '.ip-link-card', '.ip-all'
 ].join(',');
 const items = $(rise).filter(el => !el.closest('.ip-hero'));
@@ -95,7 +95,6 @@ items.forEach(el => io.observe(el));
 const tl = document.querySelector('.ip-tl');
 const steps = $('.ip-step');
 const end = null;
-const read = document.querySelector('.ip-read');
 let tick = false;
 const frame = () => {
   tick = false;
@@ -104,10 +103,6 @@ const frame = () => {
     const p = Math.max(0, Math.min(1, (innerHeight * .62 - r.top) / r.height));
     tl.style.setProperty('--p', p.toFixed(4));
     steps.forEach(s => s.classList.toggle('on', s.getBoundingClientRect().top < innerHeight * .62));
-  }
-  if (read) {
-    const r = read.getBoundingClientRect();
-    read.style.setProperty('--rp', Math.max(0, Math.min(1, (innerHeight * .7 - r.top) / r.height)).toFixed(3));
   }
   if (end) {
     const r = end.getBoundingClientRect();
@@ -119,3 +114,10 @@ addEventListener('scroll', on, { passive: true });
 addEventListener('resize', on, { passive: true });
 frame();
 })();
+
+/* ---- overview cards: soft red light follows the pointer ---- */
+document.querySelectorAll('.ov-step').forEach(el => el.addEventListener('pointermove', ev => {
+  const r = el.getBoundingClientRect();
+  el.style.setProperty('--mx', (ev.clientX - r.left) + 'px');
+  el.style.setProperty('--my', (ev.clientY - r.top) + 'px');
+}));

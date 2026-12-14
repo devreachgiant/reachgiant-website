@@ -16,7 +16,7 @@ The Inter fonts load from Google Fonts, so you need an internet connection to se
 
 ## Admin panel (/rg-admin): blog, pages, menu and footer
 
-Log in at **/rg-admin/login** with an email and password. On your computer: run `netlify dev` in the site folder and open `http://localhost:8888/rg-admin/login` (the XAMPP address can't run the login).
+Log in at **/rg-admin** with an email and password. On your computer: run `netlify dev` in the site folder and open `http://localhost:8888/rg-admin` (the XAMPP address can't run the login).
 
 | Screen | What you can do |
 |---|---|

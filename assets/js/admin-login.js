@@ -2,7 +2,13 @@
 (() => {
 const $ = id => document.getElementById(id);
 const form = $('alForm'), email = $('alEmail'), pass = $('alPass'), err = $('alErr'), btn = $('alBtn'), card = document.querySelector('.al-card');
-const next = () => { const n = new URLSearchParams(location.search).get('next'); return n && /^[a-z0-9/_-]*$/i.test(n) ? n : './'; };
+// the panel's address, e.g. /rg-admin/ (or /new-reachgiant/rg-admin/ on XAMPP)
+const BASE = location.pathname.replace(/login(\.html)?$/, '');
+// where to go after logging in: the screen the panel remembered, else the dashboard
+const next = () => { let n = ''; try { n = sessionStorage.getItem('rgNext') || ''; sessionStorage.removeItem('rgNext'); } catch (x) {}
+  return BASE + (/^[a-z0-9/_-]*$/i.test(n) ? n : ''); };
+// show the short address /rg-admin in the address bar instead of /rg-admin/login?next=...
+try { history.replaceState(null, '', BASE.replace(/\/$/, '')); } catch (x) {}
 
 const fail = msg => {
   err.textContent = msg; btn.classList.remove('busy');

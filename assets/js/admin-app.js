@@ -33,7 +33,7 @@ async function api(path, opt = {}) {
   for (let tryNo = 1; ; tryNo++) {
     let r, d = null;
     try { r = await fetch('/api/cms/' + path, init); } catch (e) { r = null; }
-    if (r && r.status === 401) { location.replace(BASE + 'login?next=' + encodeURIComponent(location.pathname.slice(BASE.length))); throw new Error('Please log in again.'); }
+    if (r && r.status === 401) { toLogin(); throw new Error('Please log in again.'); }
     if (r) d = await r.json().catch(() => null);
     if (r && d && r.ok) return d;
     if (r && d && r.status < 500) throw new Error(d.error || 'Error ' + r.status);
@@ -115,6 +115,8 @@ function setPending(n) {
    Screens have clean addresses: /rg-admin/blog, /rg-admin/media, /rg-admin/blog/edit/<post> ...
    (the routes below still use the "#/blog" form inside the code; cur() and toUrl() convert) */
 const BASE = location.pathname.replace(/\/rg-admin(\/.*)?$/, '') + '/rg-admin/';
+// not logged in: remember the screen, show the login (its address bar then reads /rg-admin)
+const toLogin = () => { try { sessionStorage.setItem('rgNext', location.pathname.slice(BASE.length)); } catch (x) {} location.replace(BASE + 'login'); };
 const cur = () => '#/' + decodeURI(location.pathname.slice(BASE.length)).replace(/\/+$/, '');
 const toUrl = h => BASE + String(h).replace(/^#?\/?/, '');
 function goTo(h, replace) { history[replace ? 'replaceState' : 'pushState'](null, '', toUrl(h)); route(); }
@@ -1261,7 +1263,7 @@ async function editMe() {
 async function addAdmin() {
   const v = await modal({
     title: 'Add a new admin', ok: 'Add admin', wide: true,
-    body: `<p>The new admin logs in at <b>/rg-admin/login</b> with this email and password, and can edit everything.</p>
+    body: `<p>The new admin logs in at <b>/rg-admin</b> with this email and password, and can edit everything.</p>
       <div class="ap-two"><label class="ap-f"><span>Name</span><input name="name" autocomplete="off"></label>
       <label class="ap-f"><span>Email</span><input name="email" type="email" autocomplete="off"></label></div>
       <label class="ap-f"><span>Password <small>at least 10 characters</small></span><span class="ap-pwrow"><input name="password" type="text" autocomplete="new-password" spellcheck="false"><button type="button" class="ap-btn ghost small" data-gen>${ico('key')}Make one</button></span></label>
@@ -1298,7 +1300,7 @@ async function addAdmin() {
   $('#apMeEdit').addEventListener('click', () => { closeProf(); editMe(); });
   $('#apAddAdmin').addEventListener('click', () => { closeProf(); addAdmin(); });
   $('#apOut2').addEventListener('click', () => { closeProf(); $('#apOut').click(); });
-  $('#apOut').addEventListener('click', async () => { if (S.dirty && !(await modal({ title: 'Log out without saving?', body: '<p>Changes on this screen are not saved.</p>', ok: 'Log out', danger: true }))) return; S.dirty = false; await fetch('/api/admin/logout', { method: 'POST' }); location.replace('login'); });
+  $('#apOut').addEventListener('click', async () => { if (S.dirty && !(await modal({ title: 'Log out without saving?', body: '<p>Changes on this screen are not saved.</p>', ok: 'Log out', danger: true }))) return; S.dirty = false; await fetch('/api/admin/logout', { method: 'POST' }); try { sessionStorage.removeItem('rgNext'); } catch (x) {} location.replace(BASE + 'login'); });
   $('#apBurger').addEventListener('click', () => document.body.classList.toggle('nav-open'));
   $('#apScrim').addEventListener('click', () => document.body.classList.remove('nav-open'));
   addEventListener('popstate', route); addEventListener('resize', moveInd);
@@ -1314,6 +1316,6 @@ async function addAdmin() {
   });
   route();
   // keep the session alive check: if it runs out, go to the login page
-  setInterval(() => fetch('/api/admin/me', { credentials: 'same-origin' }).then(r => { if (r.status === 401 && !S.dirty) location.replace(BASE + 'login?next=' + encodeURIComponent(location.pathname.slice(BASE.length))); }), 5 * 60e3);
+  setInterval(() => fetch('/api/admin/me', { credentials: 'same-origin' }).then(r => { if (r.status === 401 && !S.dirty) toLogin(); }), 5 * 60e3);
 })();
 })();

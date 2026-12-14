@@ -758,7 +758,7 @@ html.ip-vm-lock{overflow:hidden}
 .wg-sl i{position:absolute;left:0;top:0;bottom:0;width:55%;border-radius:3px;background:var(--red);animation:wgsl 5s ease-in-out infinite}
 .wg-sl i::after{content:"";position:absolute;right:-7px;top:-4px;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--red)}
 @keyframes wgsl{0%,100%{width:30%}50%{width:78%}}
-.wg-quote label.sl{gap:9px}
+.wg-quote label.wg-slr{gap:9px}
 /* kanban */
 .wg-cols{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .wg-cols>div{display:grid;align-content:start;gap:5px;padding:6px;border-radius:8px;background:#F6F4EF;min-height:70px}
@@ -845,6 +845,29 @@ html.ip-vm-lock{overflow:hidden}
 .wg-ring .fg{stroke:var(--red);stroke-linecap:round;stroke-dasharray:80 100;animation:wgdonut 6s ease-in-out infinite}
 .wg-ring span{display:grid;font:600 11px/1.3 var(--font-body);color:#7a766e}.wg-ring span b{font:800 15px/1.1 var(--font-display);color:#0F0E0C}
 @media (prefers-reduced-motion:reduce){.wg *,.wg-btn{animation:none!important}.wg-line .ln,.wg-plan .pl path{stroke-dashoffset:0}}
-/* v3 hero: badges sit on the card's edges, clear of the mini interface */
-.ip-scene:has(.v3) .ipv-b.b1{top:-6px}
-.ip-scene:has(.v3) .ipv-b.b2{bottom:4px}
+
+/* ---------- Hero picture: minimal card, whole picture opens the intro video ---------- */
+.ip-scene[role="button"]{cursor:pointer;outline:none}
+.ipv-card.mn{width:68%;padding:14px;animation:ipvin 1.1s var(--spring,cubic-bezier(.16,1,.3,1)) .15s both,ipvfloat 7s ease-in-out 1.3s infinite;transition:transform .5s cubic-bezier(.2,.8,.2,1),scale .6s cubic-bezier(.16,1,.3,1),box-shadow .6s}
+.ipv-card.mn::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);background-size:250% 100%;background-position:120% 0;transition:background-position 1s cubic-bezier(.16,1,.3,1)}
+.ipv-card.mn .ad-img.v3{margin-top:12px;margin-bottom:0}
+.ipv-card.mn .se-me{margin-top:12px}
+.ipv-card.mn .wg{margin-top:12px}
+.ipv-card.mn .ad-img .wg,.ipv-card.mn .se-me .wg{margin-top:0}
+@keyframes ipvin{from{opacity:0;scale:.9;filter:blur(12px);translate:0 40px}to{opacity:1;scale:1;filter:blur(0);translate:0 0}}
+.ip-scene[role="button"]:hover .ipv-card.mn,.ip-scene[role="button"]:focus-visible .ipv-card.mn{scale:1.035;box-shadow:0 60px 100px -40px rgba(0,0,0,.95),0 0 0 2px rgba(var(--red-rgb),.55)}
+.ip-scene[role="button"]:hover .ipv-card.mn::after,.ip-scene[role="button"]:focus-visible .ipv-card.mn::after{background-position:-30% 0}
+.ipv-play{position:absolute;z-index:4;right:calc(16% - 34px);bottom:22px;display:flex;align-items:center;gap:10px;pointer-events:none;animation:ipvplayin .9s cubic-bezier(.34,1.56,.64,1) .8s both}
+.ipv-play>b{position:relative;display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:var(--red);color:#fff;box-shadow:0 18px 36px -10px rgba(217,31,15,.8),0 0 0 6px rgba(255,255,255,.12);transition:scale .5s cubic-bezier(.34,1.56,.64,1),background .3s}
+.ipv-play svg{width:26px;height:26px;margin-left:3px;transition:scale .4s cubic-bezier(.34,1.56,.64,1)}
+.ipv-play i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(var(--red-rgb),.7);animation:ipvring 2.6s cubic-bezier(.16,1,.3,1) infinite}
+.ipv-play i.pr2{animation-delay:1.3s}
+.ipv-cap{padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.95);color:#0F0E0C;font:700 13px/1 var(--font-body);white-space:nowrap;box-shadow:0 18px 30px -16px rgba(0,0,0,.7);opacity:0;translate:14px 0;scale:.9;transition:opacity .4s,translate .5s cubic-bezier(.16,1,.3,1),scale .5s cubic-bezier(.16,1,.3,1)}
+.ip-scene[role="button"]:hover .ipv-play>b,.ip-scene[role="button"]:focus-visible .ipv-play>b{scale:1.12}
+.ip-scene[role="button"]:hover .ipv-play svg{scale:1.15}
+.ip-scene[role="button"]:hover .ipv-cap,.ip-scene[role="button"]:focus-visible .ipv-cap{opacity:1;translate:0 0;scale:1}
+.ip-scene[role="button"]:active .ipv-play>b{scale:.94}
+@keyframes ipvplayin{from{opacity:0;scale:.3;rotate:-90deg}to{opacity:1;scale:1;rotate:0deg}}
+@keyframes ipvring{from{scale:1;opacity:.9}to{scale:1.9;opacity:0}}
+@media (max-width:900px){.ipv-card.mn{width:78%}.ipv-play{right:calc(11% - 26px);bottom:16px}.ipv-play>b{width:58px;height:58px}.ipv-cap{opacity:1;translate:0 0;scale:1;font-size:12px}}
+@media (prefers-reduced-motion:reduce){.ipv-card.mn,.ipv-play,.ipv-play i{animation:none!important}.ipv-card.mn::after{display:none}}

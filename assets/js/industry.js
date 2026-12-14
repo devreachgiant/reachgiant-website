@@ -52,6 +52,15 @@ $('.ip-q').forEach(q => {
   });
 });
 
+/* ---- hero picture opens the intro video (mouse, touch and keyboard) ---- */
+{
+  const pic = document.querySelector('.ip-scene[role="button"]'), watch = document.querySelector('.ip-watch');
+  if (pic && watch) {
+    pic.addEventListener('click', () => watch.click());
+    pic.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); watch.click(); } });
+  }
+}
+
 /* ---- pointer effects (mouse only) ---- */
 if (!reduce && matchMedia('(hover:hover) and (min-width:1001px)').matches) {
   $('.ip-card').forEach(c => c.addEventListener('pointermove', e => {

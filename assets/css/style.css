@@ -229,7 +229,7 @@ main>section.stats{border-radius:0;margin-top:0}
 .faq{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(32px,5vw,80px);align-items:start}
 .faq .head{display:grid;gap:20px;justify-items:start;margin:0;position:sticky;top:32px}
 .faq details{border-bottom:1px solid var(--line)}
-.faq details:first-child{border-top:1px solid var(--line)}
+.faq details:first-child{border-top:0}
 .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0;font-weight:600;font-size:clamp(17px,1.4vw,20px);min-height:44px}
 .faq summary::-webkit-details-marker{display:none}
 .faq summary:hover{color:var(--redt)}

@@ -200,7 +200,7 @@ main>section{border-radius:var(--rad) var(--rad) 0 0;margin-top:calc(-1 * var(--
 .faq h2{font-size:clamp(30px,3.4vw,46px);text-wrap:balance}
 .faq .hd p{color:var(--soft);line-height:1.6;max-width:28em}
 .faq details{border-bottom:1px solid var(--line)}
-.faq details:first-child{border-top:1px solid var(--line)}
+.faq details:first-child{border-top:0}
 .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 0;font-weight:600;font-size:clamp(17px,1.4vw,20px);line-height:1.35;min-height:44px}
 .faq summary::-webkit-details-marker{display:none}
 .faq summary::after{content:"+";flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--edge);display:grid;place-items:center;font:400 22px/1 var(--font-body);transition:transform .3s,background-color .3s,color .3s}
@@ -1947,6 +1947,6 @@ a.fra-chip:hover{transform:translateY(-2px)}
 
 /* FAQ dividers: same colour as the Contact page */
 .faq-sec .faq details{border-bottom:1px solid #DEDBD3}
-.faq-sec .faq details:first-child{border-top:1px solid #DEDBD3}
+.faq-sec .faq details:first-child{border-top:0}
 .faq-sec .faq summary::after{border:1px solid #C9C6BD}
 .faq-sec .faq details[open] summary::after{border-color:var(--red)}

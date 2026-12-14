@@ -219,7 +219,7 @@
 .ip-faq-side p{margin:0;color:var(--soft);line-height:1.6;max-width:28em}
 .ip-qs{display:block}
 .ip-q{border-bottom:1px solid var(--line)}
-.ip-q:first-child{border-top:1px solid var(--line)}
+.ip-q:first-child{border-top:0}
 .ip-q h3{margin:0}
 .ip-q button{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:20px;width:100%;min-height:44px;padding:22px 0;cursor:pointer;font:600 clamp(17px,1.4vw,20px)/1.4 var(--font-body);color:var(--ink);transition:color .25s}
 .ip-q button:hover{color:var(--redt)}

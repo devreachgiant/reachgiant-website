@@ -313,7 +313,7 @@
 .ip-a p{padding:0 18px 20px}
 }
 @media (prefers-reduced-motion:reduce){
-.ip-svc i,.ipv-glow,.ipv-bg,.ipv-card,.ipv-b,.ip-watch>b::after,.ip-vm,.ip-vm-box,.ad-img>svg,.ad-img::after,.ad-btn,.ad-heart,.ipv-bars i,.se-caret,.se-ai>b svg,.se-ai .sk,.wb-btn,.wb-btn::after,.wb-cursor,.wb-phone,.ip-note::before,.ip-ai::before,.ip-node.hot,.ip-wire::after,.ip-spark{animation:none}
+.ip-svc i,.ipv-glow,.ipv-bg,.ipv-card,.ipv-b,.ip-watch>b::after,.ip-vm,.ip-vm-box,.ip-vm-x,.ip-vm-x::before,.ip-vm-x svg,.ad-img>svg,.ad-img::after,.ad-btn,.ad-heart,.ipv-bars i,.se-caret,.se-ai>b svg,.se-ai .sk,.wb-btn,.wb-btn::after,.wb-cursor,.wb-phone,.ip-note::before,.ip-ai::before,.ip-node.hot,.ip-wire::after,.ip-spark{animation:none}
 .ip-r{opacity:1;transform:none;transition:none}
 .ipv-card{transition:none;transform:none}
 .se-q span{animation:none;clip-path:none}
@@ -339,10 +339,19 @@
 .ip-vm{position:fixed;inset:0;z-index:1001;display:grid;place-items:center;padding:clamp(16px,4vw,48px);background:rgba(10,9,8,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .35s ease}
 .ip-vm[hidden]{display:none}
 .ip-vm.on{opacity:1}
-.ip-vm-box{position:relative;width:min(1100px,100%,calc((100vh - 120px) * 16 / 9));aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 40px 120px -30px rgba(var(--red-rgb),.55),0 0 0 1px rgba(255,255,255,.08);transform:translateY(24px) scale(.94);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.ip-vm-in{position:relative;width:min(1100px,100%,calc((100vh - 120px) * 16 / 9))}
+.ip-vm-box{position:relative;width:100%;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 40px 120px -30px rgba(var(--red-rgb),.55),0 0 0 1px rgba(255,255,255,.08);transform:translateY(24px) scale(.94);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .ip-vm.on .ip-vm-box{transform:none}
+.ip-vm-in .ip-vm-box{margin:0}
 .ip-vm-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.ip-vm-x{position:absolute;top:clamp(12px,2.4vw,28px);right:clamp(12px,2.4vw,28px);width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:400 26px/1 var(--font-body);cursor:pointer;display:grid;place-items:center;transition:background .25s,transform .3s}
-.ip-vm-x:hover{background:var(--red);border-color:var(--red);transform:rotate(90deg)}
+.ip-vm-x{position:absolute;top:-22px;right:-22px;z-index:2;width:48px;height:48px;border-radius:50%;border:0;background:var(--red);color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 14px 30px -10px rgba(var(--red-rgb),.9),0 0 0 4px rgba(15,14,12,.85);transition:transform .3s cubic-bezier(.2,.8,.2,1),background .25s,color .25s}
+.ip-vm-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.ip-vm-x::before{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 0 rgba(var(--red-rgb),.6);animation:ipvping 2.4s ease-out 1s infinite}
+.ip-vm.on .ip-vm-x{animation:ipvxin .6s cubic-bezier(.3,1.5,.5,1) .3s backwards}
+@keyframes ipvxin{from{opacity:0;transform:scale(.3) rotate(-180deg)}}
+.ip-vm-x:hover{background:#fff;color:var(--red);transform:scale(1.08)}
+.ip-vm-x:hover svg{transform:rotate(90deg)}
+.ip-vm-x:active{transform:scale(.92)!important}
 .ip-vm-x:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (max-width:700px){.ip-vm-x{top:-60px;right:0}}
 html.ip-vm-lock{overflow:hidden}

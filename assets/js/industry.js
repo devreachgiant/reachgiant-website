@@ -24,7 +24,7 @@ $('.ip-watch').forEach(btn => {
       vm = document.createElement('div');
       vm.className = 'ip-vm'; vm.hidden = true;
       vm.setAttribute('role', 'dialog'); vm.setAttribute('aria-modal', 'true'); vm.setAttribute('aria-label', btn.dataset.title || 'ReachGiant video');
-      vm.innerHTML = '<button class="ip-vm-x" type="button" aria-label="Close the video">&times;</button><div class="ip-vm-box"></div>';
+      vm.innerHTML = '<div class="ip-vm-in"><div class="ip-vm-box"></div><button class="ip-vm-x" type="button" aria-label="Close the video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
       document.body.appendChild(vm);
       vm.addEventListener('click', e => { if (e.target === vm || e.target.closest('.ip-vm-x')) close(); });
       addEventListener('keydown', e => { if (e.key === 'Escape') close(); });

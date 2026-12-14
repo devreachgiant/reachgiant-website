@@ -30,7 +30,7 @@ New Reachgiant/
 ├── locations/                One page per city and city service (109 pages, e.g. `locations/san-diego.html`, address `/locations/san-diego`). They use the shared header and footer from `assets/js/site-layout.js` and the booking popup; their styles are in `assets/css/location.css`
 ├── contact.html               Contact page: message form, booking calendar, FAQ
 ├── pricing.html               Pricing page: plan builder for Growth Marketing, Outbound Sales, Websites & Branding and AI Systems (prices are set at the top of `assets/js/pricing.js`). It has the shared header but no shared footer
-├── 404.html                   Page shown for any address that does not exist: animated "4 0 4", a short site-search log and links to popular pages
+├── 404.html                   Page shown for any address that does not exist: animated "4 0 4", a short message and two buttons
 ├── book-meeting.html          Book a meeting page: self-playing booking scene, the team, the 45-minute plan, calendar, FAQ
 ├── privacy-policy.html        Privacy policy (live wording), with a contents list that follows your scroll
 ├── terms-and-conditions.html  Terms and conditions (live wording), same layout as the privacy policy
@@ -76,7 +76,7 @@ New Reachgiant/
     │   ├── industries.js      Industries only: cards that animate in as you scroll, the sheet the Learn more button opens, and the typing search card in the hero
     │   ├── industry.js        Single industry pages: rise-in on scroll, process line, FAQ, hero pointer tilt, and the intro video (loads only when play is pressed)
     │   ├── pricing.js         Pricing page only: the plan builder, plan tabs, website packages, steps, FAQ and reveal on scroll
-    │   ├── not-found.js       404 page only: the typed site-search log, stars and the pointer effect
+    │   ├── not-found.js       404 page only: the stars and the pointer effect
     │   └── booking-popup.js   Opens the Calendly booking window from any "Book a call" button
     └── images/
         ├── favicon.svg        Browser tab icon (the R mark)

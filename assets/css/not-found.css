@@ -1,11 +1,11 @@
 /* =====================================================================
    404 PAGE (404.html): shown for any address that does not exist.
    A dark full-screen scene: "4 [orb] 4" with spinning rings, a short
-   site-search log, popular links and two buttons. Uses the site's colours
+   message and two buttons. Uses the site's colours
    and fonts (typography.css, style.css).
    ===================================================================== */
 .nf{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;isolation:isolate;background:#0F0E0C;color:#fff;display:flex;flex-direction:column;--nf-ease:cubic-bezier(.2,.75,.2,1)}
-.nf-main{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:clamp(12px,3vw,40px);padding-bottom:clamp(56px,7vw,96px)}
+.nf-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-top:clamp(12px,3vw,40px);padding-bottom:clamp(56px,7vw,96px)}
 
 /* background: grid, two drifting glows and twinkling stars */
 .nf-bg{position:absolute;inset:0;z-index:-1;pointer-events:none}
@@ -64,31 +64,7 @@
 .nf-up{opacity:0;transform:translateY(20px);animation:nfUp .9s var(--nf-ease) var(--d,0s) forwards}
 @keyframes nfUp{to{opacity:1;transform:none}}
 
-/* the site-search log */
-.nf-term{width:min(100%,520px);margin-top:30px;text-align:left;border:1px solid #2A2826;border-radius:18px;background:rgba(26,25,23,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 30px 60px -30px #000;overflow:hidden}
-.nf-term-top{display:flex;align-items:center;gap:6px;padding:11px 16px;border-bottom:1px solid #2A2826;font-size:12.5px;color:#77746d}
-.nf-term-top i{width:9px;height:9px;border-radius:50%;background:#3A3835}
-.nf-term-top i:first-child{background:#D91F0F}
-.nf-term-top span{margin-left:8px}
-.nf-log{display:grid;gap:9px;padding:16px 18px 18px;font:500 14.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#E6E6E1}
-.nf-log li{display:flex;gap:10px;align-items:baseline;opacity:0;transform:translateX(-8px)}
-.nf-log li.on{opacity:1;transform:none;transition:opacity .4s,transform .4s var(--nf-ease)}
-.nf-log b{flex:none;width:14px;color:#77746d}
-.nf-log .no b{color:#EF3B2A}
-.nf-log .go b{color:#4ade80}
-.nf-log code{color:#fff;background:rgba(217,31,15,.16);border-radius:6px;padding:1px 6px;word-break:break-all}
-.nf-log .typing::after{content:"";display:inline-block;width:8px;height:1.05em;margin-left:3px;vertical-align:-2px;background:#EF3B2A;animation:nfCaret .8s steps(1) infinite}
-@keyframes nfCaret{50%{opacity:0}}
-
-/* popular pages */
-.nf-links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:640px;margin-top:22px}
-.nf-links a{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 18px;border-radius:999px;border:1px solid #2A2826;background:rgba(255,255,255,.03);color:#E6E6E1;font-size:15px;font-weight:500;text-decoration:none;opacity:0;transform:translateY(14px) scale(.96);transition:background .25s,border-color .25s,color .25s,transform .3s var(--nf-ease)}
-.nf-links.in a{animation:nfChip .6s var(--nf-ease) calc(var(--i) * 70ms) forwards}
-@keyframes nfChip{to{opacity:1;transform:none}}
-.nf-links svg{width:15px;height:15px;color:#77746d;transition:transform .3s var(--nf-ease),color .25s}
-.nf-links a:hover,.nf-links a:focus-visible{background:#D91F0F;border-color:#D91F0F;color:#fff;transform:translateY(-3px)}
-.nf-links a:hover svg,.nf-links a:focus-visible svg{color:#fff;transform:translateX(4px)}
-.nf-ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:30px}
+.nf-ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:34px}
 .nf-ctas .btn svg{width:18px;height:18px}
 
 @media (max-width:600px){
@@ -96,11 +72,10 @@
   .nf-d{font-size:clamp(104px,30vw,150px)}
   .nf-ctas{width:100%;flex-direction:column}
   .nf-ctas .btn{width:100%}
-  .nf-log{font-size:13px}
 }
 @media (prefers-reduced-motion:reduce){
   .nf *,.nf *::before,.nf *::after{animation:none!important;transition:none!important}
-  .nf-up,.nf-links a,.nf-log li{opacity:1;transform:none}
+  .nf-up{opacity:1;transform:none}
   .nf-ln>span{transform:none}
   .nf-code{transform:none}
 }

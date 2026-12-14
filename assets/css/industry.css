@@ -925,3 +925,54 @@ html.ip-vm-lock{overflow:hidden}
 .cta.mk-in svg.mark-trace path{animation:mkdraw 2.2s cubic-bezier(.65,0,.35,1) .5s both,mktrace 7s linear 2.7s infinite}
 @keyframes mkdraw{from{stroke-dasharray:0 100;stroke-dashoffset:0}to{stroke-dasharray:100 0;stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){.cta svg.mark,.mark-trace path{animation:none!important;transition:none!important}.cta.mk-wait svg.mark{translate:0 0;filter:none;opacity:.13}.mark-trace path{stroke-dasharray:none}}
+
+/* ---------- Keep exploring v2: flip icons, pointer reveal, border light, 3D tilt ---------- */
+@property --mxa{syntax:"<angle>";inherits:false;initial-value:0deg}
+.mx-card{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d}
+.mx-card::before{display:none}
+/* red fill opens as a circle from the pointer */
+.mx-fill{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),#F0573F,var(--red) 45%,#a3150a);clip-path:circle(0 at var(--mx,50%) var(--my,50%));transition:clip-path .9s cubic-bezier(.16,1,.3,1)}
+.mx-card:hover .mx-fill,.mx-card:focus-visible .mx-fill{clip-path:circle(150% at var(--mx,50%) var(--my,50%))}
+/* light running around the edge */
+.mx-card::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:2;background:conic-gradient(from var(--mxa),transparent 0 70%,rgba(255,106,92,.95) 82%,transparent 92%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:mxedge 6s linear infinite;animation-delay:calc(var(--k) * -2s);transition:opacity .5s}
+.mx-all::after{background:conic-gradient(from var(--mxa),transparent 0 70%,rgba(var(--red-rgb),.7) 82%,transparent 92%)}
+.mx-card:hover::after{opacity:0}
+@keyframes mxedge{to{--mxa:360deg}}
+/* icon: industry on the front, service on the back */
+.mx-ico{perspective:400px}
+.mx-flip{position:relative;display:grid;place-items:center;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.34,1.3,.64,1)}
+.mx-f,.mx-b{grid-area:1/1;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.mx-b{transform:rotateY(180deg)}
+.mx-ico svg *{stroke-dasharray:1;stroke-dashoffset:0}
+.mx-card.ip-r:not(.in) .mx-ico svg *{stroke-dashoffset:1}
+.mx-card.in .mx-f svg *{transition:stroke-dashoffset 1.3s cubic-bezier(.16,1,.3,1) calc(var(--d) + .45s)}
+.mx-card:hover .mx-ico,.mx-card:focus-visible .mx-ico{transform:none;background:rgba(255,255,255,.2);color:#fff}
+.mx-card:hover .mx-flip,.mx-card:focus-visible .mx-flip{transform:rotateY(180deg)}
+.mx-card:hover .mx-b svg *{animation:mxdraw .9s cubic-bezier(.16,1,.3,1) .2s backwards}
+.mx-ico{animation:mxbob 5s ease-in-out infinite;animation-delay:calc(var(--k) * -1.6s)}
+@keyframes mxbob{50%{translate:0 -4px}}
+/* all industries: icons take turns */
+.mx-cyc{position:relative;overflow:hidden}
+.mx-cyc i{position:absolute;inset:0;display:grid;place-items:center;opacity:0;animation:mxcyc 10s cubic-bezier(.16,1,.3,1) infinite;animation-delay:calc(var(--j) * 2.5s)}
+.mx-cyc svg{width:26px;height:26px}
+@keyframes mxcyc{0%{opacity:0;translate:0 70%;scale:.7}6%,22%{opacity:1;translate:0 0;scale:1}28%,100%{opacity:0;translate:0 -70%;scale:.7}}
+/* arrow loops out and back in */
+.mx-go{position:relative;overflow:hidden}
+.mx-go svg{transition:translate .5s cubic-bezier(.16,1,.3,1)}
+.mx-go svg+svg{position:absolute;translate:-150% 150%}
+.mx-card:hover .mx-go svg:first-child{translate:150% -150%}
+.mx-card:hover .mx-go svg+svg{translate:0 0;transition-delay:.12s}
+.mx-card:hover .mx-go{transform:rotate(-45deg)}
+/* read more arrow */
+.mx-rm{display:inline-flex;align-items:center;gap:8px}
+.mx-rm svg{width:15px;height:15px;opacity:0;translate:-8px 0;transition:opacity .4s,translate .5s cubic-bezier(.16,1,.3,1)}
+.mx-card:hover .mx-rm svg{opacity:1;translate:0 0}
+/* text lifts in sequence on hover */
+.mx-card small,.mx-card h3,.mx-card p{transition:color .4s ease,translate .7s cubic-bezier(.16,1,.3,1)}
+.mx-card:hover small{translate:0 -4px}
+.mx-card:hover h3{translate:0 -4px;transition-delay:.04s}
+.mx-card:hover p{translate:0 -4px;transition-delay:.08s}
+.mx-card:hover{box-shadow:0 40px 70px -30px rgba(var(--red-rgb),.7)}
+.mx-all:hover .mx-ico{color:#fff}
+@media (hover:none){.mx-card{transform:none}}
+@media (prefers-reduced-motion:reduce){.mx-card::after,.mx-ico,.mx-cyc i{animation:none!important}.mx-cyc i:first-child{opacity:1}.mx-flip,.mx-fill{transition:none}}

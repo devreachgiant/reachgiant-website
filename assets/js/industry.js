@@ -244,11 +244,23 @@ if (fx) {
 }
 
 /* Keep exploring: red light follows the pointer on the service cards */
-$('.mx-card').forEach(c => c.addEventListener('pointermove', e => {
-  const r = c.getBoundingClientRect();
-  c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-  c.style.setProperty('--my', (e.clientY - r.top) + 'px');
-}));
+$('.mx-card').forEach(c => {
+  c.addEventListener('pointermove', e => {
+    const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    if (e.pointerType === 'mouse' && !reduce) {
+      c.style.setProperty('--ry', ((x - .5) * 10).toFixed(2) + 'deg');
+      c.style.setProperty('--rx', ((.5 - y) * 8).toFixed(2) + 'deg');
+    }
+  });
+  c.addEventListener('pointerenter', e => {
+    const r = c.getBoundingClientRect();
+    c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  });
+  c.addEventListener('pointerleave', () => { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); });
+});
 
 /* ---- closing section: background logo slides in, then its outline draws ---- */
 {

@@ -1204,3 +1204,9 @@ section:has(.faqx){background:#fff}
 .ans{transition:grid-template-rows .55s cubic-bezier(.16,1,.3,1)}
 .qa i{transition:transform .5s cubic-bezier(.16,1,.3,1),background-color .3s,border-color .3s,color .3s}
 @media (prefers-reduced-motion:reduce){.ans p{transition:none}}
+
+/* Responsive: on small phones buttons may wrap onto two lines instead of their text spilling out */
+@media (max-width:480px){.btn{white-space:normal;text-align:center;line-height:1.25;padding:12px 20px;max-width:100%}}
+
+/* Responsive: as on the other pages, the header's call button hides on tablets and phones (the menu holds it) */
+@media (max-width:1000px){.top .top-cta{display:none}}

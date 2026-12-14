@@ -281,3 +281,6 @@
  .bs-chip.c2{right:0}
  .bs-chip.c3{left:0}
 }
+
+/* Responsive: long question lines wrap inside the card on very small phones */
+.bq li{overflow-wrap:anywhere;min-width:0}

@@ -983,3 +983,6 @@ html.ip-vm-lock{overflow:hidden}
 .mx-all:hover .mx-ico{color:#fff}
 @media (hover:none){.mx-card{transform:none}}
 @media (prefers-reduced-motion:reduce){.mx-card::after,.mx-ico,.mx-cyc i{animation:none!important}.mx-cyc i:first-child{opacity:1}.mx-flip,.mx-fill{transition:none}}
+
+/* Responsive: the "How AI helps" heading and its flow diagram stack on tablets and phones */
+@media (max-width:900px){.ip-ai-top{grid-template-columns:1fr}.ip-flow{justify-items:stretch}.ip-node{width:100%}}

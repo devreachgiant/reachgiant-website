@@ -204,12 +204,6 @@
 @keyframes dgtw{50%{transform:scale(1.2) rotate(10deg)}}
 
 /* ---------- Problems we fix ---------- */
-.ip-fix-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin:0;padding:0;list-style:none}
-.ip-fix-list li{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;align-items:start;padding:22px 24px;border-radius:20px;background:var(--panel);border:1px solid var(--line);transition:transform .3s var(--ease),border-color .3s,box-shadow .3s}
-.ip-fix-list li:hover{transform:translateY(-4px);border-color:rgba(var(--red-rgb),.5);box-shadow:var(--sh)}
-.ip-fix-list li::before{content:"!";display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:rgba(var(--red-rgb),.12);color:var(--redt);font:800 22px/1 var(--font-display);transition:background .3s,color .3s}
-.ip-fix-list li:hover::before{content:"\2713";background:var(--red);color:#fff}
-.ip-fix-list p{margin:0;color:var(--soft);font:400 15.5px/1.7 var(--font-body)}
 
 /* ---------- Process ---------- */
 .ip-tl{--p:0;position:relative;display:grid;gap:0;margin:0;padding:0 0 0 0;list-style:none;max-width:880px}
@@ -276,8 +270,6 @@
 .ip-step{grid-template-columns:46px minmax(0,1fr);gap:16px}
 .ip-dot{width:46px;height:46px}
 .ip-tl::before,.ip-tl::after{left:22px}
-.ip-fix-list li{grid-template-columns:38px minmax(0,1fr);gap:12px;padding:18px}
-.ip-fix-list li::before{width:38px;height:38px}
 .ip-ck{width:42px;height:42px}
 .ip-q button{padding:18px}
 .ip-a p{padding:0 18px 20px}
@@ -458,6 +450,55 @@ html.ip-vm-lock{overflow:hidden}
 @keyframes aiping{0%{opacity:.9;scale:1}100%{opacity:0;scale:1.6}}
 @keyframes aidraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){.ai-ico,.ai-ico svg path,.ai-card h3{transition:none!important;animation:none!important}.ai-card .ai-ico svg path{stroke-dashoffset:0!important}.ai-ico i{display:none}}
+
+/* ---------- Problems we fix: each problem flips to "Fixed" as it reaches the middle of the screen ---------- */
+.fx{--spring:cubic-bezier(.16,1,.3,1);display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(30px,5vw,80px);align-items:start}
+.fx-side{position:sticky;top:100px;display:grid;gap:20px;justify-items:start}
+.fx-side h2{margin:0;font-size:var(--fs-h2);max-width:15ch;text-wrap:balance}
+.fx-side>p:not(.eyebrow){margin:0;color:var(--soft);font:400 17px/1.7 var(--font-body)}
+.fx-meter{display:flex;align-items:center;gap:22px;margin-top:10px;padding:22px 28px 22px 22px;border-radius:24px;background:#111;color:#fff;box-shadow:0 40px 70px -50px rgba(0,0,0,.7);position:relative;overflow:hidden;isolation:isolate}
+.fx-meter::before{content:"";position:absolute;z-index:-1;right:-40%;top:-80%;width:120%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(var(--red-rgb),.35),transparent 60%);opacity:calc(.25 + var(--fp,0) * .75);transition:opacity .8s var(--spring)}
+.fx-ring{width:92px;height:92px;rotate:-90deg;flex:none}
+.fx-ring circle{fill:none;stroke-width:9;stroke:rgba(255,255,255,.1)}
+.fx-ring .fx-arc{stroke:var(--red);stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--fp,0));transition:stroke-dashoffset .9s var(--spring);filter:drop-shadow(0 0 6px rgba(var(--red-rgb),.7))}
+.fx-count{display:grid;grid-template-columns:auto auto;align-items:baseline;column-gap:8px;row-gap:4px}
+.fx-count b{font:800 46px/1 var(--font-display);letter-spacing:-.04em;color:#fff}
+.fx-count b.bump{animation:fxbump .5s var(--spring)}
+.fx-count span{font:700 18px/1 var(--font-display);color:rgba(255,255,255,.5)}
+.fx-count small{grid-column:1/-1;font:700 12px/1 var(--font-body);letter-spacing:.16em;text-transform:uppercase;color:#ff5a47}
+.fx-list{display:grid;gap:14px;margin:0;padding:0;list-style:none;counter-reset:fx}
+.fx-row{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr);gap:20px;align-items:start;padding:24px 26px;border-radius:22px;background:var(--panel);border:1px solid var(--line);overflow:hidden;transition:border-color .6s var(--spring),box-shadow .6s var(--spring),transform .5s var(--spring),opacity 1s var(--spring),translate 1s var(--spring)}
+.fx-row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--red),var(--redt));transform-origin:top;transform:scaleY(0);transition:transform .8s var(--spring)}
+.fx-row::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(var(--red-rgb),.08) 50%,transparent 70%);translate:-100% 0}
+.fx-row.fixed{border-color:rgba(var(--red-rgb),.3);box-shadow:0 26px 54px -40px rgba(var(--red-rgb),.55)}
+.fx-row.fixed::before{transform:none}
+.fx-row.fixed::after{animation:fxsweep 1s var(--spring)}
+.fx-row:hover{transform:translateY(-4px)}
+.fx-badge{position:relative;width:52px;height:52px;perspective:400px}
+.fx-badge b{position:absolute;inset:0;display:grid;place-items:center;border-radius:16px;backface-visibility:hidden;transition:transform .8s var(--spring)}
+.fx-f{background:rgba(var(--red-rgb),.12);color:var(--redt);font:800 24px/1 var(--font-display)}
+.fx-b{background:var(--red);color:#fff;transform:rotateY(-180deg);box-shadow:0 12px 26px -10px rgba(var(--red-rgb),.8)}
+.fx-b svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.fx-b path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .6s var(--spring) .35s}
+.fx-row.fixed .fx-f{transform:rotateY(180deg)}
+.fx-row.fixed .fx-b{transform:none}
+.fx-row.fixed .fx-b path{stroke-dashoffset:0}
+.fx-body{display:grid;gap:10px;min-width:0}
+.fx-tag{position:relative;display:inline-grid;justify-self:start;height:24px;overflow:hidden;font:700 11.5px/24px var(--font-body);letter-spacing:.14em;text-transform:uppercase}
+.fx-tag span{grid-area:1/1;transition:translate .6s var(--spring),opacity .4s}
+.fx-t1{color:var(--soft)}
+.fx-t2{color:var(--redt);translate:0 100%;opacity:0}
+.fx-row.fixed .fx-t1{translate:0 -100%;opacity:0}
+.fx-row.fixed .fx-t2{translate:0 0;opacity:1}
+.fx-row p{margin:0;color:var(--soft);font:400 16.5px/1.7 var(--font-body);text-wrap:pretty;transition:color .6s}
+.fx-row.fixed p{color:var(--ink)}
+.fx-row.ip-r{opacity:1;transform:none}
+.fx-row.ip-r:not(.in){opacity:0;translate:0 34px}
+@keyframes fxsweep{from{translate:-100% 0}to{translate:100% 0}}
+@keyframes fxbump{0%{scale:1}40%{scale:1.18}100%{scale:1}}
+@media (max-width:1000px){.fx{grid-template-columns:1fr}.fx-side{position:static}.fx-side h2{max-width:none}.fx-meter{display:none}}
+@media (max-width:600px){.fx-row{grid-template-columns:42px minmax(0,1fr);gap:14px;padding:20px}.fx-badge{width:42px;height:42px}}
+@media (prefers-reduced-motion:reduce){.fx-row,.fx-row::before,.fx-badge b,.fx-b path,.fx-tag span,.fx-ring .fx-arc{transition:none!important}.fx-row::after,.fx-count b{animation:none!important}}
 
 /* ---------- Why choose: numbered rows (number / title / text) ---------- */
 .cz{--spring:cubic-bezier(.16,1,.3,1);margin:0;padding:0;list-style:none;position:relative}

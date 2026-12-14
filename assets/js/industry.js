@@ -77,7 +77,7 @@ if (reduce) {
 
 /* ---- things rise in as they arrive ---- */
 const rise = [
-  '.ov-title', '.ov-lead', '.ov-step', '.ht-side', '.ht-stage', '.cz-row', '.ip-card', '.ip-bul li', '.ip-ai-line', '.ip-node', '.ip-fix-list li',
+  '.ov-title', '.ov-lead', '.ov-step', '.ht-side', '.ht-stage', '.cz-row', '.ip-card', '.ip-bul li', '.ip-ai-line', '.ip-node', '.fx-row',
   '.ip-step', '.ip-q', '.ip-link-card', '.ip-all'
 ].join(',');
 const items = $(rise).filter(el => !el.closest('.ip-hero'));
@@ -193,4 +193,28 @@ if (ht) {
     if (inView) run(); else { clearInterval(timer); timer = null; ht.classList.remove('auto'); }
   }), { threshold: .35 }).observe(ht);
   show(0);
+}
+
+/* ---- Problems we fix: a problem turns to "Fixed" once it passes the middle of the screen ---- */
+const fx = document.querySelector('.fx');
+if (fx) {
+  const rows = [...fx.querySelectorAll('.fx-row')];
+  const now = fx.querySelector('.fx-now');
+  let last = -1;
+  const sync = () => {
+    const line = innerHeight * .62;
+    rows.forEach(r => r.classList.toggle('fixed', r.getBoundingClientRect().top < line));
+    const n = rows.filter(r => r.classList.contains('fixed')).length;
+    if (n !== last) {
+      last = n;
+      fx.style.setProperty('--fp', (n / rows.length).toFixed(3));
+      if (now) { now.textContent = String(n).padStart(2, '0'); now.classList.remove('bump'); void now.offsetWidth; now.classList.add('bump'); }
+    }
+  };
+  const io = new IntersectionObserver(sync, { rootMargin: '0px 0px -38% 0px', threshold: [0, 1] });
+  rows.forEach(r => io.observe(r));
+  let fxTick = false;
+  addEventListener('scroll', () => { if (!fxTick) { fxTick = true; requestAnimationFrame(() => { fxTick = false; sync(); }); } }, { passive: true });
+  addEventListener('resize', sync);
+  sync();
 }

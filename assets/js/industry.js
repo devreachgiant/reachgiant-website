@@ -3,26 +3,42 @@
    - a red glow follows the pointer across the cards
    - the process line fills as you scroll and each step lights up
    - FAQ answers open and close smoothly
-   - the hero picture leans towards the pointer, and its play button loads the intro video
+   - the hero picture leans towards the pointer; "Watch the intro" plays the video in a popup
    Nothing moves when the visitor has asked for reduced motion; the content reads fully without any of it. */
 (() => {
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r = document) => [...r.querySelectorAll(s)];
 
-/* ---- intro video: the YouTube player is only loaded when someone presses play ---- */
-$('.ip-scene').forEach(scene => {
-  const btn = scene.querySelector('.ip-play');
-  if (!btn) return;
+/* ---- intro video: "Watch the intro" opens a popup; the YouTube player loads only then, and is removed on close ---- */
+$('.ip-watch').forEach(btn => {
+  let vm = null, last = null;
+  const close = () => {
+    if (!vm || vm.hidden) return;
+    vm.classList.remove('on');
+    document.documentElement.classList.remove('ip-vm-lock');
+    setTimeout(() => { vm.hidden = true; vm.querySelector('.ip-vm-box').innerHTML = ''; if (last) last.focus(); }, reduce ? 0 : 350);
+  };
   btn.addEventListener('click', () => {
+    last = btn;
+    if (!vm) {
+      vm = document.createElement('div');
+      vm.className = 'ip-vm'; vm.hidden = true;
+      vm.setAttribute('role', 'dialog'); vm.setAttribute('aria-modal', 'true'); vm.setAttribute('aria-label', btn.dataset.title || 'ReachGiant video');
+      vm.innerHTML = '<button class="ip-vm-x" type="button" aria-label="Close the video">&times;</button><div class="ip-vm-box"></div>';
+      document.body.appendChild(vm);
+      vm.addEventListener('click', e => { if (e.target === vm || e.target.closest('.ip-vm-x')) close(); });
+      addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    }
     const f = document.createElement('iframe');
-    f.className = 'ip-frame';
-    f.title = scene.dataset.title || 'ReachGiant video';
+    f.title = btn.dataset.title || 'ReachGiant video';
     f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     f.allowFullscreen = true;
-    f.src = 'https://www.youtube.com/embed/' + scene.dataset.vid + '?autoplay=1&rel=0&modestbranding=1';
-    scene.appendChild(f);
-    scene.classList.add('playing');
-    scene.style.transform = 'none';
+    f.src = 'https://www.youtube.com/embed/' + btn.dataset.vid + '?autoplay=1&rel=0&modestbranding=1';
+    vm.querySelector('.ip-vm-box').appendChild(f);
+    vm.hidden = false;
+    document.documentElement.classList.add('ip-vm-lock');
+    requestAnimationFrame(() => requestAnimationFrame(() => vm.classList.add('on')));
+    vm.querySelector('.ip-vm-x').focus();
   });
 });
 
@@ -46,7 +62,6 @@ if (!reduce && matchMedia('(hover:hover) and (min-width:1001px)').matches) {
   const scene = document.querySelector('.ip-scene');
   if (hero && scene) {
     hero.addEventListener('pointermove', e => {
-      if (scene.classList.contains('playing')) return;
       const r = hero.getBoundingClientRect();
       scene.style.setProperty('--px', ((e.clientX - r.left) / r.width - .5).toFixed(3));
       scene.style.setProperty('--py', ((e.clientY - r.top) / r.height - .5).toFixed(3));

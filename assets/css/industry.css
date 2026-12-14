@@ -28,7 +28,7 @@
    "Watch the intro" swaps the picture for the YouTube video. ---------- */
 .ip-vis{position:relative;justify-self:end;align-self:center;width:min(100%,520px)}
 .ipv-stage{display:grid;place-items:center;width:100%}
-.ip-scene{--gx:50%;--gy:45%;--tilt:-2deg;--px:0;--py:0;position:relative;display:grid;place-items:center;padding:48px 0 84px;isolation:isolate}
+.ip-scene{--gx:50%;--gy:45%;--tilt:-2deg;--px:0;--py:0;position:relative;display:grid;place-items:center;padding:40px 0 48px;isolation:isolate}
 .ipv-glow{position:absolute;left:calc(var(--gx) - 55%);top:calc(var(--gy) - 50%);width:110%;aspect-ratio:1;z-index:-2;background:radial-gradient(closest-side,rgba(var(--red-rgb),.4),rgba(var(--red-rgb),0));animation:ipvbreathe 8s ease-in-out infinite;pointer-events:none}
 @keyframes ipvbreathe{50%{transform:scale(1.08);opacity:.7}}
 .ipv-bg{position:absolute;inset:2%;z-index:-1;border-radius:40px;pointer-events:none;-webkit-mask-image:radial-gradient(closest-side,#000 30%,transparent);mask-image:radial-gradient(closest-side,#000 30%,transparent)}
@@ -56,16 +56,7 @@
 @keyframes ipvbob{50%{translate:0 -8px}}
 
 /* watch the intro */
-.ip-play{position:absolute;left:4%;bottom:0;z-index:4;display:inline-flex;align-items:center;gap:10px;padding:7px 18px 7px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(15,14,12,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:600 14px/1 var(--font-body);cursor:pointer;transition:background .25s,border-color .25s,transform .25s}
-.ip-play>b{position:relative;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--red)}
-.ip-play>b::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 0 rgba(var(--red-rgb),.7);animation:ipvping 2.4s ease-out infinite}
 @keyframes ipvping{70%,100%{box-shadow:0 0 0 12px rgba(var(--red-rgb),0)}}
-.ip-play svg{width:14px;height:14px;margin-left:2px}
-.ip-play:hover{background:rgba(217,31,15,.9);border-color:transparent;transform:translateY(-2px)}
-.ip-play:hover>b{background:#fff;color:var(--red)}
-.ip-play:focus-visible{outline:3px solid #fff;outline-offset:4px}
-.ip-frame{position:absolute;inset:4% 0 10%;z-index:6;width:100%;height:86%;border:0;background:#000;border-radius:24px;box-shadow:0 40px 80px -30px rgba(0,0,0,.9)}
-.ip-scene.playing>*:not(.ip-frame):not(.ipv-glow){opacity:0;visibility:hidden;transition:opacity .3s}
 
 /* Meta Ads: a social ad */
 .ad-h{display:flex;align-items:center;gap:10px;margin-bottom:12px}
@@ -156,7 +147,6 @@
 .wb-phone>i::after{content:"";position:absolute;left:12%;right:12%;top:44%;height:44%;border-radius:6px;background:repeating-linear-gradient(#ECE8E0 0 22%,transparent 22% 34%)}
 @keyframes ipvphone{50%{translate:0 -12px;rotate:3deg}}
 .k-web .ipv-b.b2{left:0;right:auto;bottom:62px}
-.v2 .ip-play,.v4 .ip-play,.k-web .ip-play{left:auto;right:4%}
 .wb-url svg{flex:none}
 
 /* ---------- Shared pieces ---------- */
@@ -323,7 +313,7 @@
 .ip-a p{padding:0 18px 20px}
 }
 @media (prefers-reduced-motion:reduce){
-.ip-svc i,.ipv-glow,.ipv-bg,.ipv-card,.ipv-b,.ip-play>b::after,.ad-img>svg,.ad-img::after,.ad-btn,.ad-heart,.ipv-bars i,.se-caret,.se-ai>b svg,.se-ai .sk,.wb-btn,.wb-btn::after,.wb-cursor,.wb-phone,.ip-note::before,.ip-ai::before,.ip-node.hot,.ip-wire::after,.ip-spark{animation:none}
+.ip-svc i,.ipv-glow,.ipv-bg,.ipv-card,.ipv-b,.ip-watch>b::after,.ip-vm,.ip-vm-box,.ad-img>svg,.ad-img::after,.ad-btn,.ad-heart,.ipv-bars i,.se-caret,.se-ai>b svg,.se-ai .sk,.wb-btn,.wb-btn::after,.wb-cursor,.wb-phone,.ip-note::before,.ip-ai::before,.ip-node.hot,.ip-wire::after,.ip-spark{animation:none}
 .ip-r{opacity:1;transform:none;transition:none}
 .ipv-card{transition:none;transform:none}
 .se-q span{animation:none;clip-path:none}
@@ -339,3 +329,20 @@
 /* ---------- Closing strategy-call section: the shared .cta from style.css, as on every page ---------- */
 .ip .cta .cta-lead{font-size:17px;line-height:1.7}
 .ip .cta .cta-lead+.cta-lead{margin-top:-6px}
+
+/* "Watch the intro" button next to "Book a Free Consultation", and the popup video player it opens */
+.ip-watch{gap:12px;padding-left:8px}
+.ip-watch>b{position:relative;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--red);color:#fff;flex:none;transition:background .25s,color .25s}
+.ip-watch>b::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 0 rgba(var(--red-rgb),.7);animation:ipvping 2.4s ease-out infinite}
+.ip-watch svg{width:14px;height:14px;margin-left:2px}
+@media (hover:hover) and (pointer:fine){.ip-watch:hover>b{background:var(--red);color:#fff}}
+.ip-vm{position:fixed;inset:0;z-index:1001;display:grid;place-items:center;padding:clamp(16px,4vw,48px);background:rgba(10,9,8,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .35s ease}
+.ip-vm[hidden]{display:none}
+.ip-vm.on{opacity:1}
+.ip-vm-box{position:relative;width:min(1100px,100%,calc((100vh - 120px) * 16 / 9));aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 40px 120px -30px rgba(var(--red-rgb),.55),0 0 0 1px rgba(255,255,255,.08);transform:translateY(24px) scale(.94);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.ip-vm.on .ip-vm-box{transform:none}
+.ip-vm-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ip-vm-x{position:absolute;top:clamp(12px,2.4vw,28px);right:clamp(12px,2.4vw,28px);width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:400 26px/1 var(--font-body);cursor:pointer;display:grid;place-items:center;transition:background .25s,transform .3s}
+.ip-vm-x:hover{background:var(--red);border-color:var(--red);transform:rotate(90deg)}
+.ip-vm-x:focus-visible{outline:3px solid #fff;outline-offset:3px}
+html.ip-vm-lock{overflow:hidden}

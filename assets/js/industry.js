@@ -77,7 +77,7 @@ if (reduce) {
 
 /* ---- things rise in as they arrive ---- */
 const rise = [
-  '.ov-title', '.ov-lead', '.ov-step', '.hb-panel', '.hb-card', '.cz-row', '.ip-card', '.ip-bul li', '.ip-ai-line', '.ip-node', '.ip-fix-list li',
+  '.ov-title', '.ov-lead', '.ov-step', '.ht-side', '.ht-stage', '.cz-row', '.ip-card', '.ip-bul li', '.ip-ai-line', '.ip-node', '.ip-fix-list li',
   '.ip-step', '.ip-q', '.ip-link-card', '.ip-all'
 ].join(',');
 const items = $(rise).filter(el => !el.closest('.ip-hero'));
@@ -128,3 +128,47 @@ document.querySelectorAll('.ov-step').forEach(el => {
   });
   el.addEventListener('pointerleave', () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
 });
+
+/* ---- "The honest picture": tabs switch the dark card; plays on its own until touched ---- */
+const ht = document.querySelector('.ht');
+if (ht) {
+  ht.classList.add('js');
+  const tabs = [...ht.querySelectorAll('.ht-tab')], panes = [...ht.querySelectorAll('.ht-pane')];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DUR = 8000;
+  let cur = 0, timer = null, touched = false, inView = false;
+  ht.style.setProperty('--dur', DUR + 'ms');
+  const show = (i, focus) => {
+    cur = (i + tabs.length) % tabs.length;
+    tabs.forEach((t, k) => { t.setAttribute('aria-selected', k === cur); t.tabIndex = k === cur ? 0 : -1; });
+    panes.forEach((p, k) => p.classList.toggle('on', k === cur));
+    const t = tabs[cur];
+    if (t) {
+      const prog = t.querySelector('.ht-prog');
+      if (prog) { prog.style.animation = 'none'; void prog.offsetWidth; prog.style.animation = ''; }
+      if (focus) t.focus();
+      const row = t.parentElement;
+      if (row && row.scrollWidth > row.clientWidth) row.scrollTo({ left: t.offsetLeft - row.offsetLeft, behavior: calm ? 'auto' : 'smooth' });
+    }
+  };
+  const stop = () => { touched = true; clearInterval(timer); timer = null; ht.classList.remove('auto'); };
+  const run = () => {
+    if (touched || calm || tabs.length < 2 || !inView || timer) return;
+    ht.classList.add('auto'); show(cur);
+    timer = setInterval(() => { if (!ht.classList.contains('paused')) show(cur + 1); }, DUR);
+  };
+  tabs.forEach((t, k) => {
+    t.addEventListener('click', () => { stop(); show(k); });
+    t.addEventListener('keydown', ev => {
+      const m = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[ev.key];
+      if (ev.key === 'Home' || ev.key === 'End' || m) { ev.preventDefault(); stop(); show(ev.key === 'Home' ? 0 : ev.key === 'End' ? tabs.length - 1 : cur + m, true); }
+    });
+  });
+  ht.addEventListener('pointerenter', () => ht.classList.add('paused'));
+  ht.addEventListener('pointerleave', () => ht.classList.remove('paused'));
+  new IntersectionObserver(es => es.forEach(e => {
+    inView = e.isIntersecting;
+    if (inView) run(); else { clearInterval(timer); timer = null; ht.classList.remove('auto'); }
+  }), { threshold: .35 }).observe(ht);
+  show(0);
+}

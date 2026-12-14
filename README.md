@@ -14,27 +14,52 @@ Double-click `index.html`. Everything works, including the 3D logo, and the menu
 
 The Inter fonts load from Google Fonts, so you need an internet connection to see them. Offline, the page uses system fonts. To change the font on every page, see **Changing the font** below.
 
-## Admin panel (/admin): blog, pages, menu and footer
+## Admin panel (/rg-admin): blog, pages, menu and footer
 
-Open **https://reachgiant-stage.netlify.app/admin/** (or `http://localhost/new-reachgiant/admin/` on your computer). It edits:
+Log in at **/rg-admin/login** with an email and password. On your computer: run `netlify dev` in the site folder and open `http://localhost:8888/rg-admin/login` (the XAMPP address can't run the login).
 
-- **Blog posts**: add, edit, hide or delete articles, upload pictures. A post with article text gets its own page at `/blog/<its-address>`; a post without text links to "Article elsewhere" (the older posts link to the articles on reachgiant.com).
-- **Pages**: each page's browser title, Google description, and text changes ("Text now" → "Change it to").
-- **Site settings**: the header menu, the red header button and the whole footer.
+| Screen | What you can do |
+|---|---|
+| **Dashboard** | counts, saved changes waiting, quick links, recent edits |
+| **Blog posts** | search and filter; write or edit a post (Markdown editor with toolbar and live preview), picture upload by drag and drop, date, author, topic, hide/show, delete. A post with article text gets its own page at `/blog-post/<its-address>` (the same address as on the old site); a post without text links to "Article elsewhere". |
+| **Pages** | all 222 pages (main, industry, location). Each opens with a live preview: click any text in it to edit it, change the browser title and Google description (with a Google preview). |
+| **Menu & footer** | header menu, red header button, footer details, social links, link columns; add, remove and reorder |
+| **Pictures** | uploaded pictures: upload, copy address, delete |
+| **Accounts** | who can log in: add, new password, block |
 
-How it works: the panel ([Sveltia CMS](https://github.com/sveltia/sveltia-cms), loaded in `admin/index.html`, set up in `admin/config.yml`) saves JSON files in `content/`. On every deploy Netlify runs `node tools/build.js`, which writes them into the site:
+**Save** stores a change in the database. **Publish** (top right, with the number of waiting changes) puts saved changes on the website:
+
+- on your computer it runs `node tools/build.js` straight away;
+- on Netlify it calls the build hook (`NETLIFY_BUILD_HOOK`), and the site updates about a minute later.
+
+### How it works
+
+- Content is kept in a SQL database: on your computer a SQLite file (`.data/admin.sqlite`, not committed), on Netlify **Netlify Database** (Postgres, through the `@netlify/database` package in `package.json`). Netlify creates the database on deploy and runs `netlify/database/migrations/*.sql` (the tables) before publishing. If the database is empty, the panel imports the `content/` folder the first time it opens. To copy everything from your computer (posts, pages, menu, pictures and accounts) to Netlify: `DATABASE_URL="<Netlify Database connection string>" node tools/copy-to-netlify.mjs`.
+- `netlify/functions/admin-auth.mjs`: login, logout (cookie for 12 hours; after 8 wrong passwords in 15 minutes it makes you wait).
+- `netlify/functions/admin-api.mjs`: everything the panel reads and saves (`/api/cms/...`), pictures, publishing, accounts. Only for logged-in accounts.
+- The panel itself (opens at `/rg-admin`): `rg-admin/index.html`, `assets/js/admin-app.js`, `assets/css/admin.css`. Login page: `rg-admin/login.html`, `assets/js/admin-login.js`.
+- `tools/build.js` first copies the database into `content/` (and uploaded pictures into `assets/images/uploads/`), then builds:
 
 | Saved in | Becomes |
 |---|---|
-| `content/blog/<address>.json` | `assets/data/blog-posts.js` (the Blog page list) and `blog/<address>.html` (template: `tools/templates/blog-post.html`) |
-| `content/pages/<page>.json` | the `<title>`, description and text of that page |
+| `content/blog/<address>.json` | `assets/data/blog-posts.js` (the Blog page list) and `blog-post/<address>.html` (opens at /blog-post/<address>, as on the old site) (template: `tools/templates/blog-post.html`) |
+| `content/pages/<page>.json` | the `<title>`, description and text changes of that page |
 | `content/settings/site.json` | the `SITE` lists in `assets/js/site-layout.js` |
 
-So don't edit `assets/data/blog-posts.js`, `blog/*.html` or the `SITE` lists by hand: the next build overwrites them. Edit the `content/` files (or use the panel) instead.
+So don't edit `assets/data/blog-posts.js`, `blog-post/*.html` or the `SITE` lists by hand: the next build overwrites them. On your computer the build changes page files in place and remembers what it changed in `.data/applied.json`, so a text change removed in the panel is put back to the original wording.
 
-**Signing in on the staging site:** click "Sign In Using Access Token" and paste a GitHub token that can write to `devreachgiant/reachgiant-website` (GitHub → Settings → Developer settings → Fine-grained tokens → only this repository → Contents: Read and write). Each save becomes a commit on the `website-redesign` branch; the site updates about a minute later.
+### Settings
 
-**On your computer:** open the panel in Chrome or Edge, click "Work with Local Repository" and choose the `New Reachgiant` folder. Saves go straight into the files. Then run `node tools/build.js` and reload the page to see them; commit and push as usual.
+On your computer in `.env` (copy `.env.example`); on Netlify under Project configuration → Environment variables:
+
+| Name | What |
+|---|---|
+| `ADMIN_SESSION_SECRET` | any random text, 32+ characters; signs the login cookie |
+| `NETLIFY_BUILD_HOOK` | Netlify only: the build hook address (Build & deploy → Build hooks) that Publish calls |
+| `NETLIFY_DB_URL` | set by Netlify itself for Netlify Database; leave it out on your computer |
+| `DATABASE_URL` | optional: a Postgres address that the code uses instead (only for tools such as `tools/copy-to-netlify.mjs`) |
+
+Accounts from the command line: `node tools/admin-user.mjs add name@reachgiant.com "Name"` (asks for a password), and `password`, `disable`, `enable`, `list`. Add `--sql` to print the SQL for Netlify Database instead of changing the local database. Accounts can also be managed in the panel under **Accounts**.
 
 ## Folder structure
 
@@ -50,6 +75,7 @@ New Reachgiant/
 ├── industries/                One page per industry and service (97 pages, e.g. `industries/meta-ads-for-clinics.html`, address `/industries/meta-ads-for-clinics` as on the live site). All use `assets/css/industry.css` and `assets/js/industry.js`
     > **Not on the staging site.** `netlify.toml` answers every `/industries` address with the 404 page, and the footer's Industry link goes to reachgiant.com/industry. The files stay here and still open locally.
 ├── locations/                One page per city and city service (109 pages, e.g. `locations/san-diego.html`, address `/locations/san-diego`). They use the shared header and footer from `assets/js/site-layout.js` and the booking popup; their styles are in `assets/css/location.css`
+├── services/                 One page per service (58 pages, e.g. `services/seo.html`, address `/services/seo`). `/services` itself is the main Services page (`services.html`). They use the shared header and footer from `assets/js/site-layout.js`.
 ├── contact.html               Contact page: message form, booking calendar, FAQ
 ├── pricing.html               Pricing page: plan builder for Growth Marketing, Outbound Sales, Websites & Branding and AI Systems (prices are set at the top of `assets/js/pricing.js`). It has the shared header but no shared footer
 ├── 404.html                   Page shown for any address that does not exist: animated "4 0 4", a short message and two buttons
@@ -74,6 +100,7 @@ New Reachgiant/
     │   ├── industries.css     Extra styles used only on the Industries page
     │   ├── industry.css       The one stylesheet for every page in `industries/` (all rules start with `.ip`). The hero picture is a light mock-up by service (Meta Ads: a social ad, SEO: a search with an AI answer, Web Design: a site building itself); each page sets its industry name, icon, search and button text in its HTML, and `v1` to `v4` on `.ip-scene` picks the background pattern and layout
     │   ├── location.css       The one stylesheet for every page in `locations/` (header and footer come from `style.css`)
+    │   ├── service.css        The one stylesheet for every page in `services/` (header and footer come from `style.css`)
     │   ├── contact.css        Extra styles used only on the Contact page
     │   ├── pricing.css        Extra styles used only on the Pricing page
     │   ├── not-found.css      Extra styles used only on the 404 page
@@ -146,6 +173,7 @@ The closing "Talk growth" section is still part of each page's own HTML.
 | **Industries** page (add, remove or rename an industry, change its lines, its text or its links) | `industries.html`: one `<article class="ic">` per industry, all in one `<div class="cgrid">` (the order here is the order on the page). The card has the name, a summary (`<p class="ic-d">`), a line from the live page (`<p class="ic-ex">`), a "How AI helps" box with one line written for that industry (`<div class="ic-aiq">`, the same text is in the article's `data-ai`, and the sheet shows it too) and one row per service (`<ul class="ic-rows">`, each a link). The text in the sheet is in the `<template class="ic-tpl">` inside the article: one `<section class="dg-s">` per service, with the live page title as its `<h3>`, its paragraphs, a `dg-ai` note ("Where AI fits") and a `dg-link` to the page. `data-svc` on the article holds the service names, titles and links for the hero card. Point each `href` at your own page. |
 | **Single industry pages** (`industries/<name>.html`, 97 of them) | Edit one page directly, or change the look of all of them in `assets/css/industry.css`. The text is the live reachgiant.com text for each page, plus the "AI at work" section, the AI line and the hero picture, which are ours. Links in `industries.html` (hub) point to these pages. When you add a page, copy an existing one, keep its address the same as the file name, and add a `.html` redirect for it in `netlify.toml` (copy one `/industries/…html` block). `/industries` itself is the hub page: Apache handles it in `.htaccess` and Netlify through the `/industries` rewrite in `netlify.toml`. |
 | **City pages** (`locations/<name>.html`, 109 of them) | Edit one page directly, or change the look of all of them in `assets/css/location.css`. Header and footer: `assets/js/site-layout.js` |
+| **Service pages** (`services/<name>.html`, 58 of them) | Admin panel > Service pages, or edit the file. Look of all of them: `assets/css/service.css`. The list on the Services page: `assets/js/services.js` (`items`) |
 | Privacy policy or Terms wording | `privacy-policy.html` / `terms-and-conditions.html` (each section is one `<section class="lsec">`; the contents list on the left must list the same sections) |
 | Luke / Matthew page text, or their Calendly link | `luke-coaching.html` / `matthew.html` (the calendar link is in `data-cal`) |
 | Footer **Privacy / Terms** links | `legal` in `assets/js/site-layout.js` |

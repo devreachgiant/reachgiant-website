@@ -1,11 +1,11 @@
 /* =====================================================================
    SITE BUILD: turns the admin panel's content into the website
    ---------------------------------------------------------------------
-   The admin panel (/admin) saves plain JSON files in the content/ folder.
+   The admin panel (/rg-admin) saves plain JSON files in the content/ folder.
    This script reads them and updates the site:
 
      content/blog/*.json       -> assets/data/blog-posts.js  (the Blog page list)
-                                  blog/<slug>.html            (one page per article that has text)
+                                  blog-post/<slug>.html            (one page per article that has text)
      content/settings/site.json -> the menu and footer in assets/js/site-layout.js
      content/pages/*.json      -> each page's browser title, search description
                                   and any text changes
@@ -49,58 +49,8 @@ const TOPICS = [
 const topicOf = p => p.topic && TOPICS.some(t => t[0] === p.topic) ? p.topic : TOPICS.find(t => t[2].test(p.title))[0];
 const topicName = k => TOPICS.find(t => t[0] === k)[1];
 
-/* ---------- small Markdown converter (what the admin's text editor writes) ---------- */
-function inline(s) {
-  const codes = [];
-  s = s.replace(/`([^`]+)`/g, (_, c) => { codes.push('<code>' + esc(c) + '</code>'); return '\u0000' + (codes.length - 1) + '\u0000'; });
-  s = esc(s)
-    .replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;([^&]*)&quot;)?\)/g, (_, a, u) => `<img src="${u}" alt="${a}" loading="lazy">`)
-    .replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\)/g, (_, t, u) => /^https?:/.test(u) && !u.startsWith(LIVE) ? `<a href="${u}" target="_blank" rel="noopener">${t}</a>` : `<a href="${u}">${t}</a>`)
-    .replace(/\*\*([^*]+)\*\*|__([^_]+)__/g, (_, a, b) => '<strong>' + (a || b) + '</strong>')
-    .replace(/(^|[^*\w])\*([^*\s][^*]*)\*(?!\w)|(^|\W)_([^_\s][^_]*)_(?!\w)/g, (_, p1, a, p2, b) => (p1 || p2 || '') + '<em>' + (a || b) + '</em>')
-    .replace(/~~([^~]+)~~/g, '<del>$1</del>')
-    .replace(/ {2}$/gm, '<br>');
-  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => codes[i]);
-}
-function markdown(md) {
-  const lines = String(md || '').replace(/\r\n?/g, '\n').split('\n');
-  const out = []; let i = 0;
-  const isBlockStart = l => /^(#{1,6}\s|>|```|\s*([-*+]|\d+[.)])\s|-{3,}\s*$|\*{3,}\s*$|<)/.test(l);
-  while (i < lines.length) {
-    const l = lines[i];
-    if (!l.trim()) { i++; continue; }
-    let m;
-    if ((m = /^```\s*(\w*)/.exec(l))) {
-      const code = []; i++;
-      while (i < lines.length && !/^```/.test(lines[i])) code.push(lines[i++]);
-      i++; out.push(`<pre><code${m[1] ? ` class="language-${m[1]}"` : ''}>${esc(code.join('\n'))}</code></pre>`); continue;
-    }
-    if ((m = /^(#{1,6})\s+(.*?)\s*#*$/.exec(l))) { const n = Math.max(2, m[1].length); out.push(`<h${n}>${inline(m[2])}</h${n}>`); i++; continue; }
-    if (/^(-{3,}|\*{3,})\s*$/.test(l)) { out.push('<hr>'); i++; continue; }
-    if (/^>/.test(l)) {
-      const q = []; while (i < lines.length && /^>/.test(lines[i])) q.push(lines[i++].replace(/^>\s?/, ''));
-      out.push('<blockquote>' + markdown(q.join('\n')) + '</blockquote>'); continue;
-    }
-    if ((m = /^\s*([-*+]|\d+[.)])\s+/.exec(l))) {
-      const ordered = /\d/.test(m[1]); const items = [];
-      while (i < lines.length && /^\s*([-*+]|\d+[.)])\s+/.test(lines[i])) {
-        let item = lines[i++].replace(/^\s*([-*+]|\d+[.)])\s+/, '');
-        while (i < lines.length && /^\s{2,}\S/.test(lines[i]) && !/^\s*([-*+]|\d+[.)])\s+/.test(lines[i])) item += ' ' + lines[i++].trim();
-        items.push('<li>' + inline(item) + '</li>');
-      }
-      out.push((ordered ? '<ol>' : '<ul>') + items.join('') + (ordered ? '</ol>' : '</ul>')); continue;
-    }
-    if (/^</.test(l)) { // raw HTML (e.g. an embedded video) is kept as it is
-      const h = []; while (i < lines.length && lines[i].trim()) h.push(lines[i++]);
-      out.push(h.join('\n')); continue;
-    }
-    const p = [l]; i++;
-    while (i < lines.length && lines[i].trim() && !isBlockStart(lines[i])) p.push(lines[i++]);
-    const html = inline(p.join('\n'));
-    out.push(/^<img [^>]*>$/.test(html) ? `<figure>${html}</figure>` : `<p>${html}</p>`);
-  }
-  return out.join('\n');
-}
+/* ---------- Markdown (shared with the admin panel's preview): assets/js/markdown.js ---------- */
+const { markdown } = require('../assets/js/markdown.js');
 
 /* ---------- dates ---------- */
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -110,7 +60,18 @@ const day = d => (/^\d{4}-\d{2}-\d{2}/.exec(d || '') || [''])[0];
 /* =====================================================================
    1. BLOG
    ===================================================================== */
+// authors with a photo on the site (assets/images/team/)
+const TEAM = [
+  { re: /^luke\b/i, img: 'luke.jpg', role: 'Founder & CEO' },
+  { re: /^annie\b/i, img: 'annie.jpg', role: 'Sales' },
+  { re: /^matthew\b/i, img: 'matthew.jpg', role: 'Client Relations' },
+];
+/* alt text and titles set on the admin's Pictures screen: content/settings/media.json */
+const mediaMeta = () => { try { return JSON.parse(read(rel('content', 'settings', 'media.json'))); } catch (e) { return {}; } };
+const upName = u => (/uploads\/([^"?#]+)$/.exec(String(u || '')) || [])[1] || '';
+
 function buildBlog() {
+  const MM = mediaMeta();
   let posts = readJsonDir(rel('content/blog')).filter(p => {
     if (!p.title) { warn(`content/blog/${p._file} has no title; skipped`); return false; }
     return p.published !== false;
@@ -128,11 +89,11 @@ function buildBlog() {
     const o = { title: p.title, slug: p.slug, date: p.date || '', author: p.author || '', image: p.image || '' };
     if (p.excerpt) o.excerpt = p.excerpt;
     if (p.topic) o.topic = p.topic;
-    o.url = p.hasPage ? 'blog/' + p.slug : (p.link || LIVE + '/blog-post/' + p.slug);
+    o.url = p.hasPage ? 'blog-post/' + p.slug : (p.link || LIVE + '/blog-post/' + p.slug);
     return o;
   });
   const head = `/* ===== Blog articles: made by tools/build.js from content/blog/*.json =====
-   Don't edit this file: add or change articles in the admin panel (/admin), or in content/blog/,
+   Don't edit this file: add or change articles in the admin panel (/rg-admin), or in content/blog/,
    then run  node tools/build.js  (Netlify runs it on every deploy). */
 window.BLOG_POSTS = [
 ${list.map(o => '  ' + JSON.stringify(o)).join(',\n')}
@@ -143,15 +104,28 @@ ${list.map(o => '  ' + JSON.stringify(o)).join(',\n')}
   // Article pages
   const tpl = read(rel('tools/templates/blog-post.html'));
   const made = new Set();
+  const pageSlugs = new Set(posts.filter(p => p.hasPage).map(p => p.slug));
   posts.filter(p => p.hasPage).forEach(p => {
     const t = topicOf(p);
     const fixImg = u => local(u) ? '../' + u : u;
-    let body = markdown(p.body).replace(/(<img src=")(?!(https?:)?\/\/|\/)([^"]+)"/g, '$1../$3"');
+    let body = markdown(p.body).replace(/(<img src=")(?!(https?:)?\/\/|\/)([^"]+)"/g, '$1../$3"')
+      // a link to another article: its page here if it has one, otherwise the article on the live blog
+      .replace(/href="([a-z0-9-]+)"/g, (m, s) => pageSlugs.has(s) ? m : `href="${LIVE}/blog-post/${s}"`)
+      // a link to a service page on reachgiant.com opens the service page on this site when it exists
+      .replace(/href="https:\/\/www\.reachgiant\.com\/services\/([a-z0-9-]+)\/?"/g, (m, s) => fs.existsSync(rel('services', s + '.html')) ? `href="../services/${s}"` : m)
+      .replace(/href="https:\/\/www\.reachgiant\.com\/services\/?"/g, 'href="../services"')
+      // a picture with no alt text in the article takes the one from the Pictures screen
+      .replace(/<img src="([^"]+)" alt=""/g, (m, src) => { const d = MM[upName(src)]; return d ? `<img src="${src}" alt="${esc(d.alt)}"${d.title ? ` title="${esc(d.title)}"` : ''}` : m; });
     const words = String(p.body).split(/\s+/).filter(Boolean).length;
     const mins = Math.max(1, Math.round(words / 220));
-    const meta = [p.author ? 'By <b>' + esc(p.author) + '</b>' : '', p.date ? `<time datetime="${p.date}">${nice(p.date)}</time>` : '', mins + ' min read'].filter(Boolean).join('<i aria-hidden="true"></i>');
+    const who = TEAM.find(m => m.re.test(p.author || ''));
+    const av = who ? `<img src="../assets/images/team/${who.img}" alt="" width="48" height="48">` : '<svg viewBox="522 320 184 156" aria-hidden="true"><use href="#rmark"/></svg>';
+    const sub = [who ? esc(who.role) : '', p.date ? `<time datetime="${p.date}">${nice(p.date)}</time>` : ''].filter(Boolean).join('<i aria-hidden="true"></i>');
+    const byline = p.author || p.date ? `<div class="ba-by up" style="--d:520ms">${p.author ? `<span class="ba-mav">${av}</span>` : ''}<div>${p.author ? `<b>${esc(p.author)}</b>` : ''}<small>${sub}</small></div></div>` : '';
     const desc = p.excerpt || String(p.body).replace(/[#>*_`\[\]()!-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 155);
-    const cover = p.image ? `<figure class="ba-cover"><img src="${esc(fixImg(p.image))}" alt="${esc(p.image_alt || '')}" decoding="async"></figure>` : '';
+    const cover = p.image ? `<figure class="ba-cover"><img src="${esc(fixImg(p.image))}" alt="${esc(p.image_alt || (MM[upName(p.image)] || {}).alt || '')}" decoding="async" fetchpriority="high"></figure>`
+      : '<div class="ba-cover ba-nocov" aria-hidden="true"><svg viewBox="522 320 184 156"><use href="#rmark"/></svg></div>';
+    const authorHtml = p.author ? `<aside class="ba-author" aria-label="About the author"><span class="ba-av">${who ? `<img src="../assets/images/team/${who.img}" alt="${esc(p.author)}" loading="lazy">` : '<svg viewBox="522 320 184 156" aria-hidden="true"><use href="#rmark"/></svg>'}</span><div><small>Written by</small><b>${esc(p.author)}</b><p>${who ? esc(who.role) + ' at ReachGiant. ' : 'The ReachGiant team. '}<a href="../blog">More articles</a></p></div></aside>` : '';
     // three more articles: same topic first, then the newest
     const others = posts.filter(o => o !== p);
     const more = others.filter(o => topicOf(o) === t).slice(0, 3);
@@ -173,17 +147,20 @@ ${more.map((o, i) => `<li class="bl-card" style="--i:${i}"><a href="${esc(href(o
       .replace(/\{\{TOPIC\}\}/g, t)
       .replace(/\{\{TOPICNAME\}\}/g, esc(topicName(t)))
       .replace('{{EXCERPT}}', p.excerpt ? `<p class="lead ba-lead up" style="--d:300ms">${esc(p.excerpt)}</p>` : '')
-      .replace('{{META}}', meta)
+      .replace('{{BYLINE}}', byline)
+      .replace(/\{\{MINS\}\}/g, mins)
       .replace('{{COVER}}', cover)
+      .replace('{{AUTHOR}}', authorHtml)
       .replace('{{MORE}}', moreHtml)
       .replace('{{BODY}}', () => body);
-    write(rel('blog', p.slug + '.html'), html);
+    write(rel('blog-post', p.slug + '.html'), html);
     made.add(p.slug + '.html');
   });
   // remove article pages whose post was deleted, unpublished or emptied
-  if (fs.existsSync(rel('blog'))) fs.readdirSync(rel('blog')).forEach(f => {
-    if (f.endsWith('.html') && !made.has(f) && read(rel('blog', f)).includes('Made by tools/build.js')) fs.unlinkSync(rel('blog', f));
-  });
+  // (articles used to be written to blog/; anything the build made there is removed too)
+  ['blog-post', 'blog'].forEach(d => { if (fs.existsSync(rel(d))) fs.readdirSync(rel(d)).forEach(f => {
+    if (f.endsWith('.html') && (d === 'blog' || !made.has(f)) && read(rel(d, f)).includes('Made by tools/build.js')) fs.unlinkSync(rel(d, f));
+  }); });
   console.log(`Blog: ${list.length} articles listed, ${made.size} with their own page`);
 }
 
@@ -236,46 +213,203 @@ ${list(ft.legal, '      ')}
 }
 
 /* =====================================================================
+   2b. REDIRECTS (Redirects screen in the admin, content/settings/redirects.json)
+   Netlify reads _redirects before the rules in netlify.toml; Apache (XAMPP) reads the block
+   between the "admin redirects" lines in .htaccess. Both are rewritten on every build.
+   ===================================================================== */
+function buildRedirects() {
+  let rules = [];
+  const f = rel('content/settings/redirects.json');
+  if (fs.existsSync(f)) { try { rules = (JSON.parse(read(f)).rules || []).filter(r => r && /^\/\S+$/.test(r.from) && /^(\/\S*|https?:\/\/\S+)$/.test(r.to)); } catch (e) { warn('content/settings/redirects.json could not be read'); } }
+  const code = r => (+r.code === 302 ? 302 : 301);
+  // Netlify: "!" makes the redirect apply even when a page exists at the old address
+  const nf = rel('_redirects');
+  const head = '# Made by tools/build.js from the Redirects screen of the admin panel. Changes here are overwritten.\n';
+  const body = rules.map(r => `${r.from.replace(/\/+$/, '') || '/'}  ${r.to}  ${code(r)}!`).join('\n');
+  if (rules.length) { const s = head + body + '\n'; if (!fs.existsSync(nf) || read(nf) !== s) write(nf, s); }
+  else if (fs.existsSync(nf) && read(nf).startsWith('# Made by tools/build.js')) fs.unlinkSync(nf);
+  // Apache: the folder the site is in comes from the address (%1), so it works in /new-reachgiant/ and at the root
+  const ht = rel('.htaccess');
+  if (fs.existsSync(ht)) {
+    const re = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const lines = rules.map(r => {
+      const p = r.from.replace(/^\/+|\/+$/g, '');
+      const to = /^https?:/.test(r.to) ? r.to.replace(/ /g, '%20') : '%1' + r.to.replace(/^\/+/, '').replace(/ /g, '%20');
+      return `  RewriteCond %{REQUEST_URI} ^(.*/)${re(p)}/?$ [NC]\n  RewriteRule ^${re(p)}/?$ ${to} [R=${code(r)},L,NE,NC]`;
+    });
+    const block = '  # BEGIN admin redirects (made by tools/build.js from the admin panel; do not edit by hand)\n' + lines.join('\n') + (lines.length ? '\n' : '') + '  # END admin redirects\n';
+    let h = read(ht);
+    const old = /  # BEGIN admin redirects[\s\S]*?  # END admin redirects\n/;
+    const out = old.test(h) ? h.replace(old, () => block) : h.replace(/(RewriteEngine On\r?\n)/, (m) => m + '\n' + block);
+    if (out !== h) write(ht, out);
+  }
+  console.log(`Redirects: ${rules.length}`);
+}
+
+/* =====================================================================
    3. PAGES: title, description and text changes
    ===================================================================== */
+/* Change a text only where it is a whole text of the page (between two tags), never inside a longer
+   sentence, and in aria-label (what screen readers read for headings split into lines). */
+function swapText(h, from, to) {
+  if (!from) return { h, n: 0 };
+  const rx = from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  let n = 0;
+  h = h.replace(new RegExp('(>[ \\t\\r\\n]*)' + rx + '(?=[ \\t\\r\\n]*<)', 'g'), (m, a) => { n++; return a + to; });
+  if (n) h = h.replace(/(aria-label=")([^"]*)"/g, (m, a, v) => v.includes(from) ? a + v.split(from).join(to) + '"' : m);
+  return { h, n };
+}
+
 function buildPages() {
   const pages = readJsonDir(rel('content/pages'));
+  // On your computer the build changes the page files in place. .data/applied.json remembers
+  // what it changed, so a change removed in the admin is put back to the original wording.
+  // (On Netlify every build starts from the untouched files, so there is nothing to undo.)
+  const ledgerFile = rel('.data', 'applied.json');
+  let ledger = {};
+  try { ledger = JSON.parse(read(ledgerFile)); } catch (e) { ledger = {}; }
+  const next = {};
+  const META = [/<title>([^<]*)<\/title>/, /<meta name="description" content="([^"]*)"/, /<meta property="og:title" content="([^"]*)"/,
+    /<meta name="twitter:title" content="([^"]*)"/, /<meta property="og:description" content="([^"]*)"/, /<meta name="twitter:description" content="([^"]*)"/];
+  const setMeta = (h, i, v) => h.replace(META[i], m => m.replace(META[i].exec(m)[1], () => v));
+  const forms = s => [s, esc(s).replace(/&quot;/g, '"'), esc(s), s.replace(/'/g, '’'), esc(s).replace(/'/g, '’'), esc(s).replace(/'/g, '&#39;'), esc(s).replace(/&quot;/g, '"').replace(/'/g, '&#39;')];
+  const copies = pages.filter(p => p.copyOf);
+  const byFile = new Map(pages.filter(p => !p.copyOf).map(p => [p.file || p._slug + '.html', p]));
+  Object.keys(ledger).forEach(f => { if (!byFile.has(f) && !(ledger[f] && ledger[f].copy)) byFile.set(f, null); });
   let changed = 0;
-  pages.forEach(p => {
-    const file = rel(p.file || p._slug + '.html');
-    if (!fs.existsSync(file)) { warn(`content/pages/${p._file}: ${p.file} not found`); return; }
+  // a copy made with "Duplicate" that was deleted in the admin: remove its file
+  Object.keys(ledger).forEach(f => {
+    if (ledger[f] && ledger[f].copy && !copies.some(p => p.file === f) && fs.existsSync(rel(f))) { fs.unlinkSync(rel(f)); changed++; console.log('  removed ' + f); }
+  });
+  byFile.forEach((p, fileName) => {
+    const file = rel(fileName);
+    if (!fs.existsSync(file)) { if (p) warn(`content/pages/${p._file}: ${fileName} not found`); return; }
     let h = read(file); const before = h;
-    // The share-preview tags (og:/twitter:) are only rewritten when the title or description
-    // is actually changed in the admin; until then each page keeps its own share text.
-    const cur = (re) => { const m = re.exec(h); return m ? unesc(m[1]) : null; };
-    if (p.title && cur(/<title>([^<]*)<\/title>/) !== p.title) {
-      const t = esc(p.title);
-      h = h.replace(/<title>[^<]*<\/title>/, () => `<title>${t}</title>`)
-        .replace(/(<meta property="og:title" content=")[^"]*/, (_, a) => a + t)
-        .replace(/(<meta name="twitter:title" content=")[^"]*/, (_, a) => a + t);
+    // 1. undo what the last build changed
+    const old = ledger[fileName];
+    if (old) {
+      (old.texts || []).slice().reverse().forEach(t => { h = swapText(h, t.to, t.from).h; });
+      (old.meta || []).forEach((v, i) => { if (v != null) h = setMeta(h, i, v); });
     }
-    if (p.description && cur(/<meta name="description" content="([^"]*)"/) !== p.description) {
-      const d = esc(p.description);
-      h = h.replace(/(<meta name="description" content=")[^"]*/, (_, a) => a + d)
-        .replace(/(<meta property="og:description" content=")[^"]*/, (_, a) => a + d)
-        .replace(/(<meta name="twitter:description" content=")[^"]*/, (_, a) => a + d);
-    }
+    if (!p) { if (h !== before) { write(file, h); changed++; } return; }
+    // 2. apply the saved title, description and text changes
+    const rec = { meta: META.map(re => { const m = re.exec(h); return m ? m[1] : null; }), texts: [] };
+    const cur = i => rec.meta[i] == null ? null : unesc(rec.meta[i]);
+    if (p.title && cur(0) !== p.title) { const t = esc(p.title); [0, 2, 3].forEach(i => { h = setMeta(h, i, t); }); }
+    if (p.description && cur(1) !== p.description) { const d = esc(p.description); [1, 4, 5].forEach(i => { h = setMeta(h, i, d); }); }
     (p.changes || []).forEach(c => {
-      if (!c || !c.find || c.replace == null) return;
+      if (!c || !c.find || c.replace == null || c.replace === c.find) return;
       // try the text as typed, then as it is written in HTML (& as &amp;, ' as ’ and so on)
-      const tries = [c.find, esc(c.find).replace(/&quot;/g, '"'), esc(c.find), c.find.replace(/'/g, '’'), esc(c.find).replace(/'/g, '’')];
-      const hit = tries.find(f => h.includes(f));
-      if (!hit) { if (!h.includes(esc(c.replace).replace(/&quot;/g, '"')) && !h.includes(c.replace)) warn(`${p.file}: text not found: "${c.find.slice(0, 60)}"`); return; }
-      const rep = hit === c.find ? c.replace : esc(c.replace).replace(/&quot;/g, '"');
-      h = h.split(hit).join(rep);
+      const tries = forms(c.find).concat(c.was ? forms(c.was) : []);
+      const hit = tries.find(f => swapText(h, f, f).n > 0);
+      if (!hit) { if (!h.includes(esc(c.replace).replace(/&quot;/g, '"')) && !h.includes(c.replace)) warn(`${fileName}: text not found: "${c.find.slice(0, 60)}"`); return; }
+      const rep = hit === c.find || hit === c.was ? c.replace : esc(c.replace).replace(/&quot;/g, '"');
+      h = swapText(h, hit, rep).h;
+      rec.texts.push({ from: hit, to: rep });
     });
+    if (rec.texts.length || rec.meta.some((v, i) => { const m = META[i].exec(h); return (m ? m[1] : null) !== v; })) next[fileName] = rec;
     if (h !== before) { write(file, h); changed++; }
   });
+  // copies: start from the source page's original wording, then apply the copy's own changes
+  copies.forEach(p => {
+    const src = rel(p.copyOf);
+    if (!p.file || !/\.html$/.test(p.file)) return warn(`page copy ${p._file}: no file name`);
+    if (!fs.existsSync(src)) return warn(`page copy ${p.file}: ${p.copyOf} not found`);
+    if (fs.existsSync(rel(p.file)) && !(ledger[p.file] && ledger[p.file].copy)) return warn(`page copy ${p.file}: a page with that name already exists, not overwritten`);
+    let h = read(src);
+    const s = next[p.copyOf];
+    if (s) {
+      (s.texts || []).slice().reverse().forEach(t => { h = swapText(h, t.to, t.from).h; });
+      (s.meta || []).forEach((v, i) => { if (v != null) h = setMeta(h, i, v); });
+    }
+    if (p.title) { const t = esc(p.title); [0, 2, 3].forEach(i => { h = setMeta(h, i, t); }); }
+    if (p.description) { const d = esc(p.description); [1, 4, 5].forEach(i => { h = setMeta(h, i, d); }); }
+    (p.changes || []).forEach(c => {
+      if (!c || !c.find || c.replace == null || c.replace === c.find) return;
+      const hit = forms(c.find).concat(c.was ? forms(c.was) : []).find(f => swapText(h, f, f).n > 0);
+      if (!hit) return;
+      h = swapText(h, hit, hit === c.find || hit === c.was ? c.replace : esc(c.replace).replace(/&quot;/g, '"')).h;
+    });
+    next[p.file] = { copy: true, from: p.copyOf };
+    if (!fs.existsSync(rel(p.file)) || read(rel(p.file)) !== h) { fs.mkdirSync(path.dirname(rel(p.file)), { recursive: true }); write(rel(p.file), h); changed++; }
+  });
+  if (Object.keys(next).length || fs.existsSync(ledgerFile)) {
+    fs.mkdirSync(path.dirname(ledgerFile), { recursive: true });
+    fs.writeFileSync(ledgerFile, JSON.stringify(next, null, 1));
+  }
   console.log(`Pages: ${pages.length} checked, ${changed} updated`);
 }
 
-console.log('Building the site from content/ ...');
-buildBlog();
-buildSite();
-buildPages();
-console.log(warnings.length ? `Done, with ${warnings.length} warning(s) above.` : 'Done.');
+/* =====================================================================
+   0. DATABASE -> content/ files (when the admin panel's database is there)
+   On Netlify that is Netlify Database; on your computer .data/admin.sqlite.
+   Without a database the content/ files are used as they are.
+   ===================================================================== */
+async function pullFromDatabase() {
+  // on Netlify the database is Netlify Database (see netlify/lib/db.mjs)
+  const pg = process.env.DATABASE_URL || (process.env.NETLIFY === 'true' && process.env.NETLIFY_DEV !== 'true');
+  const local = rel('.data', 'admin.sqlite');
+  if (!pg && !fs.existsSync(local)) { console.log('Content: from the content/ folder (no admin database)'); return; }
+  if (!pg) process.env.ADMIN_DB_FILE = local;
+  const { pathToFileURL } = require('url');
+  const C = await import(pathToFileURL(rel('netlify', 'lib', 'content.mjs')).href);
+  const { items, media } = await C.exportAll();
+  // close the database connection so the build can finish
+  await (await import(pathToFileURL(rel('netlify', 'lib', 'db.mjs')).href)).closeDb();
+  if (!items.length) { console.log('Content: the admin database is empty, using the content/ folder'); return; }
+  const fileFor = it => it.collection === 'blog' ? rel('content', 'blog', it.slug + '.json')
+    : it.collection === 'pages' ? rel('content', 'pages', it.slug.replace(/\//g, '__') + '.json')
+    : rel('content', 'settings', it.slug + '.json');
+  const keep = new Set(items.map(fileFor));
+  ['blog', 'pages'].forEach(d => {
+    const dir = rel('content', d);
+    if (fs.existsSync(dir)) fs.readdirSync(dir).forEach(f => { const full = path.join(dir, f); if (f.endsWith('.json') && !keep.has(full)) fs.unlinkSync(full); });
+  });
+  items.forEach(it => {
+    const f = fileFor(it), s = JSON.stringify(it.data, null, 2) + '\n';
+    if (!fs.existsSync(f) || read(f) !== s) write(f, s);
+  });
+  // picture details from the Pictures screen (alt text used where a post gives none)
+  const meta = {}; media.forEach(m => { if (m.alt || m.title) meta[m.name] = { alt: m.alt || '', title: m.title || '' }; });
+  const mf = rel('content', 'settings', 'media.json'), ms = JSON.stringify(meta, null, 2) + '\n';
+  if (!fs.existsSync(mf) || read(mf) !== ms) { fs.mkdirSync(path.dirname(mf), { recursive: true }); write(mf, ms); }
+  media.forEach(m => {
+    const f = rel('assets', 'images', 'uploads', m.name), buf = Buffer.from(m.data, 'base64');
+    if (!fs.existsSync(f) || fs.statSync(f).size !== buf.length) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, buf); }
+  });
+  // a picture deleted or renamed in the admin leaves the uploads folder too
+  const upDir = rel('assets', 'images', 'uploads'), inDb = new Set(media.map(m => m.name));
+  if (media.length && fs.existsSync(upDir)) fs.readdirSync(upDir).forEach(f => { if (!inDb.has(f) && fs.statSync(path.join(upDir, f)).isFile()) fs.unlinkSync(path.join(upDir, f)); });
+  console.log(`Content: from the admin database (${items.length} items, ${media.length} pictures)`);
+}
+
+/* =====================================================================
+   4. PAGE LIST for the admin panel (content/page-index.json)
+   ===================================================================== */
+function buildPageIndex() {
+  const list = [];
+  const add = (f, group) => {
+    const h = read(rel(f));
+    const t = (/<title>([^<]*)<\/title>/.exec(h) || [, ''])[1];
+    list.push({ file: f, slug: f.replace(/\.html$/, ''), title: unesc(t), group });
+  };
+  fs.readdirSync(ROOT).filter(f => f.endsWith('.html') && !f.startsWith('_')).sort().forEach(f => add(f, 'Main pages'));
+  const GROUP = { services: 'Service pages', industries: 'Industry pages', locations: 'Location pages' };
+  Object.keys(GROUP).forEach(d => {
+    if (fs.existsSync(rel(d))) fs.readdirSync(rel(d)).filter(f => f.endsWith('.html')).sort().forEach(f => add(d + '/' + f, GROUP[d]));
+  });
+  const s = JSON.stringify(list) + '\n';
+  if (!fs.existsSync(rel('content', 'page-index.json')) || read(rel('content', 'page-index.json')) !== s) write(rel('content', 'page-index.json'), s);
+  console.log(`Page list: ${list.length} pages`);
+}
+
+(async () => {
+  console.log('Building the site ...');
+  try { await pullFromDatabase(); } catch (e) { warn('Could not read the admin database (' + e.message + '); using the content/ folder'); }
+  buildBlog();
+  buildSite();
+  buildRedirects();
+  buildPages();
+  buildPageIndex();
+  console.log(warnings.length ? `Done, with ${warnings.length} warning(s) above.` : 'Done.');
+})();

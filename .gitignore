@@ -1,0 +1,6 @@
+# Local secrets and the local admin database: never commit these
+.env
+.data/
+# Netlify's local working folder
+.netlify/
+node_modules/

@@ -14,9 +14,11 @@ if (main && !reduce) {
 
   /* section headings: the words rise into place one after another.
      Skipped on a page that has the text editor, because that tool saves the heading's markup. */
-  if (!document.querySelector('script[src*="text-editor"]')) {
+  // also skipped inside the admin panel's page preview, so the headings can be edited there
+  const inAdmin = (()=>{try{return !!(window.frameElement&&window.frameElement.hasAttribute('data-fr'))}catch(e){return false}})();
+  if (!document.querySelector('script[src*="text-editor"]') && !inAdmin) {
     const heads = [...main.querySelectorAll('h2')].filter(h =>
-      !h.closest('.hero, header, footer, dialog, details, [aria-hidden="true"]') && !h.querySelector('svg, img, button, input'));
+      !h.closest('.hero, header, footer, dialog, details, .ba-body, [aria-hidden="true"]') && !h.querySelector('svg, img, button, input'));
     heads.forEach(h => {
       const label = h.textContent.replace(/\s+/g, ' ').trim();
       if (!label) return;

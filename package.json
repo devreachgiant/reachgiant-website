@@ -1,0 +1,12 @@
+{
+  "name": "reachgiant-website",
+  "private": true,
+  "description": "ReachGiant website. Static pages; the admin panel's server code uses Netlify Database on Netlify.",
+  "type": "commonjs",
+  "scripts": {
+    "build": "node tools/build.js"
+  },
+  "dependencies": {
+    "@netlify/database": "^2.0.4"
+  }
+}

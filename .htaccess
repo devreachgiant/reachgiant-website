@@ -28,6 +28,9 @@ AddCharset utf-8 .html .css .js
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # BEGIN admin redirects (made by tools/build.js from the admin panel; do not edit by hand)
+  # END admin redirects
+
   # Only act on what the browser asked for (THE_REQUEST), so the internal rewrite below
   # cannot loop. %1 is the address the browser used, minus the .html.
   RewriteCond %{THE_REQUEST} \s(/[^\s?]*/)index\.html[\s?]
@@ -35,18 +38,28 @@ AddCharset utf-8 .html .css .js
   RewriteCond %{THE_REQUEST} \s(/[^\s?]*)\.html[\s?]
   RewriteRule ^ %1 [R=301,L,QSA]
 
-  # /industries and /locations are hub pages (industries.html, locations.html); /industries/<name>
-  # and /locations/<name> are the single pages in those folders. A trailing / is sent to the hub.
-  RewriteCond %{THE_REQUEST} \s(/[^\s?]*(?:industries|locations|blog))/[\s?]
+  # /industries, /locations and /services are hub pages (industries.html, locations.html, services.html);
+  # /industries/<name>, /locations/<name> and /services/<name> are the single pages in those folders. A trailing / is sent to the hub.
+  RewriteCond %{THE_REQUEST} \s(/[^\s?]*(?:industries|locations|services|blog))/[\s?]
   RewriteRule ^ %1 [R=301,L,QSA]
   RewriteRule ^industries$ industries.html [L]
   RewriteRule ^locations$ locations.html [L]
+  RewriteRule ^services$ services.html [L]
   RewriteRule ^blog$ blog.html [L]
+  # Blog articles are at /blog-post/<name> (as on the old site): /blog/<name> and /blog-post go there.
+  RewriteCond %{THE_REQUEST} \s(/[^\s?]*/)blog/([a-z0-9-]+)[\s?]
+  RewriteRule ^ %1blog-post/%2 [R=301,L]
+  RewriteCond %{THE_REQUEST} \s(/[^\s?]*/)blog-post/?[\s?]
+  RewriteRule ^ %1blog [R=301,L]
 
   # /about (no extension) opens about.html when that file exists
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteCond %{REQUEST_FILENAME}.html -f
   RewriteRule ^(.+?)/?$ $1.html [L]
+
+  # Admin panel screens (/rg-admin/blog, /rg-admin/media ...) all open the panel page
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^rg-admin/.+ rg-admin/index.html [L]
 </IfModule>
 
 # Page shown for addresses that do not exist (404.html).

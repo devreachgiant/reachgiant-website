@@ -1,14 +1,42 @@
 # Netlify settings for the staging site (stage.reachgiant.com).
 # Plain HTML/CSS/JS site. Before publishing, Netlify runs tools/build.js, which applies what
-# was saved in the admin panel (/admin, files in content/) to the pages, menu and blog.
+# was saved in the admin panel (/rg-admin, files in content/) to the pages, menu and blog.
 
 [build]
   publish = "."
   command = "node tools/build.js"
 
+# Server code for the admin login and saving (netlify/functions/*.mjs).
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  # the panel imports the website content from these files the first time it opens
+  included_files = ["content/**"]
+
+# "netlify dev" on your computer: serves this folder with the functions at http://localhost:8888
+[dev]
+  publish = "."
+  port = 8888
+  framework = "#static"
+  autoLaunch = false
+
 # Staging must stay out of search engines: every page and file is sent with
 # "noindex, nofollow". This lives here (not in the HTML) so the pages stay
 # clean if they are ever copied to the live site.
+# The admin panel always loads its newest files (no stale copy after an update)
+[[headers]]
+  for = "/rg-admin/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/assets/js/admin-*"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/assets/css/admin.css"
+  [headers.values]
+    Cache-Control = "no-cache"
+
 [[headers]]
   for = "/*"
   [headers.values]
@@ -671,7 +699,8 @@
   status = 301
   force = true
 
-# Blog: /blog is the list (blog.html); /blog/<name> are the article pages in the blog folder.
+# Blog: /blog is the list (blog.html); /blog-post/<name> are the article pages in the blog-post
+# folder, the same addresses as on the old site.
 [[redirects]]
   from = "/blog"
   to = "/blog.html"
@@ -682,9 +711,69 @@
   to = "/blog"
   status = 301
 
+[[redirects]]
+  from = "/blog/*"
+  to = "/blog-post/:splat"
+  status = 301
+
+[[redirects]]
+  from = "/blog-post"
+  to = "/blog"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/blog-post/"
+  to = "/blog"
+  status = 301
+  force = true
+
+# Admin panel screens have clean addresses (/rg-admin/blog, /rg-admin/media ...): they all open the panel.
+# Real files (rg-admin/login.html, rg-admin/index.html) are served first, so /rg-admin/login still works.
+[[redirects]]
+  from = "/rg-admin/*"
+  to = "/rg-admin/index.html"
+  status = 200
+
 # The admin panel's build script and its template are not pages.
 [[redirects]]
   from = "/tools/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/netlify/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/node_modules/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/package.json"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/package-lock.json"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/.env.example"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/.gitignore"
   to = "/404.html"
   status = 404
   force = true
@@ -1388,5 +1477,367 @@
 [[redirects]]
   from = "/locations/web-design-services-torrance.html"
   to = "/locations/web-design-services-torrance"
+  status = 301
+  force = true
+
+# Services: /services is the main Services page (services.html); /services/<name> are the single
+# service pages in the services folder.
+[[redirects]]
+  from = "/services"
+  to = "/services.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/services/"
+  to = "/services"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/ai-automation-agency.html"
+  to = "/services/ai-automation-agency"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/ai-development.html"
+  to = "/services/ai-development"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/ai-seo.html"
+  to = "/services/ai-seo"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/amazon-ads.html"
+  to = "/services/amazon-ads"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/bigcommerce-web-design.html"
+  to = "/services/bigcommerce-web-design"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/chatgpt-ads.html"
+  to = "/services/chatgpt-ads"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/chatgpt-seo.html"
+  to = "/services/chatgpt-seo"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/conversion-rate-optimization.html"
+  to = "/services/conversion-rate-optimization"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/copywriting-services.html"
+  to = "/services/copywriting-services"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/crm-integration.html"
+  to = "/services/crm-integration"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/custom-ai-agents.html"
+  to = "/services/custom-ai-agents"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/custom-website-design.html"
+  to = "/services/custom-website-design"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/digital-marketing-strategy.html"
+  to = "/services/digital-marketing-strategy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/ecommerce-seo.html"
+  to = "/services/ecommerce-seo"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/ecommerce-web-design.html"
+  to = "/services/ecommerce-web-design"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/enterprise-digital-marketing.html"
+  to = "/services/enterprise-digital-marketing"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/enterprise-ppc.html"
+  to = "/services/enterprise-ppc"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/enterprise-seo.html"
+  to = "/services/enterprise-seo"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/enterprise-seo-audit.html"
+  to = "/services/enterprise-seo-audit"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/enterprise-social-media.html"
+  to = "/services/enterprise-social-media"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/franchise-digital-marketing.html"
+  to = "/services/franchise-digital-marketing"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/franchise-ppc.html"
+  to = "/services/franchise-ppc"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/franchise-seo.html"
+  to = "/services/franchise-seo"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/franchise-seo-audit.html"
+  to = "/services/franchise-seo-audit"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/franchise-social-media-management.html"
+  to = "/services/franchise-social-media-management"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/google-ads.html"
+  to = "/services/google-ads"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/google-ads-management.html"
+  to = "/services/google-ads-management"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/headless-web-design.html"
+  to = "/services/headless-web-design"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/instagram-ads.html"
+  to = "/services/instagram-ads"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/lead-gen-seo.html"
+  to = "/services/lead-gen-seo"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/lead-gen-web-design.html"
+  to = "/services/lead-gen-web-design"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/lead-generation-services.html"
+  to = "/services/lead-generation-services"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/local-seo.html"
+  to = "/services/local-seo"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/magento-design.html"
+  to = "/services/magento-design"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/magento-development.html"
+  to = "/services/magento-development"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/meta-ads.html"
+  to = "/services/meta-ads"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/outbound-marketing.html"
+  to = "/services/outbound-marketing"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/perplexity-seo.html"
+  to = "/services/perplexity-seo"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/programmatic-advertising.html"
+  to = "/services/programmatic-advertising"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/saas-seo.html"
+  to = "/services/saas-seo"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/search-engine-marketing.html"
+  to = "/services/search-engine-marketing"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/seo.html"
+  to = "/services/seo"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/seo-audits.html"
+  to = "/services/seo-audits"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/seo-content-writing.html"
+  to = "/services/seo-content-writing"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/shopify-seo.html"
+  to = "/services/shopify-seo"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/shopify-web-design.html"
+  to = "/services/shopify-web-design"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/social-media-automation.html"
+  to = "/services/social-media-automation"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/social-media-brand-management.html"
+  to = "/services/social-media-brand-management"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/social-media-management.html"
+  to = "/services/social-media-management"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/squarespace-seo.html"
+  to = "/services/squarespace-seo"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/technical-seo.html"
+  to = "/services/technical-seo"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/web-design.html"
+  to = "/services/web-design"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/web-development.html"
+  to = "/services/web-development"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/webflow-seo.html"
+  to = "/services/webflow-seo"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/webflow-website-design-service.html"
+  to = "/services/webflow-website-design-service"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/woocommerce-design.html"
+  to = "/services/woocommerce-design"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/wordpress-web-design.html"
+  to = "/services/wordpress-web-design"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/services/youtube-ads-management.html"
+  to = "/services/youtube-ads-management"
   status = 301
   force = true

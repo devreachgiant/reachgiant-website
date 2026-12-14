@@ -33,6 +33,8 @@
     "tagline": "Smart marketing for brands that want to stand out.",
     "email": "team@reachgiant.com",
     "location": "Based in California, United States",
+    "copyright": "© 2026 ReachGiant®. All rights reserved.",
+    "slogan": "Human-Led. AI-Accelerated.",
     "social": [
       {
         "name": "YouTube",
@@ -74,19 +76,19 @@
         "links": [
           {
             "text": "SEO and AI search",
-            "href": "https://www.reachgiant.com/services/seo"
+            "href": "services/seo"
           },
           {
             "text": "Meta Ads",
-            "href": "https://www.reachgiant.com/services/meta-ads"
+            "href": "services/meta-ads"
           },
           {
             "text": "Google Ads",
-            "href": "https://www.reachgiant.com/services/google-ads-management"
+            "href": "services/google-ads-management"
           },
           {
             "text": "Web development",
-            "href": "https://www.reachgiant.com/services/web-development"
+            "href": "services/web-development"
           }
         ]
       },
@@ -108,8 +110,6 @@
         ]
       }
     ],
-    "copyright": "© 2026 ReachGiant®. All rights reserved.",
-    "slogan": "Human-Led. AI-Accelerated.",
     "legal": [
       {
         "text": "Privacy policy",

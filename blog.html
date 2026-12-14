@@ -45,13 +45,12 @@
 <a class="btn btn-red" href="#posts"><svg aria-hidden="true"><use href="#arr"/></svg>Browse the articles</a>
 <a class="btn btn-line" href="https://calendly.com/reach-giant/discovery" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#cal"/></svg>Book a strategy call</a>
 </div>
-<div class="bl-stats up" style="--d:650ms"><span><b id="blTotal">235</b>Articles</span><span><b id="blTopicsN">6</b>Topics</span><span><b id="blLatest">&nbsp;</b>Latest article</span></div>
 </div>
-<div class="bl-vis" aria-label="Latest articles">
+<div class="bl-vis bl-orbit" id="blOrbit" aria-label="Browse by topic">
 <span class="bl-ring" aria-hidden="true"></span>
-<div class="bl-stack" id="blStack"></div>
-<span class="bl-chip c1" aria-hidden="true"><i><svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.6L20 11l-5.8 2.4L12 19l-2.2-5.6L4 11l5.8-2.4z"/></svg></i>AI search</span>
-<span class="bl-chip c2" aria-hidden="true"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>Plain-English guides</span>
+<svg class="bo-lines" id="boLines" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+<div class="bo-hub" aria-hidden="true"><span class="bo-mark"><svg viewBox="522 320 184 156"><use href="#rmark"/></svg></span></div>
+</div>
 </div>
 </div>
 </header>
@@ -74,7 +73,7 @@
 <p class="bl-count" id="blCount" aria-live="polite"></p>
 <div class="bl-feat" id="blFeat"></div>
 <ul class="bl-grid" id="blGrid"></ul>
-<div class="bl-more" id="blMore" hidden><button type="button" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>Show more articles</span></button></div>
+<nav class="bl-pg" id="blPg" aria-label="Article pages" hidden></nav>
 <div class="bl-empty" id="blEmpty" hidden>
 <b>No articles match that yet.</b>
 <p>Try a shorter search or another topic. Or ask us directly: a real person on the team will answer.</p>

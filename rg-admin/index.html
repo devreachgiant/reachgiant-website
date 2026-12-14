@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0F0E0C">
+<title>ReachGiant admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- the panel has addresses like /rg-admin/blog/edit/<post>, so its files are found from the site root -->
+<script>(function () { var r = location.pathname.replace(/rg-admin(\/.*)?$/, ''); window.RG_ROOT = r;
+document.write('<link rel="icon" href="' + r + 'assets/images/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="' + r + 'assets/css/typography.css"><link rel="stylesheet" href="' + r + 'assets/css/admin.css?v=18">'); })();</script>
+</head>
+<body class="ap-body">
+<!-- ReachGiant admin panel. Screens are drawn by assets/js/admin-app.js; data comes from
+     /api/cms (netlify/functions/admin-api.mjs) and is stored in the database. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="rmark"><path fill="#D91F0F" d="M 557.090 330.190 L 614.240 406.390 C 614.467 406.693 614.504 407.098 614.334 407.437 C 614.165 407.776 613.819 407.990 613.440 407.990 L 594.660 407.990 C 593.224 407.990 592.060 409.154 592.060 410.590 L 592.060 463.070 C 592.060 464.189 591.344 465.183 590.282 465.537 C 589.221 465.890 588.051 465.525 587.380 464.630 L 530.335 388.570 C 529.744 387.782 529.649 386.728 530.089 385.847 C 530.530 384.966 531.430 384.410 532.415 384.410 L 549.810 384.410 C 551.246 384.410 552.410 383.246 552.410 381.810 L 552.410 331.750 C 552.410 330.631 553.126 329.637 554.188 329.283 C 555.249 328.930 556.419 329.295 557.090 330.190 Z"/><path fill="#D91F0F" d="M 581.560 342.550 L 648.210 342.550 C 649.028 342.550 649.799 342.935 650.290 343.590 L 693.227 400.840 C 693.818 401.628 693.913 402.682 693.473 403.563 C 693.033 404.444 692.132 405.000 691.147 405.000 L 664.873 405.000 C 663.888 405.000 662.987 405.556 662.547 406.437 C 662.107 407.318 662.202 408.372 662.793 409.160 L 697.690 455.690 C 698.281 456.478 698.376 457.532 697.936 458.413 C 697.495 459.294 696.595 459.850 695.610 459.850 L 660.010 459.850 C 659.192 459.850 658.421 459.465 657.930 458.810 L 618.773 406.600 C 618.545 406.297 618.509 405.892 618.678 405.553 C 618.847 405.214 619.194 405.000 619.572 405.000 L 648.677 405.000 C 649.662 405.000 650.563 404.444 651.003 403.563 C 651.443 402.682 651.348 401.628 650.757 400.840 L 632.630 376.670 C 632.139 376.015 631.368 375.630 630.550 375.630 L 602.470 375.630 C 601.652 375.630 600.881 375.245 600.390 374.590 L 579.480 346.710 C 578.889 345.922 578.794 344.868 579.234 343.987 C 579.675 343.106 580.575 342.550 581.560 342.550 Z"/></g></defs></svg>
+
+<div class="ap-boot" id="apBoot" role="status"><svg viewBox="522 320 184 156" aria-hidden="true"><use href="#rmark"/></svg><span class="ap-ring" aria-hidden="true"></span><span class="ap-ring r2" aria-hidden="true"></span><span class="ap-msg" aria-label="Opening the admin panel"></span></div>
+
+<div class="ap" id="app" hidden>
+  <aside class="ap-side" id="apSide">
+    <a class="ap-logo" href="#/"><svg viewBox="522 320 184 156" aria-hidden="true"><use href="#rmark"/></svg><span><b>ReachGiant</b><small>Admin panel</small></span></a>
+    <nav class="ap-nav" id="apNav" aria-label="Admin">
+      <span class="ap-ind" aria-hidden="true"></span>
+      <a href="#/" data-r="dash"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Dashboard</a>
+      <a href="#/blog" data-r="blog"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h7M9 14h7M9 18h4"/></svg>Blog posts</a>
+      <a href="#/pages" data-r="pages"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 13h8M8 16h5"/></svg>Main pages</a>
+      <a href="#/pages/service" data-r="svc"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7M3 12.5h18M10.5 12.5v2h3v-2"/></svg>Service pages</a>
+      <a href="#/pages/industry" data-r="ind"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l6-4v17M11 21V11l8-3v13M8 10v.01M8 14v.01M15 13v.01M15 17v.01"/></svg>Industry pages</a>
+      <a href="#/pages/location" data-r="loc"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Location pages</a>
+      <a href="#/menu" data-r="menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Menu &amp; footer</a>
+      <a href="#/redirects" data-r="redirects"><svg viewBox="0 0 24 24"><path d="M4 7h11a4 4 0 0 1 0 8H8"/><path d="M11 11l-4 4 4 4"/></svg>Redirects</a>
+      <a href="#/media" data-r="media"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Pictures</a>
+      <a href="#/users" data-r="users"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.4.2 4 1.8 4.5 4.5"/></svg>Accounts</a>
+    </nav>
+    <div class="ap-me">
+      <span class="ap-av" id="apAv"></span>
+      <span class="ap-who"><b id="apName"></b><small id="apEmail"></small></span>
+      <button type="button" class="ap-out" id="apOut" title="Log out" aria-label="Log out"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4M6 12h10"/></svg></button>
+    </div>
+  </aside>
+  <div class="ap-scrim" id="apScrim"></div>
+
+  <main class="ap-main">
+    <header class="ap-top">
+      <button type="button" class="ap-burger" id="apBurger" aria-label="Open the menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div class="ap-crumbs" id="apCrumbs"></div>
+      <div class="ap-actions">
+        <a class="ap-btn ghost" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>View site</span></a>
+        <div class="ap-prof" id="apProf">
+          <button type="button" class="ap-prof-btn" id="apProfBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="apProfMenu">
+            <span class="ap-av" id="apAv2"></span><span class="ap-prof-n"><b id="apName2"></b><small>Administrator</small></span>
+            <svg class="ap-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><i class="ap-prof-dot" id="apPend" hidden></i>
+          </button>
+          <div class="ap-prof-menu" id="apProfMenu" role="menu" aria-labelledby="apProfBtn">
+            <div class="ap-pm-head"><span class="ap-av lg" id="apAv3"></span><span><b id="apName3"></b><small id="apEmail3"></small></span></div>
+            <button type="button" role="menuitem" class="ap-pm-pub" id="apPub"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span class="t">Publish changes</span><em id="apPendN"></em></button>
+            <button type="button" role="menuitem" id="apMeEdit"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.4 4.2-6.5 8-6.5s7 2.1 8 6.5"/></svg>Edit my details</button>
+            <button type="button" role="menuitem" id="apAddAdmin"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M19 8v6M16 11h6"/></svg>Add new admin</button>
+            <a role="menuitem" href="#/users"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.4.2 4 1.7 4.5 4.5"/></svg>All admin accounts</a>
+            <button type="button" role="menuitem" class="ap-pm-out" id="apOut2"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4M6 12h10"/></svg>Log out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <div class="ap-view" id="apView" tabindex="-1"></div>
+  </main>
+</div>
+
+<div class="ap-toasts" id="apToasts" aria-live="polite"></div>
+
+<script>document.write('<script src="' + RG_ROOT + 'assets/js/markdown.js?v=3"><\/script><script src="' + RG_ROOT + 'assets/js/doc-import.js?v=3"><\/script><script src="' + RG_ROOT + 'assets/js/admin-app.js?v=21"><\/script>');</script>
+</body>
+</html>

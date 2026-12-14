@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Use Google Search Console (Step-by-Step Guide) | ReachGiant Blog</title>
+<meta name="description" content="Learn how to use Google Search Console to check indexing, monitor search traffic, fix errors, and improve your SEO performance. Free guide inside.">
+<meta name="theme-color" content="#0F0E0C">
+<link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+<!-- Social share preview -->
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to Use Google Search Console (Step-by-Step Guide)">
+<meta property="og:description" content="Learn how to use Google Search Console to check indexing, monitor search traffic, fix errors, and improve your SEO performance. Free guide inside.">
+<meta property="og:image" content="../assets/images/uploads/blog-how-to-use-google-search-console.webp">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Fonts: set once for the whole site in assets/css/typography.css -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../assets/css/typography.css">
+<link rel="stylesheet" href="../assets/css/style.css">
+<!-- styles used only on the Blog page -->
+<link rel="stylesheet" href="../assets/css/blog.css">
+<link rel="stylesheet" href="../assets/css/page-motion.css">
+<script src="../assets/js/site-layout.js"></script>
+</head>
+<body class="ba-page">
+<!-- Made by tools/build.js from content/blog/how-to-use-google-search-console.json. Edit the article in the admin panel (/rg-admin), not here: this file is rebuilt. -->
+<a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="rmark"><path fill="#D91F0F" d="M 557.090 330.190 L 614.240 406.390 C 614.467 406.693 614.504 407.098 614.334 407.437 C 614.165 407.776 613.819 407.990 613.440 407.990 L 594.660 407.990 C 593.224 407.990 592.060 409.154 592.060 410.590 L 592.060 463.070 C 592.060 464.189 591.344 465.183 590.282 465.537 C 589.221 465.890 588.051 465.525 587.380 464.630 L 530.335 388.570 C 529.744 387.782 529.649 386.728 530.089 385.847 C 530.530 384.966 531.430 384.410 532.415 384.410 L 549.810 384.410 C 551.246 384.410 552.410 383.246 552.410 381.810 L 552.410 331.750 C 552.410 330.631 553.126 329.637 554.188 329.283 C 555.249 328.930 556.419 329.295 557.090 330.190 Z"/><path fill="#D91F0F" d="M 581.560 342.550 L 648.210 342.550 C 649.028 342.550 649.799 342.935 650.290 343.590 L 693.227 400.840 C 693.818 401.628 693.913 402.682 693.473 403.563 C 693.033 404.444 692.132 405.000 691.147 405.000 L 664.873 405.000 C 663.888 405.000 662.987 405.556 662.547 406.437 C 662.107 407.318 662.202 408.372 662.793 409.160 L 697.690 455.690 C 698.281 456.478 698.376 457.532 697.936 458.413 C 697.495 459.294 696.595 459.850 695.610 459.850 L 660.010 459.850 C 659.192 459.850 658.421 459.465 657.930 458.810 L 618.773 406.600 C 618.545 406.297 618.509 405.892 618.678 405.553 C 618.847 405.214 619.194 405.000 619.572 405.000 L 648.677 405.000 C 649.662 405.000 650.563 404.444 651.003 403.563 C 651.443 402.682 651.348 401.628 650.757 400.840 L 632.630 376.670 C 632.139 376.015 631.368 375.630 630.550 375.630 L 602.470 375.630 C 601.652 375.630 600.881 375.245 600.390 374.590 L 579.480 346.710 C 578.889 345.922 578.794 344.868 579.234 343.987 C 579.675 343.106 580.575 342.550 581.560 342.550 Z"/></g>
+<symbol id="rglogo" viewBox="526 324 870 148"><path fill="#D91F0F" d="M 557.090 330.190 L 614.240 406.390 C 614.467 406.693 614.504 407.098 614.334 407.437 C 614.165 407.776 613.819 407.990 613.440 407.990 L 594.660 407.990 C 593.224 407.990 592.060 409.154 592.060 410.590 L 592.060 463.070 C 592.060 464.189 591.344 465.183 590.282 465.537 C 589.221 465.890 588.051 465.525 587.380 464.630 L 530.335 388.570 C 529.744 387.782 529.649 386.728 530.089 385.847 C 530.530 384.966 531.430 384.410 532.415 384.410 L 549.810 384.410 C 551.246 384.410 552.410 383.246 552.410 381.810 L 552.410 331.750 C 552.410 330.631 553.126 329.637 554.188 329.283 C 555.249 328.930 556.419 329.295 557.090 330.190 Z"/><path fill="#D91F0F" d="M 581.560 342.550 L 648.210 342.550 C 649.028 342.550 649.799 342.935 650.290 343.590 L 693.227 400.840 C 693.818 401.628 693.913 402.682 693.473 403.563 C 693.033 404.444 692.132 405.000 691.147 405.000 L 664.873 405.000 C 663.888 405.000 662.987 405.556 662.547 406.437 C 662.107 407.318 662.202 408.372 662.793 409.160 L 697.690 455.690 C 698.281 456.478 698.376 457.532 697.936 458.413 C 697.495 459.294 696.595 459.850 695.610 459.850 L 660.010 459.850 C 659.192 459.850 658.421 459.465 657.930 458.810 L 618.773 406.600 C 618.545 406.297 618.509 405.892 618.678 405.553 C 618.847 405.214 619.194 405.000 619.572 405.000 L 648.677 405.000 C 649.662 405.000 650.563 404.444 651.003 403.563 C 651.443 402.682 651.348 401.628 650.757 400.840 L 632.630 376.670 C 632.139 376.015 631.368 375.630 630.550 375.630 L 602.470 375.630 C 601.652 375.630 600.881 375.245 600.390 374.590 L 579.480 346.710 C 578.889 345.922 578.794 344.868 579.234 343.987 C 579.675 343.106 580.575 342.550 581.560 342.550 Z"/><g transform="translate(3.34 0)"><path fill="currentColor" d="M 729.472656 450.71875 L 729.472656 359.722656 L 765.070312 359.722656 C 785.542969 359.722656 798.257812 370.027344 798.257812 386.621094 C 798.257812 396.789062 793.839844 403.882812 786.078125 408.03125 C 790.761719 410.976562 793.574219 415.792969 795.445312 423.285156 L 802.269531 450.71875 L 783.535156 450.71875 L 778.183594 426.632812 C 776.042969 417.265625 772.5625 415.390625 763.597656 415.390625 L 747.539062 415.390625 L 747.539062 450.71875 Z M 764.667969 374.042969 L 747.539062 374.042969 L 747.539062 401.207031 L 764.265625 401.207031 C 774.4375 401.207031 779.789062 395.855469 779.789062 387.558594 C 779.789062 379.394531 774.304688 374.042969 764.667969 374.042969 Z M 764.667969 374.042969 "/><path fill="currentColor" d="M 873.820312 427.300781 C 869.941406 443.894531 857.09375 452.726562 839.964844 452.726562 C 818.289062 452.726562 805.039062 438.410156 805.039062 414.992188 C 805.039062 390.636719 818.421875 376.984375 839.296875 376.984375 C 860.308594 376.984375 873.285156 391.171875 873.285156 414.320312 L 873.285156 418.335938 L 822.703125 418.335938 C 823.507812 431.449219 829.527344 438.675781 839.964844 438.675781 C 847.996094 438.675781 853.480469 434.929688 855.757812 427.300781 Z M 839.296875 391.039062 C 830.199219 391.039062 824.710938 396.792969 823.105469 407.628906 L 855.355469 407.628906 C 853.75 396.925781 848.261719 391.039062 839.296875 391.039062 Z M 839.296875 391.039062 "/><path fill="currentColor" d="M 897.382812 402.546875 L 880.121094 402.546875 C 882.394531 386.621094 894.035156 376.984375 912.101562 376.984375 C 932.039062 376.984375 942.210938 388.761719 942.210938 405.355469 L 942.210938 433.191406 C 942.210938 442.019531 943.011719 446.972656 944.351562 450.71875 L 926.554688 450.71875 C 925.617188 448.3125 925.214844 444.832031 925.082031 440.949219 C 919.195312 449.246094 910.363281 452.726562 901.796875 452.726562 C 887.746094 452.726562 877.710938 445.769531 877.710938 431.984375 C 877.710938 422.214844 883.195312 414.855469 894.171875 411.242188 C 903.671875 408.03125 912.90625 407.230469 924.949219 407.09375 L 924.949219 405.355469 C 924.949219 396.121094 920.53125 391.171875 911.03125 391.171875 C 902.867188 391.171875 898.453125 395.722656 897.382812 402.546875 Z M 894.972656 431.046875 C 894.972656 436.535156 899.253906 440.015625 906.214844 440.015625 C 916.785156 440.015625 924.949219 431.449219 924.949219 420.746094 L 924.949219 417.667969 C 900.59375 418.066406 894.972656 423.824219 894.972656 431.046875 Z M 894.972656 431.046875 "/><path fill="currentColor" d="M 1015.28125 404.417969 L 998.152344 404.417969 C 996.546875 395.050781 990.925781 391.171875 983.699219 391.171875 C 973.128906 391.171875 967.507812 399.601562 967.507812 414.992188 C 967.507812 430.113281 973.398438 438.542969 984.234375 438.542969 C 991.597656 438.542969 996.816406 434.527344 998.554688 426.363281 L 1015.816406 426.363281 C 1012.605469 444.296875 1000.027344 452.726562 983.835938 452.726562 C 962.691406 452.726562 949.84375 438.273438 949.84375 414.992188 C 949.84375 390.636719 963.09375 376.984375 983.699219 376.984375 C 1000.027344 376.984375 1012.875 386.085938 1015.28125 404.417969 Z M 1015.28125 404.417969 "/><path fill="currentColor" d="M 1022.324219 450.71875 L 1022.324219 354.371094 L 1039.453125 354.371094 L 1039.453125 388.628906 C 1044.136719 380.867188 1051.632812 376.984375 1060.730469 376.984375 C 1075.050781 376.984375 1084.816406 385.550781 1084.816406 402.945312 L 1084.816406 450.71875 L 1067.6875 450.71875 L 1067.6875 406.425781 C 1067.6875 396.65625 1063.542969 391.171875 1054.84375 391.171875 C 1045.34375 391.171875 1039.453125 399.46875 1039.453125 409.101562 L 1039.453125 450.71875 Z M 1022.324219 450.71875 "/><path fill="currentColor" d="M 1175.140625 450.71875 L 1162.5625 450.71875 L 1161.089844 439.210938 C 1155.46875 448.445312 1145.96875 452.726562 1134.726562 452.726562 C 1109.703125 452.726562 1093.242188 434.796875 1093.242188 405.355469 C 1093.242188 376.050781 1109.703125 357.714844 1136.332031 357.714844 C 1155.199219 357.714844 1171.125 368.019531 1175.273438 387.824219 L 1156.40625 387.824219 C 1153.59375 378.058594 1145.96875 372.703125 1135.796875 372.703125 C 1120.542969 372.703125 1111.710938 385.015625 1111.710938 405.355469 C 1111.710938 425.695312 1120.945312 437.738281 1136.464844 437.738281 C 1147.707031 437.738281 1156.804688 431.316406 1158.011719 416.195312 L 1138.339844 416.195312 L 1138.339844 402.546875 L 1175.140625 402.546875 Z M 1175.140625 450.71875 "/><path fill="currentColor" d="M 1188.554688 370.964844 C 1186.609375 370.964844 1185.035156 369.386719 1185.035156 367.441406 L 1185.035156 357.894531 C 1185.035156 355.949219 1186.609375 354.371094 1188.554688 354.371094 L 1198.640625 354.371094 C 1200.585938 354.371094 1202.164062 355.949219 1202.164062 357.894531 L 1202.164062 367.441406 C 1202.164062 369.386719 1200.585938 370.964844 1198.640625 370.964844 Z M 1185.035156 450.71875 L 1185.035156 378.992188 L 1202.164062 378.992188 L 1202.164062 450.71875 Z M 1185.035156 450.71875 "/><path fill="currentColor" d="M 1229.074219 402.546875 L 1211.8125 402.546875 C 1214.085938 386.621094 1225.730469 376.984375 1243.796875 376.984375 C 1263.734375 376.984375 1273.902344 388.761719 1273.902344 405.355469 L 1273.902344 433.191406 C 1273.902344 442.019531 1274.707031 446.972656 1276.046875 450.71875 L 1258.246094 450.71875 C 1257.3125 448.3125 1256.910156 444.832031 1256.773438 440.949219 C 1250.886719 449.246094 1242.054688 452.726562 1233.492188 452.726562 C 1219.441406 452.726562 1209.402344 445.769531 1209.402344 431.984375 C 1209.402344 422.214844 1214.890625 414.855469 1225.863281 411.242188 C 1235.363281 408.03125 1244.597656 407.230469 1256.640625 407.09375 L 1256.640625 405.355469 C 1256.640625 396.121094 1252.226562 391.171875 1242.722656 391.171875 C 1234.5625 391.171875 1230.144531 395.722656 1229.074219 402.546875 Z M 1226.667969 431.046875 C 1226.667969 436.535156 1230.949219 440.015625 1237.90625 440.015625 C 1248.480469 440.015625 1256.640625 431.449219 1256.640625 420.746094 L 1256.640625 417.667969 C 1232.285156 418.066406 1226.667969 423.824219 1226.667969 431.046875 Z M 1226.667969 431.046875 "/><path fill="currentColor" d="M 1284.882812 450.71875 L 1284.882812 378.992188 L 1302.011719 378.992188 L 1302.011719 388.628906 C 1306.695312 380.867188 1314.191406 376.988281 1323.289062 376.988281 C 1337.609375 376.988281 1347.375 385.550781 1347.375 402.945312 L 1347.375 450.71875 L 1330.25 450.71875 L 1330.25 406.425781 C 1330.25 396.65625 1326.101562 391.171875 1317.402344 391.171875 C 1307.902344 391.171875 1302.011719 399.46875 1302.011719 409.101562 L 1302.011719 450.71875 Z M 1284.882812 450.71875 "/><path fill="currentColor" d="M 1360.085938 428.371094 L 1360.085938 392.242188 L 1350.851562 392.242188 L 1350.851562 378.992188 L 1360.085938 378.992188 L 1360.085938 362.535156 L 1377.210938 362.535156 L 1377.210938 378.992188 L 1392.335938 378.992188 L 1392.335938 392.242188 L 1377.210938 392.242188 L 1377.210938 426.898438 C 1377.210938 434.394531 1379.355469 438.410156 1388.855469 438.410156 L 1392.066406 438.410156 L 1392.066406 450.988281 C 1390.191406 451.925781 1386.3125 452.726562 1381.628906 452.726562 C 1367.042969 452.726562 1360.085938 444.429688 1360.085938 428.371094 Z M 1360.085938 428.371094 "/></g></symbol>
+<symbol id="arr" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></g></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
+<header class="hero ba-hero" aria-labelledby="ba-h">
+<div class="top" data-site-header></div><script>SiteLayout.header()</script>
+<div class="ba-glow" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="wrap ba-hgrid">
+<div class="ba-hcopy">
+<nav class="ba-crumb up" style="--d:60ms" aria-label="Breadcrumb"><a href="../">Home</a><span aria-hidden="true">/</span><a href="../blog">Blog</a><span aria-hidden="true">/</span><a href="../blog?topic=seo" aria-current="page">SEO</a></nav>
+<h1 class="ba-h1" id="ba-h">How to Use Google Search Console (Step-by-Step Guide)</h1>
+<p class="lead ba-lead up" style="--d:300ms">Learn how to use Google Search Console to check indexing, monitor search traffic, fix errors, and improve your SEO performance. Free guide inside.</p>
+<div class="ba-by up" style="--d:520ms"><span class="ba-mav"><img src="../assets/images/team/luke.jpg" alt="" width="48" height="48"></span><div><b>Luke Griffin</b><small>Founder &amp; CEO<i aria-hidden="true"></i><time datetime="2026-06-19">June 19, 2026</time></small></div></div>
+</div>
+<div class="ba-hvis">
+<figure class="ba-cover"><img src="../assets/images/uploads/blog-how-to-use-google-search-console.webp" alt="" decoding="async" fetchpriority="high"></figure>
+</div>
+</div>
+</header>
+
+<!-- slim bar that slides in once you scroll past the title -->
+<div class="ba-bar" aria-hidden="true">
+<div class="wrap ba-bar-in">
+<span class="ba-bar-t">How to Use Google Search Console (Step-by-Step Guide)</span>
+<span class="ba-bar-sh">
+<a class="ba-sh" data-net="linkedin" target="_blank" rel="noopener" href="#" tabindex="-1"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6.9 8.6H3.6V20h3.3V8.6zM5.3 3.5a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8zM20.4 13.5c0-3.1-1.7-5.1-4.4-5.1-1.5 0-2.5.8-2.9 1.6V8.6H9.9V20h3.3v-5.9c0-1.6.6-2.8 2.1-2.8s1.9 1.3 1.9 2.9V20h3.3l-.1-6.5z"/></svg></a>
+<a class="ba-sh" data-net="x" target="_blank" rel="noopener" href="#" tabindex="-1"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg></a>
+<a class="ba-sh" data-net="facebook" target="_blank" rel="noopener" href="#" tabindex="-1"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H8v3h2.4V21h3.1z"/></svg></a>
+</span>
+</div>
+<i class="ba-bar-p"></i>
+</div>
+
+<main id="main">
+<section class="band light ba-band">
+<div class="wrap ba-layout">
+<aside class="ba-rail" aria-label="Share this article">
+<span class="ba-rail-l">Share</span>
+<a class="ba-sh" data-net="linkedin" data-tip="LinkedIn" target="_blank" rel="noopener" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.9 8.6H3.6V20h3.3V8.6zM5.3 3.5a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8zM20.4 13.5c0-3.1-1.7-5.1-4.4-5.1-1.5 0-2.5.8-2.9 1.6V8.6H9.9V20h3.3v-5.9c0-1.6.6-2.8 2.1-2.8s1.9 1.3 1.9 2.9V20h3.3l-.1-6.5z"/></svg><span class="sr">Share on LinkedIn</span></a>
+<a class="ba-sh" data-net="x" data-tip="X" target="_blank" rel="noopener" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg><span class="sr">Share on X</span></a>
+<a class="ba-sh" data-net="facebook" data-tip="Facebook" target="_blank" rel="noopener" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H8v3h2.4V21h3.1z"/></svg><span class="sr">Share on Facebook</span></a>
+<button class="ba-sh" type="button" data-copy data-tip="Copy link"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></g></svg><span class="sr">Copy link</span></button>
+</aside>
+<div class="ba-main">
+<article class="ba-body" id="ba-body">
+<p>Google processes over <a href="https://neilpatel.com/marketing-stats/google-daily-searches-breakdown/" target="_blank" rel="noopener">8.5 billion searches</a> every single day. Yet most website owners have no idea how their site performs in those results. <strong>Google Search Console</strong> fixes that. It shows you which pages are indexed, what keywords send you traffic, where your site is losing clicks, and what errors need fixing. Best of all, it is completely free.</p>
+<p>This guide walks you through how to use <a href="../services/seo">Google Search Console</a> from setup to advanced strategy.</p>
+<h2><strong>Step 1: Understand What Google Search Console Does</strong></h2>
+<figure><img src="../assets/images/uploads/blog-how-to-use-google-search-console-1.webp" alt="" loading="lazy"></figure>
+<p><a href="https://search.google.com/search-console/about" target="_blank" rel="noopener">Google Search Console</a> is a free platform built by Google for website owners and <a href="../services/seo">SEO professionals.</a> It gives you direct data on how your site performs in Google Search. You can see which keywords you rank for, check for crawl errors, submit your sitemap, monitor Core Web Vitals, and track your backlink profile.</p>
+<p>It is not the same as Google Analytics. <a href="use-web-analytics-to-increase-website-traffic">Analytics</a> shows you what visitors do once they land on your site. Search Console shows you what happens in Google before they ever click your link.</p>
+<p>Both tools matter. But for SEO, Search Console is the one you open first.</p>
+<div class="ba-table"><table><tbody><tr><th></th> <th>Google Search Console</th> <th>Google Analytics</th></tr> <tr><td>What it tracks</td> <td>How your site performs in Google Search</td> <td>What visitors do on your site</td></tr> <tr><td>When it starts</td> <td>Before the click</td> <td>After the click</td></tr> <tr><td>Best for</td> <td>Rankings, indexing, crawl errors, Core Web Vitals</td> <td>Traffic behavior, conversions, bounce rate</td></tr> <tr><td>Data source</td> <td>Google Search directly</td> <td>Your website visitors</td></tr> <tr><td>Cost</td> <td>Free</td> <td>Free</td></tr> <tr><td>Who needs it</td> <td>Every website owner</td> <td>Every website owner</td></tr></tbody></table></div>
+<h2><strong>Step 2: Verify Your Site Ownership</strong></h2>
+<p>Before Google shows you any data, you need to prove you own the site. The <a href="https://support.google.com/webmasters/answer/9008080?hl=en" target="_blank" rel="noopener">verification process</a> is straightforward and takes less than ten minutes.</p>
+<p>There are five ways to verify:</p>
+<ul><li><strong>HTML meta tag</strong>: Paste a small code snippet into the head section of your homepage. Most platforms let you do this without touching code.</li><li><strong>HTML file upload</strong>: Download a file from Google and upload it to your site's root folder.</li><li><strong>Google Analytics</strong>: If Analytics is already installed on your site, use it to verify instantly.</li><li><strong>Google Tag Manager</strong>: Works the same way if GTM is already on your site.</li><li><strong>DNS record</strong>: Add a TXT record through your domain registrar. Best for developers.</li></ul>
+<p>The HTML meta tag or Google Analytics route is fastest for most people. Once verified, your data starts showing up within a few days. Whether you run a local <a href="https://www.reachgiant.com/industries/seo-services-for-retail-stores">retail store</a>, a law firm, or a <a href="https://www.reachgiant.com/industries/seo-services-for-saas-companies">SaaS platform</a>, the setup process is the same.</p>
+<h2><strong>Step 3: Submit Your Sitemap</strong></h2>
+<p>A sitemap is a file that lists every page on your website. Submitting it helps Google find and index your content faster, especially on newer or larger sites.</p>
+<figure><img src="../assets/images/uploads/blog-how-to-use-google-search-console-2.webp" alt="" loading="lazy"></figure>
+<p>To submit your sitemap in Google Search Console:</p>
+<ol><li>Click <strong>Sitemaps</strong> in the left-hand menu.</li><li>Enter your sitemap URL. It usually looks like: yoursite.com/sitemap.xml</li><li>Click <strong>Submit</strong>.</li></ol>
+<p>WordPress and Shopify both generate sitemaps automatically. If your platform does not, a free plugin or tool can create one for you. After submitting, Search Console will confirm whether it was read correctly and how many URLs were found.</p>
+<h2><strong>Step 4: Check Indexing and Fix Errors</strong></h2>
+<p>The <strong>URL Inspection</strong> tool lets you check whether any page on your site is indexed by Google. Type the URL into the search bar at the top of Search Console, and Google tells you its status instantly.</p>
+<p>If a page is not indexed, it will tell you exactly why. Common reasons include:</p>
+<ul><li>The page is blocked by a robots.txt file</li><li>A noindex tag is on the page</li><li>Google has not crawled it yet</li></ul>
+<figure><img src="../assets/images/uploads/blog-how-to-use-google-search-console-3.webp" alt="" loading="lazy"></figure>
+<p>Caption: Google Search Console shows the reasons why your pages are not indexed.</p>
+<p>You can request URL indexing from this same screen. This pushes the page into Google's crawl queue sooner. It is especially useful after publishing new content or making major changes to an existing page.</p>
+<p>The <strong>Indexing</strong> report (formerly called Coverage) shows errors across your whole site in one view. Fix the errors flagged here and your pages are far more likely to appear in search results.</p>
+<p>Getting your pages indexed is the first step to appearing in Google Search. Without indexing, even your best content is invisible to anyone searching for what you offer.</p>
+<p><strong>Benefits of having your pages indexed:</strong></p>
+<ul><li>Google can rank your page for relevant search queries</li><li>Your content becomes visible to people actively searching for your topic</li><li>Internal links across your site pass value between indexed pages</li><li>New content starts earning impressions and clicks faster</li><li>You can track performance data for the page inside Search Console</li></ul>
+<p>This applies whether you are managing a single <a href="https://www.reachgiant.com/industries/seo-services-for-clinics">clinic</a>o, a growing <a href="https://www.reachgiant.com/industries/seo-services-for-ecommerce-businesses">e-commerce business,</a> or a <a href="https://www.reachgiant.com/industries/seo-services-for-restaurants">multi-location restaurant group.</a></p>
+<figure><img src="../assets/images/uploads/blog-how-to-use-google-search-console-4.webp" alt="" loading="lazy"></figure>
+<h2><strong>Step 5: Read Your Search Traffic Data</strong></h2>
+<p>The <strong>Performance</strong> report is where most of your time in Search Console gets spent. It pulls together four core metrics for every page on your site:</p>
+<ul><li><strong>Total clicks</strong>: How many people clicked your links in search results</li><li><strong>Total impressions</strong>: How many times your pages appeared in Google</li><li><strong>Average CTR</strong>: The share of impressions that turned into clicks</li><li><strong>Average position</strong>: Where your pages rank on average</li></ul>
+<p>You can filter by date range, country, device, or specific search queries. This is where you find the keywords sending you traffic and spot pages that rank well but fail to get clicks.</p>
+<figure><img src="../assets/images/uploads/blog-how-to-use-google-search-console-5.webp" alt="" loading="lazy"></figure>
+<p>A high impression count with a low CTR almost always means your title tag or meta description needs work.</p>
+<p>According to Semrush, the top organic result earns a <a href="https://www.semrush.com/blog/google-click-through-rates/" target="_blank" rel="noopener">22 to 27% click-through rate.</a> If your page sits in position one but pulls far less than that, better copy alone can recover significant traffic without any additional SEO work.</p>
+<h2><strong>Step 6: Use Search Query Data to Find Opportunities</strong></h2>
+<p>Search query data shows the exact terms people typed into Google before clicking your link. This is some of the most valuable free data available to any website owner.</p>
+<p>Here is how to use it:</p>
+<ol><li><strong>Find keywords where you rank on page two.</strong> Positions 11 to 20 mean you are close to the first page. A content update or a few new internal links can push those pages over the line.</li><li><strong>Find pages with strong impressions but weak clicks.</strong> If a page gets 5,000 impressions but only 50 clicks, your title or meta description is not compelling enough. Rewrite them with clearer language and a stronger benefit.</li><li>Find content gaps. Look at the queries driving impressions and ask whether you have a dedicated page for each topic. If not, that is a new <a href="../services/seo-content-writing">content opportunity</a> backed by real search data. Pairing this with solid <a href="importance-of-keyword-research-in-seo">keyword research</a> gives you an even clearer picture of where to focus next</li></ol>
+<p>At <strong>ReachGiant,</strong> we use this data as part of every <a href="../services/seo-audits"><strong>SEO strategy</strong></a> we build. It removes the guesswork and shows you exactly what Google users are looking for. If you want us to pull this data for your site and tell you what to act on first, <a href="https://reachgiant.com/book-meeting/" target="_blank" rel="noopener">book a free call</a>.</p>
+<h2><strong>Step 7: Check Your Core Web Vitals Scores</strong></h2>
+<p>Core Web Vitals are performance metrics that Google uses as part of its ranking algorithm. Search Console reports how your pages score on three key measures:</p>
+<div class="ba-table"><table><tbody><tr><th>Metric</th> <th>What It Measures</th> <th>Target Score</th></tr> <tr><td>LCP (Largest Contentful Paint)</td> <td>How fast the main content loads</td> <td>Under 2.5 seconds</td></tr> <tr><td>FID (First Input Delay)</td> <td>How fast the page responds to a click</td> <td>Under 100ms</td></tr> <tr><td>CLS (Cumulative Layout Shift)</td> <td>Whether the page shifts while loading</td> <td>Under 0.1</td></tr></tbody></table></div>
+<p>The Core Web Vitals report groups your pages into three categories: Good, Needs Improvement, and Poor. Start with the Poor pages and work through the list from there.</p>
+<p>Common fixes include compressing images, removing unused JavaScript, and setting fixed dimensions on images and videos.</p>
+<p>If your scores are in the red, <a href="https://reachgiant.com/services/web-development/" target="_blank" rel="noopener">ReachGiant's web design team</a> can <a href="../services/seo-audits">audit your site</a> and identify exactly what is causing the drop.</p>
+<h2><strong>Step 8: Review Your Links Report</strong></h2>
+<p>Most beginners overlook this one. The Links report shows you who links to your site and how your internal pages connect to each other. Both types of data matter for SEO.</p>
+<h3><strong>External Links</strong></h3>
+<p>The external links section shows:</p>
+<ul><li><strong>Top linked pages</strong>: Which pages on your site attract the most backlinks from other websites</li><li><strong>Top linking sites</strong>: Which domains link to you most often</li><li><strong>Top linking text</strong>: The anchor text other sites use when linking to you</li></ul>
+<p>Use this data to see which content earns the most links naturally. Those pages tell you what topics resonate with your audience and with other sites in your space. You can then create more content on similar topics and use those high-performing pages as the foundation for your link-building outreach.</p>
+<p>According to <a href="https://www.practicalecommerce.com/seo-auditing-backlinks-with-google-search-console" target="_blank" rel="noopener">Practical Ecommerce,</a> Google uses the number of unique linking domains as its primary measure of link value. Fifty sites with one link each carry more weight than one site with fifty links.</p>
+<h3><strong>Internal Links</strong></h3>
+<p>The internal links section shows which pages on your own site link to other pages. This is often where quick wins hide. If an <a href="../services/seo">important page like a service page</a> or a product page has very few internal links pointing to it, adding links from related blog posts or other pages can improve its visibility in search with no new content required.</p>
+<p><strong>One note:</strong> the Links report shows a sample of your backlinks, not every link Google has found. For a full picture, pair it with a dedicated backlink tool.</p>
+<h2><strong>Step 9: Use Search Console Insights for Content Strategy</strong></h2>
+<p>Search Console Insights is a simplified version of Search Console designed for content creators and marketers. It combines data from Google Search Console and Google Analytics into one clean dashboard that is easier to read than the standard reports.</p>
+<figure><img src="../assets/images/uploads/blog-how-to-use-google-search-console-6.webp" alt="" loading="lazy"></figure>
+<h3><strong>What It Shows You</strong></h3>
+<ul><li><strong>Top content</strong>: Your best-performing pages by clicks and impressions</li><li><strong>New content</strong>: How recently published pages are gaining traction</li><li><strong>Traffic channels</strong>: Whether visitors find you through search, social, or direct traffic</li><li><strong>Top queries</strong>: The keywords bringing people to specific pages</li><li><strong>Referring sites</strong>: Which external sites are sending you traffic</li><li><strong>Audience engagement</strong>: Average time on page and interaction signals</li></ul>
+<h3><strong>How to Access It</strong></h3>
+<p>You need both Google Search Console and Google Analytics connected to the same property. Once linked, you can find Search Console Insights via the Search Console homepage. Google launched it as a beta feature and has continued expanding it as a standalone content performance tool.</p>
+<h3><strong>How to Use It</strong></h3>
+<p>Use the New Content section to track how fresh posts perform in their first few weeks. If a new page picks up impressions quickly but clicks are low, it is a signal to improve the title tag. If a page gets clicks but low engagement time, the content may not be answering the question well enough.</p>
+<p>Use the Top Queries section to see which keywords drive traffic to each specific page. If a page ranks for terms that are slightly different from its main topic, update the content to address those queries more directly. That one change can increase both rankings and traffic without publishing anything new.</p>
+<h2><strong>Step 10: Find New Content Ideas from Real Search Data</strong></h2>
+<p>Most people do not think of Search Console as a content research tool. It is one of the best free ones available because every idea it surfaces comes from real searches your audience is already making.</p>
+<ol><li><strong>Go to the Performance report</strong> and open the Queries tab.</li><li><strong>Sort by Impressions</strong> to see which terms appear most often in Google Search.</li><li><strong>Look for queries where your site barely shows up.</strong> These are topics with proven demand and no dedicated page on your site yet. Those are your next content opportunities.</li><li><strong>Filter for pages that rank for multiple keywords.</strong> If one page gets impressions from ten related queries, that topic has broad interest.</li><li><strong>Build focused posts around each subtopic.</strong> A series of targeted pages will capture far more of that traffic than a single page trying to cover everything.</li></ol>
+<p>Search Console data reflects real searches from real users. If you want to go further, you can also use AI to <a href="how-to-use-chatgpt-for-seo-keyword-research">find new content ideas</a> that complement what the data is already showing you.</p>
+<p>According to Google, 15% of daily searches are <a href="https://alloutseo.com/google-search-statistics/" target="_blank" rel="noopener">completely new queries</a> that have never been seen before, which means there are always <a href="chatgpt-seo-ai-search-visibility">fresh opportunities to find</a> if you know where to look.</p>
+<h2><strong>Maximize Google Search Console for SEO</strong></h2>
+<p>Google Search Console gives you a direct line into how your site performs in Google Search. From checking indexing to tracking search queries, reviewing your backlink profile, and monitoring Core Web Vitals, it covers the data that matters most for SEO in one free platform.</p>
+<p>The key is to use it consistently and act on what you find. Small improvements to title tags, fixing indexing errors, and adding internal links to strong pages all compound over time into real ranking gains.</p>
+<p>If you want help turning Search Console data into an <a href="https://reachgiant.com/seo/" target="_blank" rel="noopener">actual SEO strategy</a>, <a href="https://reachgiant.com/" target="_blank" rel="noopener">ReachGiant</a> works with businesses across the US to do exactly that.</p>
+<p>Our <a href="https://reachgiant.com/seo/" target="_blank" rel="noopener">SEO services</a> include full Search Console monitoring, <a href="../services/technical-seo">technical SEO</a>, and content planning built around what your audience is actually searching for. <a href="https://reachgiant.com/contact/" target="_blank" rel="noopener">Get in touch</a> or <a href="https://reachgiant.com/book-meeting/" target="_blank" rel="noopener">book a free meeting</a> to get started.</p>
+<h2><strong>Frequently Asked Questions</strong></h2>
+<p><strong>What can I do with Google Search Console?</strong></p>
+<p>You can check which pages are indexed, see what keywords drive traffic, fix crawl errors, submit your sitemap, request URL indexing, review your backlink profile, and monitor Core Web Vitals scores. It is a free tool built for site owners and SEO professionals.</p>
+<p><strong>How does Google Search Console work?</strong></p>
+<p>Google crawls your site and reports what it finds in your Search Console account. You see data on search traffic, indexing status, errors, links, and page performance. The data updates regularly as Google continues to crawl and index your content.</p>
+<p><strong>What are the benefits of using Google Search Console?</strong></p>
+<p>It is free, accurate, and comes directly from Google. You can spot problems before they hurt your rankings, find keyword opportunities, monitor your backlink profile, and <a href="https://reachgiant.com/seo/" target="_blank" rel="noopener">track SEO progress</a> over time without paying for a third-party tool.</p>
+<p><strong>How do I use Google Search Console for SEO?</strong></p>
+<p>Start with the Performance report for your top queries and pages. Look for impressions without clicks, pages stuck on page two, and errors in the Indexing report. Use the Links report to review your backlink profile. Use the data to guide your content updates and technical fixes.</p>
+<p><strong>How do I use Google Search Console for beginners?</strong></p>
+<p>Verify your site, submit your sitemap, and open the Performance report. Review your top pages and top queries. Check the Indexing report for errors. Run a URL Inspection on new pages after publishing. Those four steps cover most of what beginners need to get started.</p>
+<p><strong>What is the difference between Google Analytics and Google Search Console?</strong></p>
+<p>Analytics tracks what visitors do once they land on your site. Search Console tracks how your site performs in Google Search before the click. You need both for a complete picture of your site's performance.</p>
+<p><strong>How do I improve content with Google Search Console?</strong></p>
+<p>Look at which pages get impressions but few clicks. Rewrite the title and meta description. Check which queries a page ranks for and make sure the content answers those questions clearly. Update outdated information and add new sections where relevant.</p>
+<p><strong>How can I use Google Search Console to come up with content ideas?</strong></p>
+<p>Go to the Performance report and sort queries by impressions. Look for topics with high impressions but no dedicated page on your site. Those are gaps you can fill with new content that already has proven search demand behind it.</p>
+<p><strong>How do I enable the content ideas feature in Google Search Console?</strong></p>
+<p>This is available through Search Console Insights, which links your Search Console and Google Analytics accounts. Once connected, the tool surfaces content opportunities based on your actual traffic and query data combined.</p>
+<p><strong>How do I index a new page using Google Search Console?</strong></p>
+<p>Open the URL Inspection tool, enter the page URL, and click Request Indexing. Google adds the page to its crawl queue. It usually gets indexed within a few days, though it can take longer on newer sites with less crawl authority.</p>
+<p><strong>What is the Links report in Google Search Console?</strong></p>
+<p>The Links report shows the external sites that link to your pages, your most linked pages, the anchor text other sites use, and how your internal pages link to each other. It is a free way to monitor your backlink profile directly from Google.</p>
+<p><strong>What is Search Console Insights?</strong></p>
+<p>Search Console Insights is a simplified dashboard that combines Google Search Console and Google Analytics data. It is designed for content creators and marketers who want a cleaner view of how their pages perform without navigating the full Search Console interface.</p>
+</article>
+<aside class="ba-author" aria-label="About the author"><span class="ba-av"><img src="../assets/images/team/luke.jpg" alt="Luke Griffin" loading="lazy"></span><div><small>Written by</small><b>Luke Griffin</b><p>Founder &amp; CEO at ReachGiant. <a href="../blog">More articles</a></p></div></aside>
+<div class="ba-end">
+<a class="btn btn-line" href="../blog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to all articles</a>
+<button type="button" class="btn ba-share" data-share><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><span>Copy link</span></button>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band light ba-more" aria-labelledby="ba-more-h">
+<div class="wrap">
+<div class="head"><h2 class="disp" id="ba-more-h">Keep reading</h2><a class="btn btn-line" href="../blog?topic=seo">More on SEO</a></div>
+<ul class="bl-grid">
+<li class="bl-card" style="--i:0"><a href="how-to-create-a-sitemap"><span class="bl-img"><img src="../assets/images/uploads/blog-how-to-create-a-sitemap.webp" alt="" loading="lazy" decoding="async"><span class="bl-tag">SEO</span></span><span class="bl-body"><b class="bl-title">How to Create a Sitemap Google Will Actually Use</b><span class="bl-meta">December 11, 2026 · by Luke Griffin</span><span class="bl-go">Read the article<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></span></span></a></li>
+<li class="bl-card" style="--i:1"><a href="how-to-create-a-robots-txt-file"><span class="bl-img"><img src="../assets/images/uploads/blog-how-to-create-a-robots-txt-file.webp" alt="" loading="lazy" decoding="async"><span class="bl-tag">SEO</span></span><span class="bl-body"><b class="bl-title">How to Create a Robots.txt File That Helps Google, Not Hurts It</b><span class="bl-meta">December 9, 2026 · by Luke Griffin</span><span class="bl-go">Read the article<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></span></span></a></li>
+<li class="bl-card" style="--i:2"><a href="noindex-vs-nofollow"><span class="bl-img"><img src="../assets/images/uploads/blog-noindex-vs-nofollow.webp" alt="" loading="lazy" decoding="async"><span class="bl-tag">SEO</span></span><span class="bl-body"><b class="bl-title">Noindex vs Nofollow, and When to Use Each Tag</b><span class="bl-meta">December 7, 2026 · by Luke Griffin</span><span class="bl-go">Read the article<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></span></span></a></li>
+</ul>
+</div>
+</section>
+
+<section class="cta" aria-labelledby="cta-h">
+<svg class="mark" viewBox="522 320 184 156" aria-hidden="true"><use href="#rmark"/></svg>
+<div class="wrap cta-grid">
+<div class="cta-copy">
+<p class="cta-eye">45-minute strategy call</p>
+<h2 class="disp" id="cta-h"><span>Rather talk it through?</span><span>Let's talk growth.</span></h2>
+<p class="cta-lead">Book a 45-minute strategy call with the ReachGiant growth team. We'll learn about your business and goals, then map out the right plan to help you move forward.</p>
+<div class="cta-btns">
+<a class="btn btn-red" href="https://calendly.com/reach-giant/discovery" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#cal"/></svg>Book your strategy call</a>
+<a class="btn btn-ghost" href="../book-meeting#team">Meet your team</a>
+</div>
+</div>
+<aside class="oncall" aria-labelledby="oncall-h">
+<div class="oncall-top"><h3 id="oncall-h">On your call</h3><a href="../book-meeting#team">Meet them</a></div>
+<ul>
+<li><span class="ph"><img src="../assets/images/team/annie.jpg" alt="Annie" width="600" height="800" loading="lazy"></span><b>Annie</b><small>Sales</small></li>
+<li class="lead"><span class="ph"><img src="../assets/images/team/luke.jpg" alt="Luke Griffin" width="600" height="905" loading="lazy"></span><b>Luke</b><small>Founder &amp; CEO</small></li>
+<li><span class="ph"><img src="../assets/images/team/matthew.jpg" alt="Matthew" width="600" height="800" loading="lazy"></span><b>Matthew</b><small>Client Relations</small></li>
+</ul>
+</aside>
+</div>
+</section>
+</main>
+
+
+<!-- Footer: edit it in the admin panel (/rg-admin, Site settings) -->
+<footer class="site-foot" data-site-footer></footer><script>SiteLayout.footer()</script>
+
+<button class="ba-top" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+<script src="../assets/js/blog-post.js"></script>
+<script src="../assets/js/booking-popup.js"></script>
+<script src="../assets/js/page-motion.js"></script>
+</body>
+</html>

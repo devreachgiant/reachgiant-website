@@ -1,7 +1,7 @@
 /* ===== Blog page: builds the whole article list from assets/data/blog-posts.js =====
    To add a post, add one line to that file. This script does the rest:
-   - the hero's "latest" stack (newest three posts)
-   - the topic filters with counts, the search box and the "Show more" button
+   - the hero's topic map (each topic with its article count)
+   - the topic filters with counts, the search box and the numbered pages
    - the featured (newest) post and the card grid
    Topic and search are kept in the address (blog?topic=seo&q=sitemap) so a filtered list can be shared. */
 {
@@ -45,51 +45,80 @@ const NOIMG = '<span class="bl-noimg" aria-hidden="true"><svg viewBox="522 320 1
 const imgTag = (p, w, extra) => !p.image ? NOIMG : `<img src="${esc(img(p, w))}" data-full="${esc(p.image || '')}" alt="" loading="lazy" decoding="async"${extra || ''} onerror="if(this.dataset.full&&this.src!==this.dataset.full){this.src=this.dataset.full}else{this.closest('[data-ph]')&&this.closest('[data-ph]').classList.add('noimg')}">`;
 
 const $ = s => document.querySelector(s);
-const grid = $('#blGrid'), feat = $('#blFeat'), more = $('#blMore'), count = $('#blCount'), empty = $('#blEmpty');
-const chips = $('#blTopics'), q = $('#blQ'), qx = $('#blQx'), stack = $('#blStack'), total = $('#blTotal');
+const grid = $('#blGrid'), feat = $('#blFeat'), pgBox = $('#blPg'), count = $('#blCount'), empty = $('#blEmpty');
+const chips = $('#blTopics'), q = $('#blQ'), qx = $('#blQx');
 
 /* ---------- state from the address ---------- */
 const params = new URLSearchParams(location.search);
 let topic = TOPICS.some(t => t[0] === params.get('topic')) ? params.get('topic') : 'all';
 let query = (params.get('q') || '').trim();
-let shown = PAGE;
+let page = Math.max(1, parseInt(params.get('page'), 10) || 1);
 q.value = query; qx.hidden = !query;
 const save = () => {
   const p = new URLSearchParams();
   if (topic !== 'all') p.set('topic', topic);
   if (query) p.set('q', query);
+  if (page > 1) p.set('page', page);
   const s = p.toString();
   history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash);
 };
 
-/* ---------- hero: the latest three posts, the front one cycles to the back ---------- */
-if (total) total.textContent = POSTS.length;
-const latest = $('#blLatest'), tn = $('#blTopicsN');
-if (latest && POSTS[0]) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(POSTS[0].date || ''); latest.textContent = m ? MONTHS[+m[2] - 1].slice(0, 3) + ' ' + (+m[3]) : ''; }
-if (tn) tn.textContent = new Set(POSTS.map(p => p._t)).size;
-if (stack && POSTS.length) {
-  const top3 = POSTS.slice(0, 3);
-  stack.innerHTML = top3.map((p, i) => `
-    <a class="st-card" href="${esc(url(p))}" style="--k:${i}" data-ph>
-      <span class="st-img">${imgTag(p, 800)}</span>
-      <span class="st-body"><small><i></i>${esc(topicName(p._t))}${p.date ? ' · ' + esc(nice(p.date)) : ''}</small><b>${esc(p.title)}</b><em>Read the article ${ARR}</em></span>
-    </a>`).join('');
-  const cards = [...stack.children];
-  let order = cards.map((_, i) => i), timer;
-  const place = () => order.forEach((c, k) => { cards[c].style.setProperty('--k', k); cards[c].tabIndex = k === 0 ? 0 : -1; cards[c].setAttribute('aria-hidden', k === 0 ? 'false' : 'true'); });
-  place();
-  const step = () => { order.push(order.shift()); place(); };
-  const start = () => { if (!reduce && cards.length > 1) { clearInterval(timer); timer = setInterval(step, 4200); } };
-  stack.addEventListener('mouseenter', () => clearInterval(timer));
-  stack.addEventListener('mouseleave', start);
-  stack.addEventListener('focusin', () => clearInterval(timer));
-  start();
-  /* the stack leans toward the pointer */
+/* hero: a topic map. Each topic sits on an orbit around the hub; one lights up at a time
+   and a pulse runs out to it along its line. Click a topic to filter. */
+const orbit = $('#blOrbit');
+if (orbit && POSTS.length) {
+  const ICON = {
+    seo: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8M7.5 12l2-2 1.5 1.5L13.5 9"/>',
+    ai: '<rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5M9.5 14.5l1.5-5 1.5 5M10 13h2M14.8 9.5v5"/>',
+    'google-ads': '<path d="M3 10.5v3a1 1 0 001 1h2.5l7 4.5V5L6.5 9.5H4a1 1 0 00-1 1zM17 9.5a3.5 3.5 0 010 5M19.5 7a7 7 0 010 10"/>',
+    'meta-ads': '<path d="M3 15.5c0-4.5 2-8 4.3-8 3.2 0 5.4 9 9.4 9 2 0 3.3-1.7 3.3-4.2 0-2.8-1.5-4.8-3.4-4.8-3.4 0-5.3 8.5-9.4 8.5C5 16 3 16.2 3 15.5z"/>',
+    web: '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18M6.5 6.8h.01M9 6.8h.01M8 13l-2 2 2 2M16 13l2 2-2 2M13 12.5l-2 5"/>',
+    strategy: '<path d="M6 20a2 2 0 100-4 2 2 0 000 4zM18 8a2 2 0 100-4 2 2 0 000 4zM6 16V9.5A3.5 3.5 0 019.5 6H16M18 8v6.5a3.5 3.5 0 01-3.5 3.5H8"/>'
+  };
+  const cnt = {};
+  POSTS.forEach(p => cnt[p._t] = (cnt[p._t] || 0) + 1);
+  const tops = TOPICS.filter(t => cnt[t[0]]);
+  const n = tops.length, R = 41, lines = $('#boLines');
+  let html = '', svg = '';
+  tops.forEach(([k, name], i) => {
+    const a = (-90 + i * 360 / n) * Math.PI / 180, x = Math.cos(a) * R, y = Math.sin(a) * R;
+    const ux = Math.cos(a), uy = Math.sin(a), r1 = 34, r2 = 71, f = v => v.toFixed(1);
+    svg += `<line class="bo-ln" x1="${f(ux * r1)}" y1="${f(uy * r1)}" x2="${f(ux * r2)}" y2="${f(uy * r2)}"/>` +
+           `<line class="bo-hl" pathLength="1" x1="${f(ux * r1)}" y1="${f(uy * r1)}" x2="${f(ux * r2)}" y2="${f(uy * r2)}"/>` +
+           `<circle class="bo-pulse" r="2" cx="0" cy="0" style="--sx:${f(ux * r1)}px;--sy:${f(uy * r1)}px;--ex:${f(ux * r2)}px;--ey:${f(uy * r2)}px"/>`;
+    html += `<a class="bo-node" href="blog?topic=${k}" data-t="${k}" style="--x:${x.toFixed(2)}%;--y:${y.toFixed(2)}%;--i:${i}">
+      <i aria-hidden="true"><svg viewBox="0 0 24 24">${ICON[k] || ICON.strategy}</svg></i><b>${esc(name)}</b><small>${cnt[k]} articles</small></a>`;
+  });
+  lines.innerHTML = svg;
+  orbit.insertAdjacentHTML('beforeend', html);
+  const nodes = [...orbit.querySelectorAll('.bo-node')], lns = [...lines.querySelectorAll('.bo-hl')], pls = [...lines.querySelectorAll('.bo-pulse')];
+  let cur = -1, timer;
+  const show = i => {
+    if (i === cur) return; cur = i;
+    nodes.forEach((el, k) => el.classList.toggle('on', k === i));
+    lns.forEach((el, k) => el.classList.toggle('on', k === i));
+    pls.forEach((el, k) => { el.classList.remove('go'); if (k === i) { void el.getBoundingClientRect(); el.classList.add('go'); } });
+    orbit.style.setProperty('--hue', i);
+  };
+  const start = () => { clearInterval(timer); if (reduce) return; timer = setInterval(() => show((cur + 1) % n), 2600); };
+  setTimeout(() => { show(0); start(); }, 1600);
+  nodes.forEach((el, i) => {
+    el.addEventListener('mouseenter', () => { clearInterval(timer); show(i); });
+    el.addEventListener('focus', () => { clearInterval(timer); show(i); });
+    el.addEventListener('click', e => {
+      const b = chips && chips.querySelector(`[data-t="${tops[i][0]}"]`);
+      if (!b) return;
+      e.preventDefault(); b.click();
+      const target = document.getElementById('posts'); if (target) target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    });
+  });
+  orbit.addEventListener('mouseleave', start);
+  /* the map leans toward the pointer */
   if (!reduce && matchMedia('(hover:hover) and (pointer:fine)').matches) {
-    let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
-    const loop = () => { cx += (tx - cx) * .08; cy += (ty - cy) * .08; stack.style.setProperty('--rx', cy.toFixed(3)); stack.style.setProperty('--ry', cx.toFixed(3)); raf = Math.abs(tx - cx) + Math.abs(ty - cy) > .002 ? requestAnimationFrame(loop) : 0; };
-    stack.parentElement.addEventListener('pointermove', e => { const r = stack.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width - .5; ty = (e.clientY - r.top) / r.height - .5; if (!raf) raf = requestAnimationFrame(loop); });
-    stack.parentElement.addEventListener('pointerleave', () => { tx = ty = 0; if (!raf) raf = requestAnimationFrame(loop); });
+    let tx = 0, ty = 0, cx = 0, cy = 0, f = 0;
+    const loop = () => { cx += (tx - cx) * .08; cy += (ty - cy) * .08; orbit.style.setProperty('--rx', cy.toFixed(3)); orbit.style.setProperty('--ry', cx.toFixed(3)); f = Math.abs(tx - cx) + Math.abs(ty - cy) > .002 ? requestAnimationFrame(loop) : 0; };
+    orbit.addEventListener('pointermove', e => { const r = orbit.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width - .5; ty = (e.clientY - r.top) / r.height - .5; if (!f) f = requestAnimationFrame(loop); });
+    orbit.addEventListener('pointerleave', () => { tx = ty = 0; if (!f) f = requestAnimationFrame(loop); });
   }
 }
 
@@ -109,7 +138,7 @@ const moveInd = () => {
 const markChips = () => chips.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === topic));
 chips.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.dataset.t === topic) return;
-  topic = b.dataset.t; shown = PAGE; markChips(); moveInd(); save(); render(true);
+  topic = b.dataset.t; page = 1; markChips(); moveInd(); save(); render(true);
   b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth' });
 });
 addEventListener('resize', moveInd);
@@ -119,11 +148,11 @@ let qt;
 q.addEventListener('input', () => {
   qx.hidden = !q.value;
   clearTimeout(qt);
-  qt = setTimeout(() => { query = q.value.trim(); shown = PAGE; save(); render(true); }, 180);
+  qt = setTimeout(() => { query = q.value.trim(); page = 1; save(); render(true); }, 180);
 });
 q.addEventListener('keydown', e => { if (e.key === 'Escape' && q.value) { q.value = ''; q.dispatchEvent(new Event('input')); } });
 qx.addEventListener('click', () => { q.value = ''; q.dispatchEvent(new Event('input')); q.focus(); });
-$('#blReset').addEventListener('click', () => { q.value = ''; qx.hidden = true; query = ''; topic = 'all'; shown = PAGE; markChips(); moveInd(); save(); render(true); });
+$('#blReset').addEventListener('click', () => { q.value = ''; qx.hidden = true; query = ''; topic = 'all'; page = 1; markChips(); moveInd(); save(); render(true); });
 
 /* ---------- cards ---------- */
 const mark = s => {
@@ -173,18 +202,21 @@ let busy = 0;
 function render(animate, keep) {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const hits = POSTS.filter(p => (topic === 'all' || p._t === topic) && words.every(w => p._s.includes(w)));
-  const showFeat = topic === 'all' && !query && hits.length > 0;
-  const rest = showFeat ? hits.slice(1) : hits;
+  // the big featured card is the newest post, on page 1 of "All" only
+  const hitsFeat = topic === 'all' && !query && hits.length > 0;
+  const rest = hitsFeat ? hits.slice(1) : hits;
+  const pages = Math.max(1, Math.ceil(rest.length / PAGE));
+  if (page > pages) { page = pages; save(); }
+  const showFeat = hitsFeat && page === 1;
+  const from = (page - 1) * PAGE, to = Math.min(rest.length, page * PAGE);
   const draw = () => {
     feat.innerHTML = showFeat ? featured(hits[0]) : '';
     feat.hidden = !showFeat;
-    grid.innerHTML = rest.slice(0, shown).map(card).join('');
-    const left = rest.length - Math.min(shown, rest.length);
-    more.hidden = left <= 0;
-    more.querySelector('span').textContent = left > 0 ? `Show more articles (${left} left)` : '';
+    grid.innerHTML = rest.slice(from, to).map(card).join('');
+    pager(pages);
     empty.hidden = hits.length > 0;
     count.textContent = hits.length
-      ? `Showing ${Math.min(hits.length, (showFeat ? 1 : 0) + Math.min(shown, rest.length))} of ${hits.length} article${hits.length === 1 ? '' : 's'}` +
+      ? `Showing ${pages === 1 ? hits.length : (hitsFeat ? (page === 1 ? 1 : from + 2) : from + 1) + '–' + (hitsFeat ? to + 1 : to)} of ${hits.length} article${hits.length === 1 ? '' : 's'}` +
         (topic !== 'all' ? ` in ${topicName(topic)}` : '') + (query ? ` for “${query}”` : '')
       : '';
     const kids = [...grid.children];
@@ -199,10 +231,31 @@ function render(animate, keep) {
   } else draw();
 }
 
-more.addEventListener('click', () => {
-  const before = grid.children.length;
-  shown += PAGE; render(false, before);
-  const next = grid.children[before]; if (next) next.querySelector('a').focus({ preventScroll: true });
+/* ---------- numbered pages ---------- */
+const arrow = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d ? 'M5 12h14M13 6l6 6-6 6' : 'M19 12H5M11 6l-6 6 6 6'}"/></svg>`;
+function pager(pages) {
+  pgBox.hidden = pages <= 1;
+  if (pages <= 1) { pgBox.innerHTML = ''; return; }
+  const nums = [];
+  for (let i = 1; i <= pages; i++) if (i === 1 || i === pages || Math.abs(i - page) <= 1 || (page <= 3 && i <= 4) || (page >= pages - 2 && i >= pages - 3)) nums.push(i);
+  let html = '', last = 0;
+  nums.forEach(i => {
+    if (i - last > 1) html += '<span class="bl-pgdots" aria-hidden="true">…</span>';
+    html += i === page ? `<span class="bl-pgn on" aria-current="page">${i}</span>` : `<a class="bl-pgn" href="?${link(i)}" data-pg="${i}" aria-label="Page ${i}">${i}</a>`;
+    last = i;
+  });
+  pgBox.innerHTML = `<a class="bl-pgarr${page === 1 ? ' off' : ''}" href="?${link(page - 1)}" data-pg="${page - 1}" aria-label="Previous page"${page === 1 ? ' aria-disabled="true" tabindex="-1"' : ''}>${arrow(0)}<span>Previous</span></a>
+    <span class="bl-pgnums">${html}</span>
+    <a class="bl-pgarr${page === pages ? ' off' : ''}" href="?${link(page + 1)}" data-pg="${page + 1}" aria-label="Next page"${page === pages ? ' aria-disabled="true" tabindex="-1"' : ''}><span>Next</span>${arrow(1)}</a>`;
+}
+const link = n => { const p = new URLSearchParams(); if (topic !== 'all') p.set('topic', topic); if (query) p.set('q', query); if (n > 1) p.set('page', n); return p.toString(); };
+pgBox.addEventListener('click', e => {
+  const a = e.target.closest('[data-pg]'); if (!a) return;
+  e.preventDefault();
+  const n = +a.dataset.pg; if (a.classList.contains('off') || n === page || n < 1) return;
+  page = n; save(); render(true);
+  const top = count; // just above the list; the search bar stays stuck at the top
+  scrollTo({ top: top.getBoundingClientRect().top + scrollY - 140, behavior: reduce ? 'auto' : 'smooth' });
 });
 
 markChips(); render(false);

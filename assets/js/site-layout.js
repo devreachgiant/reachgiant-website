@@ -45,10 +45,10 @@ const SITE = {
         ['Industry', 'industries'],
       ]],
       ['Our services', [
-        ['SEO and AI search', 'https://www.reachgiant.com/services/seo'],
-        ['Meta Ads', 'https://www.reachgiant.com/services/meta-ads'],
-        ['Google Ads', 'https://www.reachgiant.com/services/google-ads-management'],
-        ['Web development', 'https://www.reachgiant.com/services/web-development'],
+        ['SEO and AI search', 'services/seo'],
+        ['Meta Ads', 'services/meta-ads'],
+        ['Google Ads', 'services/google-ads-management'],
+        ['Web development', 'services/web-development'],
       ]],
       ['Learn more', [
         ['Blog', 'blog'],

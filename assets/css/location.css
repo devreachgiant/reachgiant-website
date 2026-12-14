@@ -1210,3 +1210,12 @@ section:has(.faqx){background:#fff}
 
 /* Responsive: as on the other pages, the header's call button hides on tablets and phones (the menu holds it) */
 @media (max-width:1000px){.top .top-cta{display:none}}
+
+.faq h2{font-size:var(--fs-h2)}
+.faq summary:hover{color:var(--redt)}
+
+/* FAQ dividers: same colour as the Contact page */
+.faq-sec .faq details{border-bottom:1px solid #DEDBD3}
+.faq-sec .faq details:first-child{border-top:1px solid #DEDBD3}
+.faq-sec .faq summary::after{border:1px solid #C9C6BD}
+.faq-sec .faq details[open] summary::after{border-color:var(--red)}

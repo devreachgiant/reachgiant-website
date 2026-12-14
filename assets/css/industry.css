@@ -421,6 +421,27 @@ html.ip-vm-lock{overflow:hidden}
 @media (max-width:600px){.ht-tabs{grid-auto-columns:minmax(78%,1fr)}.ht-stage{min-height:0}.ht-big{font-size:96px}}
 @media (prefers-reduced-motion:reduce){.ht-pane,.ht-pane>*,.ht-tab,.ht-tn{transition:none!important}.ht-glow,.ht-prog{animation:none!important}}
 
+/* "The honest picture": smoother motion — gliding tab highlight, direction-aware card change, sheen */
+.ht-tabs{position:relative;isolation:isolate}
+.ht-ind{position:absolute;z-index:-1;left:0;top:0;border-radius:18px;background:var(--panel);border:1px solid rgba(var(--red-rgb),.35);box-shadow:0 24px 50px -34px rgba(var(--red-rgb),.55);pointer-events:none;opacity:0;transition:translate .65s var(--spring),width .65s var(--spring),height .65s var(--spring),opacity .3s}
+.ht.js .ht-ind.ready{opacity:1}
+.ht.js .ht-tab[aria-selected="true"]{background:transparent;border-color:transparent;box-shadow:none}
+.ht.js .ht-tab{transition:transform .5s var(--spring),border-color .5s}
+.ht-tab[aria-selected="true"] .ht-tn{animation:htpop .55s var(--spring)}
+.ht-stage::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.09) 48%,rgba(var(--red-rgb),.12) 52%,transparent 65%);translate:-110% 0}
+.ht-stage.flash::after{animation:htsheen 1.1s var(--spring)}
+.ht.js .ht-pane>*{transition:opacity .7s var(--spring),translate .9s var(--spring),filter .7s var(--spring)}
+.ht.js .ht-pane:not(.on)>*{opacity:0;translate:0 calc(var(--dir,1) * -28px);filter:blur(6px);transition-duration:.35s;transition-delay:0s}
+.ht.js .ht-pane.entering>*{translate:0 calc(var(--dir,1) * 34px);filter:blur(8px);opacity:0;transition:none}
+.ht.js .ht-pane.on .ht-k{transition-delay:.08s}.ht.js .ht-pane.on h3{transition-delay:.16s}.ht.js .ht-pane.on p{transition-delay:.26s}
+.ht.js .ht-pane.on .ht-big{transition:opacity .9s var(--spring) .05s,translate 1s var(--spring) .05s,rotate 1s var(--spring) .05s,filter .7s}
+.ht.js .ht-pane.entering .ht-big{translate:0 60%;rotate:-8deg}
+.ht-glow{transition:translate 1.2s var(--spring)}
+.ht-stage[data-pt="1"] .ht-glow{translate:-20% 25%}.ht-stage[data-pt="2"] .ht-glow{translate:-45% 55%}.ht-stage[data-pt="3"] .ht-glow{translate:-10% 70%}
+@keyframes htpop{0%{scale:.7}60%{scale:1.15}100%{scale:1.06}}
+@keyframes htsheen{from{translate:-110% 0}to{translate:110% 0}}
+@media (prefers-reduced-motion:reduce){.ht-ind,.ht-stage::after,.ht-tab[aria-selected="true"] .ht-tn{transition:none!important;animation:none!important}.ht.js .ht-pane>*{filter:none!important}}
+
 /* ---------- Why choose: numbered rows (number / title / text) ---------- */
 .cz{--spring:cubic-bezier(.16,1,.3,1);margin:0;padding:0;list-style:none;position:relative}
 .cz::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line)}

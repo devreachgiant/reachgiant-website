@@ -138,8 +138,28 @@ if (ht) {
   const DUR = 8000;
   let cur = 0, timer = null, touched = false, inView = false;
   ht.style.setProperty('--dur', DUR + 'ms');
+  const stage = ht.querySelector('.ht-stage'), row = ht.querySelector('.ht-tabs');
+  let ind = null;
+  if (row) { ind = document.createElement('span'); ind.className = 'ht-ind'; ind.setAttribute('aria-hidden', 'true'); row.prepend(ind); }
+  const place = () => {
+    const t = tabs[cur]; if (!ind || !t) return;
+    ind.style.width = t.offsetWidth + 'px'; ind.style.height = t.offsetHeight + 'px';
+    ind.style.translate = t.offsetLeft + 'px ' + t.offsetTop + 'px';
+    requestAnimationFrame(() => ind.classList.add('ready'));
+  };
+  addEventListener('resize', place);
   const show = (i, focus) => {
+    const prev = cur;
     cur = (i + tabs.length) % tabs.length;
+    if (prev !== cur && !calm) {
+      const dir = (cur > prev && !(prev === 0 && cur === tabs.length - 1)) || (prev === tabs.length - 1 && cur === 0) ? 1 : -1;
+      ht.style.setProperty('--dir', dir);
+      const np = panes[cur];
+      panes.forEach(p => p.classList.toggle('on', p === np));
+      np.classList.add('entering'); void np.offsetWidth; np.classList.remove('entering');
+      if (stage) { stage.classList.remove('flash'); void stage.offsetWidth; stage.classList.add('flash'); }
+    }
+    if (stage) stage.dataset.pt = cur;
     tabs.forEach((t, k) => { t.setAttribute('aria-selected', k === cur); t.tabIndex = k === cur ? 0 : -1; });
     panes.forEach((p, k) => p.classList.toggle('on', k === cur));
     const t = tabs[cur];
@@ -147,6 +167,7 @@ if (ht) {
       const prog = t.querySelector('.ht-prog');
       if (prog) { prog.style.animation = 'none'; void prog.offsetWidth; prog.style.animation = ''; }
       if (focus) t.focus();
+      place();
       const row = t.parentElement;
       if (row && row.scrollWidth > row.clientWidth) row.scrollTo({ left: t.offsetLeft - row.offsetLeft, behavior: calm ? 'auto' : 'smooth' });
     }

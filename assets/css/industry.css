@@ -500,6 +500,31 @@ html.ip-vm-lock{overflow:hidden}
 @media (max-width:600px){.fx-row{grid-template-columns:42px minmax(0,1fr);gap:14px;padding:20px}.fx-badge{width:42px;height:42px}}
 @media (prefers-reduced-motion:reduce){.fx-row,.fx-row::before,.fx-badge b,.fx-b path,.fx-tag span,.fx-ring .fx-arc{transition:none!important}.fx-row::after,.fx-count b{animation:none!important}}
 
+/* Problems we fix: extra motion */
+.fx-row{--mx:50%;--my:50%;--d:calc(var(--i,0) * 90ms);isolation:isolate}
+.fx-row .fx-glow{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(340px circle at var(--mx) var(--my),rgba(var(--red-rgb),.09),transparent 60%);opacity:0;transition:opacity .45s}
+.fx-row:hover .fx-glow{opacity:1}
+.fx-row{transition:border-color .6s var(--spring),box-shadow .6s var(--spring),transform .5s var(--spring),opacity 1s var(--spring) var(--d),translate 1.1s var(--spring) var(--d),filter 1s var(--spring) var(--d)}
+.fx-row.ip-r:not(.in){opacity:0;translate:70px 0;filter:blur(6px)}
+.fx-badge::after{content:"";position:absolute;inset:0;border-radius:16px;border:2px solid var(--red);opacity:0;pointer-events:none}
+.fx-row.fixed .fx-badge{animation:fxpop .7s var(--spring)}
+.fx-row.fixed .fx-badge::after{animation:fxripple 1s var(--spring) .15s}
+.fx-row:hover .fx-badge{rotate:-6deg;transition:rotate .5s var(--spring)}
+.fx-badge{transition:rotate .5s var(--spring)}
+.fx-ring{overflow:visible}
+.fx-orbit{fill:none;stroke:rgba(255,255,255,.18);stroke-width:1.5;stroke-dasharray:.02 .03;transform-origin:60px 60px;animation:fxorbit 14s linear infinite}
+.fx-meter.pulse .fx-arc{animation:fxarc .7s var(--spring)}
+.fx-meter.done{background:linear-gradient(135deg,#1a0806,#3a0c07 60%,#111)}
+.fx-meter.done::after{content:"";position:absolute;inset:0;border-radius:inherit;border:1.5px solid rgba(var(--red-rgb),.6);animation:fxdone 1.6s var(--spring)}
+.fx-meter.done .fx-count small{color:#fff}
+@keyframes fxpop{0%{scale:1}35%{scale:1.22}60%{scale:.94}100%{scale:1}}
+@keyframes fxripple{0%{opacity:.9;scale:1}100%{opacity:0;scale:1.7}}
+@keyframes fxorbit{to{rotate:360deg}}
+@keyframes fxarc{50%{filter:drop-shadow(0 0 14px rgba(var(--red-rgb),1))}}
+@keyframes fxdone{0%{opacity:1;scale:1}100%{opacity:0;scale:1.08}}
+@media (max-width:600px){.fx-row.ip-r:not(.in){translate:0 30px}}
+@media (prefers-reduced-motion:reduce){.fx-row{transition:none!important;filter:none!important;translate:none!important}.fx-badge,.fx-badge::after,.fx-orbit,.fx-meter .fx-arc,.fx-meter::after{animation:none!important}}
+
 /* ---------- Why choose: numbered rows (number / title / text) ---------- */
 .cz{--spring:cubic-bezier(.16,1,.3,1);margin:0;padding:0;list-style:none;position:relative}
 .cz::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line)}

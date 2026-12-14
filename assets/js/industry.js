@@ -199,7 +199,13 @@ if (ht) {
 const fx = document.querySelector('.fx');
 if (fx) {
   const rows = [...fx.querySelectorAll('.fx-row')];
-  const now = fx.querySelector('.fx-now');
+  const now = fx.querySelector('.fx-now'), meter = fx.querySelector('.fx-meter');
+  const ring = fx.querySelector('.fx-ring');
+  if (ring) { const o = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); o.setAttribute('class', 'fx-orbit'); o.setAttribute('cx', 60); o.setAttribute('cy', 60); o.setAttribute('r', 59); o.setAttribute('pathLength', 1); ring.prepend(o); }
+  rows.forEach(r => {
+    const g = document.createElement('span'); g.className = 'fx-glow'; g.setAttribute('aria-hidden', 'true'); r.prepend(g);
+    r.addEventListener('pointermove', ev => { const b = r.getBoundingClientRect(); r.style.setProperty('--mx', (ev.clientX - b.left) + 'px'); r.style.setProperty('--my', (ev.clientY - b.top) + 'px'); });
+  });
   let last = -1;
   const sync = () => {
     const line = innerHeight * .62;
@@ -209,6 +215,7 @@ if (fx) {
       last = n;
       fx.style.setProperty('--fp', (n / rows.length).toFixed(3));
       if (now) { now.textContent = String(n).padStart(2, '0'); now.classList.remove('bump'); void now.offsetWidth; now.classList.add('bump'); }
+      if (meter) { meter.classList.remove('pulse'); void meter.offsetWidth; meter.classList.add('pulse'); meter.classList.toggle('done', n === rows.length); }
     }
   };
   const io = new IntersectionObserver(sync, { rootMargin: '0px 0px -38% 0px', threshold: [0, 1] });

@@ -159,6 +159,7 @@ if (ht) {
   };
   tabs.forEach((t, k) => {
     t.addEventListener('click', () => { stop(); show(k); });
+    t.addEventListener('pointerenter', ev => { if (ev.pointerType === 'mouse' && k !== cur) { stop(); show(k); } });
     t.addEventListener('keydown', ev => {
       const m = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[ev.key];
       if (ev.key === 'Home' || ev.key === 'End' || m) { ev.preventDefault(); stop(); show(ev.key === 'Home' ? 0 : ev.key === 'End' ? tabs.length - 1 : cur + m, true); }

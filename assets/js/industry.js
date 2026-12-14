@@ -77,7 +77,7 @@ if (reduce) {
 
 /* ---- things rise in as they arrive ---- */
 const rise = [
-  '.ov-title', '.ov-lead', '.ov-step', '.ht-side', '.ht-stage', '.rz-spine', '.rz-card', '.ip-card', '.ip-bul li', '.ip-ai-line', '.ip-node', '.fx-row',
+  '.ov-title', '.ov-lead', '.ov-step', '.ht-side', '.ht-stage', '.rz-head', '.rz-spine', '.rz-card', '.ip-card', '.ip-bul li', '.ip-ai-line', '.ip-node', '.fx-row',
   '.ip-step', '.ip-q', '.ip-link-card', '.ip-all'
 ].join(',');
 const items = $(rise).filter(el => !el.closest('.ip-hero'));

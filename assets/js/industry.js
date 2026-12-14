@@ -79,7 +79,7 @@ if (reduce) {
 /* ---- things rise in as they arrive ---- */
 const rise = [
   '.ov-title', '.ov-lead', '.ov-step', '.ht-side', '.ht-stage', '.rz-head', '.rz-spine', '.rz-card', '.ip-card', '.ip-bul li', '.ip-ai-line', '.ip-node', '.fx-row',
-  '.ip-step', '.ip-q', '.ip-link-card', '.ip-all'
+  '.ip-step', '.ip-q', '.mx-card'
 ].join(',');
 const items = $(rise).filter(el => !el.closest('.ip-hero'));
 items.forEach(el => {
@@ -226,3 +226,10 @@ if (fx) {
   addEventListener('resize', sync);
   sync();
 }
+
+/* Keep exploring: red light follows the pointer on the service cards */
+$('.mx-card').forEach(c => c.addEventListener('pointermove', e => {
+  const r = c.getBoundingClientRect();
+  c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+  c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+}));

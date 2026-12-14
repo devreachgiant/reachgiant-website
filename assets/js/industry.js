@@ -77,7 +77,7 @@ if (reduce) {
 
 /* ---- things rise in as they arrive ---- */
 const rise = [
-  '.ov-title', '.ov-lead', '.ov-step', '.ht-side', '.ht-stage', '.cz-row', '.ip-card', '.ip-bul li', '.ip-ai-line', '.ip-node', '.fx-row',
+  '.ov-title', '.ov-lead', '.ov-step', '.ht-side', '.ht-stage', '.cw-p', '.ip-card', '.ip-bul li', '.ip-ai-line', '.ip-node', '.fx-row',
   '.ip-step', '.ip-q', '.ip-link-card', '.ip-all'
 ].join(',');
 const items = $(rise).filter(el => !el.closest('.ip-hero'));
@@ -225,3 +225,51 @@ if (fx) {
   addEventListener('resize', sync);
   sync();
 }
+
+/* "Why choose": expanding panels. Hover, focus or click opens one; they also
+   move on by themselves while in view until the visitor picks one. */
+(function () {
+  var deck = document.querySelector('.cw');
+  if (!deck) return;
+  var ps = [].slice.call(deck.querySelectorAll('.cw-p'));
+  var now = document.querySelector('.cw-now');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var wide = window.matchMedia('(min-width: 1101px)');
+  var cur = 0, timer = null, seen = false, stopped = false, T = 6000;
+  function set(i) {
+    if (i === cur) return;
+    ps[cur].classList.remove('on'); cur = i; ps[cur].classList.add('on');
+    if (now) { now.textContent = (i + 1 < 10 ? '0' : '') + (i + 1); now.classList.remove('bump'); void now.offsetWidth; now.classList.add('bump'); }
+    if (timer) arm();
+  }
+  function arm() {
+    clearTimeout(timer); timer = null;
+    if (stopped || reduce || !seen || !wide.matches) { deck.classList.remove('auto'); return; }
+    deck.classList.remove('auto'); void deck.offsetWidth; deck.classList.add('auto');
+    deck.style.setProperty('--cwt', T + 'ms');
+    timer = setTimeout(function () { timer = 1; set((cur + 1) % ps.length); }, T);
+  }
+  function stop() { stopped = true; clearTimeout(timer); timer = null; deck.classList.remove('auto'); }
+  ps.forEach(function (p, i) {
+    p.addEventListener('pointerenter', function (ev) { if (ev.pointerType === 'mouse' && wide.matches) { stop(); set(i); } });
+    p.addEventListener('focus', function () { stop(); set(i); });
+    p.addEventListener('click', function () { stop(); set(i); });
+    p.addEventListener('keydown', function (ev) {
+      var k = ev.key, n = null;
+      if (k === 'ArrowRight' || k === 'ArrowDown') n = (i + 1) % ps.length;
+      if (k === 'ArrowLeft' || k === 'ArrowUp') n = (i - 1 + ps.length) % ps.length;
+      if (n !== null) { ev.preventDefault(); ps[n].focus(); }
+    });
+    p.addEventListener('pointermove', function (ev) {
+      var r = p.getBoundingClientRect();
+      p.style.setProperty('--mx', (ev.clientX - r.left) + 'px');
+      p.style.setProperty('--my', (ev.clientY - r.top) + 'px');
+    });
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) { seen = e.isIntersecting; if (seen) { if (!timer) arm(); } else { clearTimeout(timer); timer = null; deck.classList.remove('auto'); } });
+    }, { threshold: .4 }).observe(deck);
+  }
+  if (wide.addEventListener) wide.addEventListener('change', arm);
+})();

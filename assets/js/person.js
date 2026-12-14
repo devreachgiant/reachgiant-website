@@ -28,12 +28,22 @@ if (steps.length) {
 const cal = document.querySelector('.pcal');
 if (cal) {
   const frame = cal.querySelector('iframe');
+  /* Compact header: Calendly's own header (big logo and long description) is hidden, and a short one like Matthew's sits above the calendar */
+  if (cal.hasAttribute('data-compact')) {
+    const esc = s => String(s || '').replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+    const hd = document.createElement('div');
+    hd.className = 'pcal-head';
+    hd.innerHTML = '<small>' + esc(cal.dataset.host) + '</small><b>' + esc(cal.dataset.title) + '</b>' +
+      '<span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' + esc(cal.dataset.len) + '</span>' +
+      '<span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>Web conferencing details provided upon confirmation.</span>';
+    cal.insertBefore(hd, frame);
+  }
   const load = () => {
     if (frame.src) return;
     const red = (getComputedStyle(document.documentElement).getPropertyValue('--red') || '#D91F0F').trim().replace('#', '').toLowerCase();
     frame.addEventListener('load', () => cal.classList.add('rdy'), { once: true });
     frame.src = cal.dataset.cal + '?embed_domain=' + encodeURIComponent(location.hostname || 'www.reachgiant.com') +
-      '&embed_type=Inline&hide_gdpr_banner=1&primary_color=' + red;
+      '&embed_type=Inline&hide_gdpr_banner=1&primary_color=' + red + (cal.hasAttribute('data-compact') ? '&hide_event_type_details=1' : '');
   };
   /* Calendly tells the page how tall its calendar is, so the frame grows to fit and never shows its own scrollbar */
   addEventListener('message', e => {

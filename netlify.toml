@@ -671,6 +671,12 @@
   force = true
 
 [[redirects]]
+  from = "/blog.html"
+  to = "/blog"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "/book-meeting.html"
   to = "/book-meeting"
   status = 301

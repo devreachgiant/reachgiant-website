@@ -51,7 +51,7 @@ const SITE = {
         ['Web development',   'https://www.reachgiant.com/services/web-development'],
       ]],
       ['Learn more', [
-        ['Blog',         'https://www.reachgiant.com/blog'],
+        ['Blog',         'blog'],
         ['Contact',      'contact'],
         ['Client login', 'https://giant.reachgiant.com'],
       ]],

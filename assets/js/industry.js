@@ -71,12 +71,19 @@ if (!reduce && matchMedia('(hover:hover) and (min-width:1001px)').matches) {
   const hero = document.querySelector('.ip-hero');
   const scene = document.querySelector('.ip-scene');
   if (hero && scene) {
+    /* eased follow: the picture glides toward the pointer instead of jumping */
+    let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+    const step = () => {
+      cx += (tx - cx) * .08; cy += (ty - cy) * .08;
+      scene.style.setProperty('--px', cx.toFixed(4)); scene.style.setProperty('--py', cy.toFixed(4));
+      raf = (Math.abs(tx - cx) > .001 || Math.abs(ty - cy) > .001) ? requestAnimationFrame(step) : 0;
+    };
+    const go = () => { if (!raf) raf = requestAnimationFrame(step); };
     hero.addEventListener('pointermove', e => {
       const r = hero.getBoundingClientRect();
-      scene.style.setProperty('--px', ((e.clientX - r.left) / r.width - .5).toFixed(3));
-      scene.style.setProperty('--py', ((e.clientY - r.top) / r.height - .5).toFixed(3));
+      tx = (e.clientX - r.left) / r.width - .5; ty = (e.clientY - r.top) / r.height - .5; go();
     });
-    hero.addEventListener('pointerleave', () => { scene.style.setProperty('--px', 0); scene.style.setProperty('--py', 0); });
+    hero.addEventListener('pointerleave', () => { tx = 0; ty = 0; go(); });
   }
 }
 

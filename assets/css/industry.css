@@ -889,3 +889,25 @@ html.ip-vm-lock{overflow:hidden}
 .ip-scene[role="button"]:hover .ipv-hint,.ip-scene[role="button"]:focus-visible .ipv-hint{opacity:1;translate:0 0}
 @media (max-width:900px){.ipv-back{width:78%}.ipv-tag{margin-right:calc(11% + 14px)}.ipv-hint{display:none}}
 @media (prefers-reduced-motion:reduce){.ipv-card.mn,.ipv-back,.ipv-tag,.ipv-tag i{animation:none!important}.ipv-card.mn::after{display:none}.ipv-card.mn{transform:none}}
+
+/* ---------- Hero picture: bigger card, smoother hover ---------- */
+@property --lift{syntax:"<length>";inherits:true;initial-value:0px}
+@property --zoom{syntax:"<number>";inherits:true;initial-value:1}
+.ipv-card.mn,.ipv-back{width:min(86%,480px)}
+.ipv-card.mn{display:flex;flex-direction:column;
+  transform:perspective(1100px) rotateY(calc(var(--px) * 10deg)) rotateX(calc(var(--py) * -8deg)) translate(calc(var(--px) * -12px),calc(var(--py) * -12px + var(--lift))) scale(var(--zoom));
+  transition:transform .9s cubic-bezier(.16,1,.3,1),--lift .9s cubic-bezier(.16,1,.3,1),--zoom .9s cubic-bezier(.16,1,.3,1),box-shadow .9s cubic-bezier(.16,1,.3,1),scale .9s cubic-bezier(.16,1,.3,1)}
+.ipv-card.mn .ad-img.v3,.ipv-card.mn .se-me,.ipv-card.mn .wb-body{flex:1;min-height:clamp(260px,23vw,340px);display:grid;place-items:center;align-content:center}
+.ipv-card.mn .wb-body{padding:18px;border-radius:18px;background-color:#F4F1EB;background-image:linear-gradient(rgba(var(--red-rgb),.07) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--red-rgb),.07) 1px,transparent 1px);background-size:18px 18px}
+.ipv-card.mn .se-me{padding:16px}
+.ipv-card.mn .wg{width:100%;margin:0;zoom:1.14;transition:translate .9s cubic-bezier(.16,1,.3,1),box-shadow .9s cubic-bezier(.16,1,.3,1)}
+.ipv-tag{margin-top:-34px}
+.ipv-hint{margin-bottom:-26px}
+/* hover: lift, grow, widget rises, glow warms */
+.ip-scene[role="button"]:hover .ipv-card.mn,.ip-scene[role="button"]:focus-visible .ipv-card.mn{scale:1;--lift:-12px;--zoom:1.03;box-shadow:0 0 0 1px rgba(255,255,255,.9) inset,0 80px 120px -40px rgba(0,0,0,1),0 0 0 2px rgba(var(--red-rgb),.6),0 0 60px -10px rgba(var(--red-rgb),.55)}
+.ip-scene[role="button"]:hover .ipv-card.mn .wg{translate:0 -4px;box-shadow:0 30px 44px -24px rgba(0,0,0,.6)}
+.ipv-glow{transition:scale 1.2s cubic-bezier(.16,1,.3,1),opacity 1.2s}
+.ip-scene[role="button"]:hover .ipv-glow{scale:1.12;opacity:1}
+.ipv-back{transition:rotate 1s cubic-bezier(.16,1,.3,1),translate 1s cubic-bezier(.16,1,.3,1),opacity .8s}
+@media (max-width:900px){.ipv-card.mn,.ipv-back{width:min(88%,440px)}.ipv-card.mn .ad-img.v3,.ipv-card.mn .se-me,.ipv-card.mn .wb-body{min-height:230px}.ipv-card.mn .wg{zoom:1.05}.ipv-tag{margin-top:-30px}}
+@media (prefers-reduced-motion:reduce){.ipv-card.mn,.ipv-card.mn .wg,.ipv-back,.ipv-glow{transition:none}}

@@ -65,7 +65,11 @@ export const PG_SCHEMA = [
   `CREATE TABLE IF NOT EXISTS publish_log (id BIGSERIAL PRIMARY KEY, at TIMESTAMPTZ NOT NULL DEFAULT now(), by_user TEXT NOT NULL DEFAULT '', ok BOOLEAN NOT NULL, note TEXT NOT NULL DEFAULT '')`,
 ];
 let pgReady = null;
-const ensurePg = () => pgReady || (pgReady = (async () => { for (const s of PG_SCHEMA) await pg(s, []); })().catch(e => { pgReady = null; throw e; }));
+// On Netlify the tables come from netlify/database/migrations and the app may not create tables
+// itself ("permission denied"): then this step is skipped.
+const ensurePg = () => pgReady || (pgReady = (async () => {
+  for (const s of PG_SCHEMA) { try { await pg(s, []); } catch (e) { if (e.code === '42501') return; throw e; } }
+})().catch(e => { pgReady = null; throw e; }));
 
 let local = null;
 async function sqlite() {

@@ -442,6 +442,23 @@ html.ip-vm-lock{overflow:hidden}
 @keyframes htsheen{from{translate:-110% 0}to{translate:110% 0}}
 @media (prefers-reduced-motion:reduce){.ht-ind,.ht-stage::after,.ht-tab[aria-selected="true"] .ht-tn{transition:none!important;animation:none!important}.ht.js .ht-pane>*{filter:none!important}}
 
+/* ---------- AI at work: content icons that draw in, card glow and lift ---------- */
+.ai-card{--spring:cubic-bezier(.16,1,.3,1)}
+.ai-ico{position:relative;z-index:1;display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:rgba(var(--red-rgb),.12);border:1px solid rgba(var(--red-rgb),.35);color:#ff5a47;transition:background .5s var(--spring),color .5s,rotate .6s var(--spring),scale .6s var(--spring),box-shadow .5s}
+.ai-ico svg{width:26px;height:26px}
+.ai-ico svg path{stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset 1.3s var(--spring) calc(var(--i,0) * 140ms + .35s)}
+.ai-card.ip-r:not(.in) .ai-ico svg path{stroke-dashoffset:1}
+.ai-ico i{position:absolute;inset:-1px;border-radius:inherit;border:1.5px solid rgba(var(--red-rgb),.7);opacity:0;pointer-events:none}
+.ai-card.in .ai-ico i{animation:aiping 1.4s var(--spring) calc(var(--i,0) * 140ms + .6s) 1}
+.ai-card:hover .ai-ico{background:var(--red);border-color:var(--red);color:#fff;rotate:-6deg;scale:1.08;box-shadow:0 14px 30px -10px rgba(var(--red-rgb),.8)}
+.ai-card:hover .ai-ico svg path{animation:aidraw .9s var(--spring)}
+.ai-card h3{transition:translate .5s var(--spring)}
+.ai-card:hover h3{translate:4px 0}
+.ip-ai-grid .ai-card{gap:14px}
+@keyframes aiping{0%{opacity:.9;scale:1}100%{opacity:0;scale:1.6}}
+@keyframes aidraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.ai-ico,.ai-ico svg path,.ai-card h3{transition:none!important;animation:none!important}.ai-card .ai-ico svg path{stroke-dashoffset:0!important}.ai-ico i{display:none}}
+
 /* ---------- Why choose: numbered rows (number / title / text) ---------- */
 .cz{--spring:cubic-bezier(.16,1,.3,1);margin:0;padding:0;list-style:none;position:relative}
 .cz::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line)}

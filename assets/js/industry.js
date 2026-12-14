@@ -77,7 +77,7 @@ if (reduce) {
 
 /* ---- things rise in as they arrive ---- */
 const rise = [
-  '.ov-title', '.ov-lead', '.ov-step', '.wy-head', '.cz-row', '.ip-card', '.ip-bul li', '.ip-ai-line', '.ip-node', '.ip-fix-list li',
+  '.ov-title', '.ov-lead', '.ov-step', '.hp-head', '.hp-col', '.cz-row', '.ip-card', '.ip-bul li', '.ip-ai-line', '.ip-node', '.ip-fix-list li',
   '.ip-step', '.ip-q', '.ip-link-card', '.ip-all'
 ].join(',');
 const items = $(rise).filter(el => !el.closest('.ip-hero'));
@@ -128,30 +128,3 @@ document.querySelectorAll('.ov-step').forEach(el => {
   });
   el.addEventListener('pointerleave', () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
 });
-
-/* ---- "The honest picture": the point nearest the middle of the screen lights up ---- */
-const wy = document.querySelector('.wy');
-if (wy) {
-  wy.classList.add('js');
-  const pts = [...wy.querySelectorAll('.wy-pt')];
-  const cur = wy.querySelector('.wy-cur'), bar = wy.querySelector('.wy-track');
-  let on = -1, busy = false;
-  const pick = () => {
-    busy = false;
-    const mid = innerHeight * .5;
-    let best = 0, dist = Infinity;
-    pts.forEach((el, i) => {
-      const r = el.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - mid);
-      if (d < dist) { dist = d; best = i; }
-    });
-    if (best !== on) {
-      on = best;
-      pts.forEach((el, i) => el.classList.toggle('on', i === on));
-      if (cur) { cur.textContent = String(on + 1).padStart(2, '0'); cur.classList.remove('flip'); void cur.offsetWidth; cur.classList.add('flip'); }
-      if (bar) bar.style.setProperty('--wp', ((on + 1) / pts.length).toFixed(3));
-    }
-  };
-  addEventListener('scroll', () => { if (!busy) { busy = true; requestAnimationFrame(pick); } }, { passive: true });
-  addEventListener('resize', pick);
-  pick();
-}

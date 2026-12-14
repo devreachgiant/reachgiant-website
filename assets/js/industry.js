@@ -46,8 +46,9 @@ $('.ip-watch').forEach(btn => {
 $('.ip-q').forEach(q => {
   const b = q.querySelector('button');
   b.addEventListener('click', () => {
-    const open = q.classList.toggle('open');
-    b.setAttribute('aria-expanded', open);
+    const open = !q.classList.contains('open');
+    $('.ip-q').forEach(o => { o.classList.remove('open'); o.querySelector('button').setAttribute('aria-expanded', 'false'); });
+    if (open) { q.classList.add('open'); b.setAttribute('aria-expanded', 'true'); }
   });
 });
 

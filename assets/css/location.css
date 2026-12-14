@@ -1169,3 +1169,21 @@ a.fra-chip:hover{transform:translateY(-2px)}
 .svt button[aria-selected="true"]{box-shadow:0 -14px 22px -10px rgba(var(--red-rgb),.35)}
 .svs::before{-webkit-mask-image:linear-gradient(180deg,transparent 0,transparent 200px,#000 380px);mask-image:linear-gradient(180deg,transparent 0,transparent 200px,#000 380px)}
 .svs::after{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 110px),radial-gradient(circle at 80% 10%,#000,transparent 70%);-webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,transparent 0,#000 110px),radial-gradient(circle at 80% 10%,#000,transparent 70%);mask-composite:intersect}
+
+/* FAQ: same look as the Contact page */
+section:has(.faqx){background:#fff}
+.faqx .er-h{display:grid;gap:20px;justify-items:start}
+.faqx .er-h .k{display:none}
+.faqx h2{font-size:var(--fs-h2)!important;line-height:1.02!important;text-wrap:balance}
+.faqx .er-h .btn{margin-top:0}
+.faqx{grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(32px,5vw,80px)}
+.acc{border-top:1px solid #DEDBD3}
+.qa,.qa.open{border-bottom:1px solid #DEDBD3}
+.qa button{font:600 clamp(17px,1.4vw,20px)/1.4 var(--font-body);padding:22px 0}
+.qa button:hover{padding-left:0}
+.qa i{border:1px solid #C9C6BD;color:#0F0E0C;transition:transform .3s,background-color .3s,border-color .3s,color .3s}
+.qa i::before,.qa i::after{height:1.6px;margin-top:-.8px}
+.qa.open i{transform:rotate(45deg);background:var(--red);border-color:var(--red);color:#fff}
+.qa.open i::after{transform:rotate(90deg)}
+.ans p{font-size:16px;line-height:1.7}
+@media (max-width:900px){.faqx{grid-template-columns:1fr}}

@@ -212,25 +212,28 @@
 .ip-ck svg{width:22px;height:22px}
 
 /* ---------- FAQ ---------- */
-.ip-faq-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,84px);align-items:start}
-.ip-faq-side{position:sticky;top:96px;display:grid;gap:18px;justify-items:start}
-.ip-faq-side h2{font-size:var(--fs-h2);max-width:12ch;text-wrap:balance}
-.ip-faq-side p{margin:0;color:var(--soft);max-width:28em}
-.ip-qs{display:grid;gap:12px}
-.ip-q{border-radius:20px;border:1px solid var(--line);background:var(--panel);transition:border-color .3s,box-shadow .3s}
-.ip-q.open{border-color:rgba(var(--red-rgb),.55);box-shadow:var(--sh)}
-.ip-q button{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:20px;width:100%;padding:22px 24px;cursor:pointer;font:600 17px/1.4 var(--font-body);color:var(--ink)}
-.ip-q button:focus-visible{outline:3px solid var(--red);outline-offset:-3px;border-radius:20px}
-.ip-pm{position:relative;flex:none;width:32px;height:32px;border-radius:50%;background:var(--chip);transition:background .3s,transform .4s var(--ease)}
-.ip-pm::before,.ip-pm::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;margin:-1px 0 0 -6px;border-radius:2px;background:currentColor;transition:transform .4s var(--ease)}
+.ip-faq{background:#fff}
+.ip-faq-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(32px,5vw,80px);align-items:start}
+.ip-faq-side{position:sticky;top:96px;display:grid;gap:20px;justify-items:start}
+.ip-faq-side h2{margin:0;font-size:var(--fs-h2);text-wrap:balance}
+.ip-faq-side p{margin:0;color:var(--soft);line-height:1.6;max-width:28em}
+.ip-qs{display:block}
+.ip-q{border-bottom:1px solid var(--line)}
+.ip-q:first-child{border-top:1px solid var(--line)}
+.ip-q h3{margin:0}
+.ip-q button{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:20px;width:100%;min-height:44px;padding:22px 0;cursor:pointer;font:600 clamp(17px,1.4vw,20px)/1.4 var(--font-body);color:var(--ink);transition:color .25s}
+.ip-q button:hover{color:var(--redt)}
+.ip-q button:focus-visible{outline:3px solid var(--redt);outline-offset:3px;border-radius:10px}
+.ip-pm{position:relative;flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--edge);color:var(--ink);transition:transform .3s,background-color .3s,border-color .3s,color .3s}
+.ip-pm::before,.ip-pm::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:1.6px;margin:-.8px 0 0 -6px;border-radius:2px;background:currentColor}
 .ip-pm::after{transform:rotate(90deg)}
-.ip-q.open .ip-pm{background:var(--red);color:#fff;transform:rotate(180deg)}
-.ip-q.open .ip-pm::after{transform:rotate(0)}
+.ip-q.open .ip-pm{transform:rotate(45deg);background:var(--red);border-color:var(--red);color:#fff}
 .ip-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
 .ip-q.open .ip-a{grid-template-rows:1fr}
 .ip-a>div{overflow:hidden;visibility:hidden;transition:visibility .45s}
 .ip-q.open .ip-a>div{visibility:visible}
-.ip-a p{margin:0;padding:0 24px 24px;color:var(--soft);font:400 16px/1.75 var(--font-body);max-width:60em}
+.ip-a p{margin:0;padding:0 56px 24px 0;color:var(--soft);font:400 16px/1.7 var(--font-body)}
+@media (max-width:900px){.ip-faq-grid{grid-template-columns:1fr}.ip-faq-side{position:static}.ip-a p{padding-right:0}}
 
 /* ---------- More services for this industry ---------- */
 .ip-more-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
@@ -259,8 +262,6 @@
 .ipv-b small{display:none}
 .se-res{height:126px}
 .ip-ck{width:42px;height:42px}
-.ip-q button{padding:18px}
-.ip-a p{padding:0 18px 20px}
 }
 @media (prefers-reduced-motion:reduce){
 .ip-svc i,.ipv-glow,.ipv-bg,.ipv-card,.ipv-b,.ip-watch>b::after,.ip-vm,.ip-vm-box,.ip-vm-x,.ip-vm-x::before,.ip-vm-x svg,.ad-img>svg,.ad-img::after,.ad-btn,.ad-heart,.ipv-bars i,.se-caret,.se-ai>b svg,.se-ai .sk,.wb-btn,.wb-btn::after,.wb-cursor,.wb-phone,.ip-ai::before,.ip-node.hot,.ip-wire::after,.ip-spark{animation:none}
@@ -271,7 +272,7 @@
 .se-res li{animation:none!important}.se-res .r1{top:48px}.se-res .r2{top:96px}.se-res .me{top:0}
 .wb-build>*,.wb-hero>*{animation:none;opacity:1;translate:none}
 .wb-cursor{display:none}
-.ip-a,.ip-pm,.ip-pm::before,.ip-pm::after{transition:none}
+.ip-a,.ip-a>div,.ip-pm,.ip-q button{transition:none}
 }
 
 /* ---------- Closing strategy-call section: the shared .cta from style.css, as on every page ---------- */

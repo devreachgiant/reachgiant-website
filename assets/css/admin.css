@@ -919,3 +919,17 @@ button.ap-rolesel.pop{animation:apRolePop .45s cubic-bezier(.3,1.6,.5,1)}
 .ap-nbadge.bump{animation:apBump .7s cubic-bezier(.34,1.56,.64,1)}
 @keyframes apBump{0%{transform:scale(.6)}45%{transform:scale(1.35);box-shadow:0 0 0 6px rgba(227,30,36,.25)}100%{transform:none;box-shadow:0 0 0 0 rgba(227,30,36,0)}}
 @media (prefers-reduced-motion:reduce){.ap-nbadge.bump{animation:none}}
+
+/* Desktop: the sidebar is pinned to the full screen height, so nothing taller than the page
+   (an open list, a long screen) can leave a gap under it while scrolling */
+@media (min-width:901px){
+  .ap-side{position:fixed;left:0;top:0;bottom:0;width:264px;height:auto}
+  .ap-main{grid-column:2}
+}
+/* the social network picker takes no room while it is closed, and still animates in */
+.ap-net:not(.open) .ap-net-menu{display:none}
+.ap-net.open .ap-net-menu{animation:apNetIn .25s var(--ease,ease)}
+.ap-net.up.open .ap-net-menu{animation-name:apNetUp}
+@keyframes apNetIn{from{opacity:0;transform:translateY(-6px) scale(.98)}}
+@keyframes apNetUp{from{opacity:0;transform:translateY(6px) scale(.98)}}
+@media (prefers-reduced-motion:reduce){.ap-net.open .ap-net-menu{animation:none}}

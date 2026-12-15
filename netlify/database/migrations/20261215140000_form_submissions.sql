@@ -1,0 +1,4 @@
+-- Messages sent with the website's contact form. The admin panel lists them under "Form entries".
+-- mail_admin / mail_user record whether the team email and the confirmation went out.
+CREATE TABLE IF NOT EXISTS form_submissions (id TEXT PRIMARY KEY, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), form TEXT NOT NULL DEFAULT 'contact', name TEXT NOT NULL DEFAULT '', email TEXT NOT NULL DEFAULT '', company TEXT NOT NULL DEFAULT '', budget TEXT NOT NULL DEFAULT '', interests TEXT NOT NULL DEFAULT '', message TEXT NOT NULL DEFAULT '', page TEXT NOT NULL DEFAULT '', ip TEXT NOT NULL DEFAULT '', user_agent TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'new', mail_admin TEXT NOT NULL DEFAULT '', mail_user TEXT NOT NULL DEFAULT '');
+CREATE INDEX IF NOT EXISTS form_submissions_created ON form_submissions (created_at);

@@ -1,0 +1,86 @@
+/* Thank you page (thank-you.html): shown after the contact form is sent */
+
+/* ---------- banner ---------- */
+.ty-hero{padding-top:var(--hero-pt);padding-bottom:var(--hero-pb);display:flex;flex-direction:column;align-items:center;text-align:center}
+.ty-hero .eyebrow{margin-top:clamp(44px,5vw,58px)}
+.hero.ty h1{justify-items:center;margin:18px 0 0}
+.ty-hero .lead{margin:22px auto 0;max-width:36em}
+.ty-hero .ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:30px;width:auto}
+.ty-glow{position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(40vw 40vw at 50% 22%,rgba(217,31,15,.22),transparent 70%)}
+
+/* the topics they picked, shown as small chips */
+.ty-picked{margin:18px auto 0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;color:var(--soft);font-size:15px}
+.ty-picked span{padding:6px 12px;border-radius:99px;border:1px solid var(--edge);color:var(--ink);font-weight:600;font-size:13.5px}
+
+/* ---------- the animated tick ---------- */
+.ty-badge{position:relative;width:clamp(120px,14vw,150px);aspect-ratio:1;display:grid;place-items:center}
+.ty-check{width:100%;height:100%;position:relative;z-index:2;overflow:visible;filter:drop-shadow(0 18px 30px rgba(217,31,15,.45))}
+.ty-check .c{fill:var(--red);stroke:none;transform-origin:60px 60px;animation:tyPop .7s cubic-bezier(.34,1.56,.64,1) .1s both}
+.ty-check .k{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:80;stroke-dashoffset:80;animation:tyDraw .55s cubic-bezier(.65,0,.35,1) .55s forwards}
+@keyframes tyPop{0%{transform:scale(0)}100%{transform:scale(1)}}
+@keyframes tyDraw{to{stroke-dashoffset:0}}
+
+/* rings that ripple out, again and again */
+.ty-ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(217,31,15,.55);opacity:0;animation:tyRing 3.2s cubic-bezier(.2,.6,.3,1) infinite}
+.ty-ring.r1{animation-delay:.9s}.ty-ring.r2{animation-delay:1.95s}.ty-ring.r3{animation-delay:3s}
+@keyframes tyRing{0%{transform:scale(.85);opacity:.9}100%{transform:scale(2.3);opacity:0}}
+
+/* three small dots circling the tick */
+.ty-orbit{position:absolute;inset:-22%;border-radius:50%;border:1px dashed rgba(255,255,255,.12);animation:tySpin 14s linear infinite,tyFade .8s ease 1s both}
+.ty-orbit i{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--red);top:-4.5px;left:calc(50% - 4.5px);box-shadow:0 0 12px rgba(217,31,15,.8)}
+.ty-orbit i:nth-child(2){top:auto;bottom:-4.5px;background:#fff;width:6px;height:6px;left:calc(50% - 3px)}
+.ty-orbit i:nth-child(3){top:calc(50% - 3.5px);left:-3.5px;width:7px;height:7px;background:#F2A59D}
+@keyframes tySpin{to{transform:rotate(360deg)}}
+@keyframes tyFade{from{opacity:0}to{opacity:1}}
+
+/* a little burst of sparks when the tick lands */
+.ty-spark{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:2px;background:var(--red);opacity:0;z-index:1;
+  animation:tyBurst .9s cubic-bezier(.2,.7,.3,1) .75s forwards}
+.ty-spark.s1{--x:-95px;--y:-60px}.ty-spark.s2{--x:100px;--y:-55px;background:#fff}.ty-spark.s3{--x:-110px;--y:30px;background:#F2A59D}
+.ty-spark.s4{--x:105px;--y:45px}.ty-spark.s5{--x:-30px;--y:-105px;background:#fff}.ty-spark.s6{--x:40px;--y:100px;background:#F2A59D}
+@keyframes tyBurst{0%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(200deg) scale(.4)}}
+
+/* ---------- what happens next ---------- */
+.ty-head{text-align:center;margin:0 auto clamp(30px,4vw,48px)}
+.ty-head .eyebrow{justify-content:center}
+.ty-head h2{font-size:var(--fs-h2);margin:14px 0 0}
+.ty-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,24px);counter-reset:ty;position:relative}
+.ty-steps::before{content:"";position:absolute;left:12%;right:12%;top:52px;height:2px;z-index:0;
+  background:linear-gradient(90deg,transparent,var(--red) 20%,var(--red) 80%,transparent);transform:scaleX(0);transform-origin:left;transition:transform 1.4s cubic-bezier(.65,0,.35,1) .3s}
+.ty-steps.in::before{transform:scaleX(1)}
+.ty-steps li{position:relative;z-index:1;counter-increment:ty;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:28px 26px 30px;
+  box-shadow:var(--sh);transition:transform .45s cubic-bezier(.2,.7,.3,1),border-color .3s}
+.ty-steps li:hover{transform:translateY(-6px);border-color:var(--edge)}
+.ty-steps li::after{content:"0" counter(ty);position:absolute;right:22px;top:22px;font:800 15px/1 var(--font-display);color:var(--mute);letter-spacing:.04em}
+.ty-ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--red);color:#fff;margin-bottom:20px;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+.ty-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ty-steps li:hover .ty-ic{transform:rotate(-8deg) scale(1.08)}
+.ty-steps b{display:block;font:800 clamp(19px,1.6vw,22px)/1.25 var(--font-display);letter-spacing:-.02em}
+.ty-steps p{margin:10px 0 0;color:var(--soft);font-size:16px;line-height:1.6}
+
+/* ---------- while you wait ---------- */
+.ty-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,18px)}
+.ty-link{position:relative;display:block;padding:26px 64px 26px 26px;border-radius:20px;border:1px solid var(--line);background:var(--panel);text-decoration:none;color:var(--ink);overflow:hidden;
+  transition:border-color .3s,transform .45s cubic-bezier(.2,.7,.3,1)}
+.ty-link::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(217,31,15,.18),transparent 60%);opacity:0;transition:opacity .4s}
+.ty-link:hover{border-color:var(--red);transform:translateY(-4px)}
+.ty-link:hover::before{opacity:1}
+.ty-link small{position:relative;display:block;font:600 12px/1 var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:var(--redt)}
+.ty-link b{position:relative;display:block;margin-top:12px;font:700 18px/1.35 var(--font-body)}
+.ty-link svg{position:absolute;right:24px;top:50%;width:22px;height:22px;margin-top:-11px;color:var(--ink);transition:transform .4s cubic-bezier(.2,.7,.3,1),color .3s}
+.ty-link:hover svg{transform:translateX(5px);color:var(--redt)}
+
+@media (max-width:900px){
+  .ty-steps,.ty-links{grid-template-columns:1fr}
+  .ty-steps::before{left:52px;right:auto;top:40px;bottom:40px;width:2px;height:auto;transform:scaleY(0);transform-origin:top;
+    background:linear-gradient(180deg,transparent,var(--red) 15%,var(--red) 85%,transparent)}
+  .ty-steps.in::before{transform:scaleY(1)}
+  .ty-hero .ctas{flex-direction:column;align-items:stretch;width:100%;max-width:360px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .ty-check .c,.ty-check .k,.ty-orbit,.ty-ring,.ty-spark{animation:none!important}
+  .ty-check .k{stroke-dashoffset:0}.ty-ring,.ty-spark{display:none}
+  .ty-steps::before{transform:none;transition:none}
+}

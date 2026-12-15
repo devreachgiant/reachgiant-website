@@ -10,14 +10,16 @@
    POST   /api/cms/publish             update the website (on your computer: runs tools/build.js; on Netlify: the build hook)
    GET    /api/cms/users               accounts              POST { action: add|password|active|role|delete, ... }
    POST   /api/cms/profile             change your own name, email, photo or password
+   GET    /api/cms/forms               contact form messages  POST { action: status|delete, ids, status }
 
    Roles (checked here on every request, read fresh from the database):
      admin   everything, including accounts, the menu and footer, and redirects
-     editor  blog posts, all pages and pictures, and publishing
+     editor  blog posts, all pages and pictures, publishing, and form entries
      author  blog posts and pictures only; saves wait for an admin or editor to publish, no deleting */
 import { readSession, json, hashPassword, checkPassword, makeSession, cookie, HOURS } from '../lib/auth.mjs';
 import { query, yes, dialect } from '../lib/db.mjs';
 import * as C from '../lib/content.mjs';
+import { mailConfig, readSaved, saveSettings, seal, send, testMail } from '../lib/mail.mjs';
 
 const IMG = /^image\/(jpeg|png|webp|gif|svg\+xml|avif)$/;
 const ROLES = ['admin', 'editor', 'author'];
@@ -53,6 +55,7 @@ export default async (req) => {
       return json({
         me: { email: me.email, name: me.name, avatar: me.avatar || '', role }, database: dialect, imported,
         counts: { posts: blog.length, live: blog.filter(p => p.published !== false).length, drafts: blog.filter(p => p.published === false).length, withPage: blog.filter(p => String(p.body || '').trim()).length, pagesEdited: pages.filter(p => (p.changes || []).length).length },
+        forms: isAuthor ? null : await newForms(),
         pending: await C.pending(), lastPublish: last, publishMode: publishMode(),
         recent: (await query('SELECT collection, slug, updated_at, updated_by FROM content_items WHERE updated_by <> ? ORDER BY updated_at DESC LIMIT 8', ['import'])),
       });
@@ -82,6 +85,23 @@ export default async (req) => {
         const data = clean(c, body.data);
         if (c === 'settings' && slug === 'redirects') { const err = checkRedirects(data.rules || []); if (err) return json({ error: err }, 400); }
         if (c === 'blog' && !data.title) return json({ error: 'Give the post a title.' }, 400);
+        const before = await C.get(c, body.oldSlug && body.oldSlug !== slug ? body.oldSlug : slug);
+        let moved = null; // [old address, new address]
+        if (c === 'pages') {
+          const stem = f => String(f || '').replace(/\.html$/, '');
+          const fileStem = stem(data.file), dir = fileStem.includes('/') ? fileStem.replace(/\/[^/]*$/, '/') : '';
+          if (data.path === fileStem) delete data.path;
+          if (data.path) {
+            if (['index', '404'].includes(fileStem)) return json({ error: 'The address of this page can’t be changed.' }, 400);
+            if ((data.path.includes('/') ? data.path.replace(/\/[^/]*$/, '/') : '') !== dir) return json({ error: 'A page keeps its folder: only the last part of the address can change.' }, 400);
+            const taken = await takenAddresses(req, c, slug);
+            if (taken.has(data.path)) return json({ error: 'Another page already uses /' + data.path + '.' }, 409);
+          }
+          const was = before ? (before.data.path || stem(before.data.file)) : fileStem, now = data.path || fileStem;
+          if (was !== now && !(before && before.state === 'draft')) moved = ['/' + was, '/' + now];
+        }
+        if (c === 'blog' && before && body.oldSlug && body.oldSlug !== slug && String(before.data.body || '').trim() && before.state !== 'draft')
+          moved = ['/blog-post/' + body.oldSlug, '/blog-post/' + slug];
         if (body.oldSlug && body.oldSlug !== slug) {
           if (await C.get(c, slug)) return json({ error: 'Another post already uses that address.' }, 409);
           await C.remove(c, body.oldSlug);
@@ -90,9 +110,10 @@ export default async (req) => {
         let published = null;
         if (body.publish) {
           await C.markLive(c, slug);
-          published = await publish(by, 'Saved ' + c + '/' + slug, scopeOf(c, slug));
-        }
-        return json({ ok: true, item: await C.get(c, slug), published, pending: await C.pending() });
+          if (moved) await addRedirect(moved[0], moved[1], by);
+          published = await publish(by, 'Saved ' + c + '/' + slug, scopeOf(c, slug) + (moved ? ',redirects' : ''));
+        } else if (moved) await addRedirect(moved[0], moved[1], by, false);
+        return json({ ok: true, item: await C.get(c, slug), published, moved, pending: await C.pending() });
       }
       if (req.method === 'DELETE') {
         if (c === 'settings') return json({ error: 'The menu and footer can’t be deleted.' }, 400);
@@ -103,6 +124,68 @@ export default async (req) => {
         const pub = wasLive ? await publish(by, 'Deleted ' + c + '/' + slug, scopeOf(c, slug)) : null;
         return json({ ok: true, published: pub, pending: await C.pending() });
       }
+    }
+
+    /* ---------- form entries ---------- */
+    if (route === 'forms') {
+      if (isAuthor) return deny('Form entries are for admins and editors.');
+      if (req.method === 'GET') {
+        const items = await query('SELECT id, created_at, form, name, email, company, budget, interests, message, page, status, mail_admin, mail_user FROM form_submissions ORDER BY created_at DESC LIMIT 2000');
+        const mc = await mailConfig();
+        return json({ items, mail: { ready: mc.ready, to: mc.to, source: mc.source } });
+      }
+      if (req.method === 'POST') {
+        const b = await req.json().catch(() => ({}));
+        const ids = [].concat(b.ids || []).map(String).filter(x => /^[0-9a-f-]{36}$/i.test(x)).slice(0, 500);
+        if (!ids.length) return json({ error: 'Pick a message first.' }, 400);
+        const marks = ids.map(() => '?').join(', ');
+        if (b.action === 'status') {
+          const st = ['new', 'read', 'replied'].includes(b.status) ? b.status : 'read';
+          await query(`UPDATE form_submissions SET status = ? WHERE id IN (${marks})`, [st, ...ids]);
+          return json({ ok: true, forms: await newForms() });
+        }
+        if (b.action === 'delete') {
+          await query(`DELETE FROM form_submissions WHERE id IN (${marks})`, ids);
+          return json({ ok: true, forms: await newForms() });
+        }
+      }
+      return json({ error: 'Unknown action' }, 400);
+    }
+
+    /* ---------- email settings (SMTP) for the form emails: admins only ---------- */
+    if (route === 'mail-settings') {
+      if (!isAdmin) return deny('Only admins can change the email settings.');
+      if (req.method === 'GET') {
+        const sv = await readSaved(), mc = await mailConfig();
+        return json({ host: sv.host || '', port: +sv.port || 465, user: sv.user || '', passSet: !!sv.pass, fromName: sv.fromName || 'ReachGiant', fromEmail: sv.fromEmail || '',
+          to: sv.to || mc.to.join(', '), confirm: sv.confirm !== false, ready: mc.ready, source: mc.source, updatedAt: sv._at || '', updatedBy: sv._by || '' });
+      }
+      const b = await req.json().catch(() => ({}));
+      const EM = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/i;
+      if (b.action === 'test') {
+        const mc = await mailConfig();
+        if (!mc.ready) return json({ error: 'Save the server, user name and password first.' }, 400);
+        const to = String(b.to || s.email).trim();
+        if (!EM.test(to)) return json({ error: 'Enter a valid email address for the test.' }, 400);
+        const m = testMail(s.name);
+        const r = await send(mc, { to, subject: m.subject, html: m.html, text: m.text, tag: 'test' });
+        return r === 'sent' ? json({ ok: true, to }) : json({ error: 'The email could not be sent: ' + r.replace(/^failed: /, '') }, 400);
+      }
+      if (b.action === 'clear') { await query("DELETE FROM admin_settings WHERE key = 'smtp'"); return json({ ok: true }); }
+      const old = await readSaved();
+      const host = String(b.host || '').trim().toLowerCase(), port = +b.port || 465, user = String(b.user || '').trim();
+      if (host && !/^[a-z0-9.-]+\.[a-z]{2,}$/.test(host)) return json({ error: 'The server name looks wrong (for example smtp.gmail.com).' }, 400);
+      if (![25, 465, 587, 2525].includes(port)) return json({ error: 'Use port 465 (SSL) or 587 (STARTTLS).' }, 400);
+      const fromEmail = String(b.fromEmail || '').trim(); if (fromEmail && !EM.test(fromEmail)) return json({ error: 'The “From” email address looks wrong.' }, 400);
+      const to = String(b.to || '').split(/[,;\s]+/).map(x => x.trim()).filter(Boolean);
+      if (!to.length) return json({ error: 'Add at least one address that gets the new-message emails.' }, 400);
+      const badTo = to.find(x => !EM.test(x)); if (badTo) return json({ error: badTo + ' is not a valid email address.' }, 400);
+      const v = { host, port, user: user.slice(0, 200), fromName: String(b.fromName || 'ReachGiant').replace(/[\r\n<>"]/g, '').trim().slice(0, 80) || 'ReachGiant',
+        fromEmail, to: to.slice(0, 10).join(', '), confirm: b.confirm !== false,
+        pass: b.pass ? seal(String(b.pass).slice(0, 500)) : (host && user && old.pass && old.host === host && old.user === user ? old.pass : (b.keepPass ? old.pass || '' : '')) };
+      await saveSettings(v, by);
+      const mc = await mailConfig();
+      return json({ ok: true, ready: mc.ready });
     }
 
     /* ---------- pictures ---------- */
@@ -242,10 +325,13 @@ function clean(c, d) {
     author: str(d.author, 80), image: str(d.image, 600), ...(d.image_alt ? { image_alt: str(d.image_alt, 200) } : {}), excerpt: str(d.excerpt, 400),
     topic: ['', 'ai', 'seo', 'google-ads', 'meta-ads', 'web', 'strategy'].includes(d.topic) ? d.topic : '',
     link: str(d.link, 600), published: d.published !== false, body: str(d.body, 200000),
+    ...(String(d.seo_title || '').trim() ? { seo_title: str(d.seo_title, 120).trim() } : {}),
+    ...(String(d.seo_description || '').trim() ? { seo_description: str(d.seo_description, 300).trim() } : {}),
   };
   if (c === 'pages') return {
     name: str(d.name, 120), ...(d.order ? { order: +d.order } : {}), file: str(d.file, 200),
     ...(/^(?:[a-z0-9-]+\/)?[a-z0-9-]+\.html$/.test(d.copyOf || '') ? { copyOf: d.copyOf } : {}), title: str(d.title, 200), description: str(d.description, 400),
+    ...(/^(?:[a-z0-9-]+\/)?[a-z0-9-]+$/.test(d.path || '') ? { path: d.path } : {}),
     changes: (Array.isArray(d.changes) ? d.changes : []).filter(x => x && x.find && x.replace != null && x.find !== x.replace).slice(0, 1000)
       .map(x => ({ find: str(x.find, 4000), replace: str(x.replace, 4000), ...(x.was && x.was !== x.find ? { was: str(x.was, 4000) } : {}) })),
   };
@@ -299,3 +385,34 @@ async function publish(by, what = '', only = '') {
 }
 
 export const config = { path: '/api/cms/*' };
+
+/* how many form messages nobody has opened yet (for the sidebar badge) */
+async function newForms() {
+  try { const [r] = await query("SELECT COUNT(*) AS n FROM form_submissions WHERE status = 'new'"); return { new: +(r && r.n) || 0 }; }
+  catch (e) { return { new: 0 }; }
+}
+
+/* A post or page moved: send its old address to the new one (301), and keep the list tidy:
+   older redirects that pointed to the old address now point straight to the new one,
+   and a redirect away from the new address (the page moving back) is removed. */
+async function addRedirect(from, to, by, live = true) {
+  const it = await C.get('settings', 'redirects');
+  const low = s => s.replace(/\/+$/, '').toLowerCase();
+  let rules = ((it && it.data && it.data.rules) || []).map(r => ({ ...r }));
+  rules.forEach(r => { if (low(r.to) === low(from)) r.to = to; });
+  rules = rules.filter(r => low(r.from) !== low(r.to) && low(r.from) !== low(to) && low(r.from) !== low(from));
+  rules.push({ from, to, code: 301 });
+  await C.put('settings', 'redirects', { rules }, by);
+  if (live) await C.markLive('settings', 'redirects');
+}
+
+/* the addresses pages already use (from the page list the build makes), without this page itself */
+async function takenAddresses(req, c, slug) {
+  const set = new Set();
+  try {
+    const r = await fetch(new URL('/content/page-index.json', req.url), { headers: { 'cache-control': 'no-cache' } });
+    if (r.ok) (await r.json()).forEach(p => { if (p.slug !== slug) { set.add(p.slug); if (p.path) set.add(p.path); } });
+  } catch (e) { /* the build checks again */ }
+  (await C.list('pages')).forEach(p => { if (p.slug !== slug && p.data) { if (p.data.path) set.add(p.data.path); if (p.data.file) set.add(String(p.data.file).replace(/\.html$/, '')); } });
+  return set;
+}

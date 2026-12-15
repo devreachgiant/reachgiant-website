@@ -175,3 +175,14 @@ a.gc:hover{border-color:rgba(239,59,42,.7);background:linear-gradient(145deg,rgb
   html:has(link[href*="contact.css"]) header.hero>.marq{padding-bottom:64px}
 }
 @media (max-width:900px){html:has(link[href*="contact.css"]) .hero-grid{margin-bottom:70px}}
+
+/* Contact form: hidden robot field, sending state and the error box */
+.form .hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form{position:relative}
+.form.busy button[type=submit]{opacity:.75;cursor:progress}
+.form.busy button[type=submit] svg{animation:cfSend 1s ease-in-out infinite}
+@keyframes cfSend{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+.form .ok.fail{display:block;background:rgba(217,31,15,.12);border-color:rgba(217,31,15,.45);color:#FFD8D3}
+.form .ok.fail[hidden]{display:none}
+.form .ok.fail a{color:#fff}
+

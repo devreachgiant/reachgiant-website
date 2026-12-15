@@ -63,3 +63,10 @@ ALTER TABLE media ADD COLUMN IF NOT EXISTS title TEXT NOT NULL DEFAULT '';
 
 -- Account roles: admin, editor or author (existing accounts stay admins)
 ALTER TABLE admin_users ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'admin';
+
+-- Contact form messages (admin panel: Form entries)
+CREATE TABLE IF NOT EXISTS form_submissions (id TEXT PRIMARY KEY, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), form TEXT NOT NULL DEFAULT 'contact', name TEXT NOT NULL DEFAULT '', email TEXT NOT NULL DEFAULT '', company TEXT NOT NULL DEFAULT '', budget TEXT NOT NULL DEFAULT '', interests TEXT NOT NULL DEFAULT '', message TEXT NOT NULL DEFAULT '', page TEXT NOT NULL DEFAULT '', ip TEXT NOT NULL DEFAULT '', user_agent TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'new', mail_admin TEXT NOT NULL DEFAULT '', mail_user TEXT NOT NULL DEFAULT '');
+CREATE INDEX IF NOT EXISTS form_submissions_created ON form_submissions (created_at);
+
+-- Admin panel settings (email settings for the contact form; the password is stored encrypted)
+CREATE TABLE IF NOT EXISTS admin_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT '', updated_by TEXT NOT NULL DEFAULT '');

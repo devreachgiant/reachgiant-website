@@ -118,7 +118,7 @@ const ROLE_INFO = {
   editor: { label: 'Editor', note: 'Blog posts, all pages and pictures, and publishing. No accounts, menu or redirects.' },
   author: { label: 'Author', note: 'Writes blog posts and uploads pictures. Their changes wait for an admin or editor to publish. Can’t delete.' },
 };
-const ROLE_NAV = { admin: null, editor: ['dash', 'blog', 'pages', 'svc', 'ind', 'loc', 'work', 'media'], author: ['dash', 'blog', 'media'] };
+const ROLE_NAV = { admin: null, editor: ['dash', 'blog', 'pages', 'svc', 'ind', 'loc', 'work', 'forms', 'media'], author: ['dash', 'blog', 'media'] };
 const myRole = () => (S.me && ROLE_INFO[S.me.role]) ? S.me.role : 'admin';
 const canNav = key => !ROLE_NAV[myRole()] || ROLE_NAV[myRole()].includes(key);
 /* Lists are kept in memory, so moving between screens is instant. A screen shows what is in memory
@@ -160,7 +160,7 @@ const ROUTES = [
   [/^#?\/?$/, 'dash', dash], [/^#\/blog$/, 'blog', blogList], [/^#\/blog\/new$/, 'blog', () => blogEdit(null)], [/^#\/blog\/edit\/(.+)$/, 'blog', m => blogEdit(decodeURIComponent(m[1]))],
   [/^#\/pages$/, 'pages', () => pageList('Main pages')], [/^#\/pages\/service$/, 'svc', () => pageList('Service pages')], [/^#\/pages\/industry$/, 'ind', () => pageList('Industry pages')], [/^#\/pages\/location$/, 'loc', () => pageList('Location pages')], [/^#\/pages\/work$/, 'work', () => pageList('Case studies')],
   [/^#\/pages\/edit\/(.+)$/, h => groupOf(decodeURIComponent(h.split('/edit/')[1])).nav, m => pageEdit(decodeURIComponent(m[1]))],
-  [/^#\/menu$/, 'menu', menuEdit], [/^#\/redirects$/, 'redirects', redirectsEdit], [/^#\/media$/, 'media', mediaView], [/^#\/users$/, 'users', usersView],
+  [/^#\/menu$/, 'menu', menuEdit], [/^#\/redirects$/, 'redirects', redirectsEdit], [/^#\/media$/, 'media', mediaView], [/^#\/forms$/, 'forms', formsView], [/^#\/users$/, 'users', usersView],
 ];
 let lastHash = cur();
 async function route() {
@@ -189,8 +189,156 @@ function moveInd() {
   if (!a) { ind.style.opacity = 0; return; }
   ind.style.opacity = 1; ind.style.transform = `translateY(${a.offsetTop}px)`; ind.style.height = a.offsetHeight + 'px';
 }
-function crumbs(parts) { $('#apCrumbs').innerHTML = parts.map((p, i) => i < parts.length - 1 ? `<a href="${p[1]}">${esc(p[0])}</a><span>/</span>` : `<b>${esc(p[0])}</b>`).join(''); }
+// the top bar names only the section that is open (e.g. "Location pages"), not the page inside it
+function crumbs(parts) { $('#apCrumbs').innerHTML = `<b>${esc(parts[0][0])}</b>`; }
 addEventListener('beforeunload', e => { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+/* =====================================================================
+   FORM ENTRIES (messages sent with the contact form)
+   ===================================================================== */
+function formsBadge(n) {
+  const el = $('#apFormsN'); if (!el) return;
+  n = +n || 0; el.hidden = !n; el.textContent = n > 99 ? '99+' : n;
+}
+const FSTATUS = { new: ['New', 'warn'], read: ['Read', ''], replied: ['Replied', 'ok'] };
+const fullDate = iso => { const d = new Date(String(iso).replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00')); return isNaN(d) ? '' : d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }); };
+const mailNote = v => !v ? '<span class="ap-pill">Not recorded</span>' : v === 'sent' ? '<span class="ap-pill ok">Sent</span>'
+  : v === 'off' ? '<span class="ap-pill">Email not set up</span>' : /^saved/.test(v) ? '<span class="ap-pill">Saved to .data/outbox (this computer)</span>'
+  : `<span class="ap-pill chg" title="${esc(v)}">Not sent</span>`;
+
+async function formsView() {
+  crumbs([['Form entries']]);
+  const r = await api('forms');
+  const items = r.items || [];
+  formsBadge(items.filter(x => x.status === 'new').length);
+  const st = { q: '', status: 'all', page: pageMem.forms || 1, open: null };
+  view.innerHTML = `
+  <div class="ap-head" data-in><div><h1>Form entries</h1><p class="ap-muted">Messages sent with the contact form on the website, newest first.</p></div>
+    <div class="ap-headact">${myRole() === 'admin' ? `<button class="ap-btn ghost" type="button" data-mailset>${ico('key')}Email settings</button>` : ''}<button class="ap-btn ghost" type="button" data-csv ${items.length ? '' : 'disabled'}>${ico('down')}Download CSV</button></div></div>
+  ${r.mail && !r.mail.ready ? `<div class="ap-fx-note" data-in>${ico('bolt')}<p><b>Email notifications are off.</b> Messages are saved here, but no emails go out until the email settings (SMTP) are added. Team emails go to <b>${esc((r.mail.to || []).join(', '))}</b>.</p>${myRole() === 'admin' ? `<button type="button" class="ap-btn red" data-mailset>Set up email</button>` : ''}</div>`
+    : r.mail ? `<div class="ap-fx-note ok" data-in>${ico('save')}<p><b>Email notifications are on.</b> New messages are emailed to <b>${esc((r.mail.to || []).join(', '))}</b>, and the sender gets a confirmation.</p></div>` : ''}
+  <div class="ap-tools" data-in>
+    <label class="ap-search">${ico('search')}<input type="search" placeholder="Search names, emails, messages…" aria-label="Search messages"></label>
+    <div class="ap-seg" role="tablist">${[['all', 'All'], ['new', 'New'], ['read', 'Read'], ['replied', 'Replied']].map(([k, t], i) => `<button type="button" data-s="${k}" class="${i ? '' : 'on'}">${t} <em data-n="${k}"></em></button>`).join('')}</div>
+  </div>
+  <div class="ap-fx" data-in>
+    <div class="ap-fx-list"><ul id="apFL"></ul><div class="ap-pager" id="apFM"></div></div>
+    <article class="ap-fx-card" id="apFD" aria-live="polite"></article>
+  </div>`;
+  const list = $('#apFL'), more = $('#apFM'), card = $('#apFD'), box = $('.ap-fx', view);
+  const counts = () => { const c = { all: items.length, new: 0, read: 0, replied: 0 }; items.forEach(x => c[x.status] = (c[x.status] || 0) + 1);
+    $$('[data-n]', view).forEach(e => e.textContent = c[e.dataset.n] || ''); formsBadge(c.new); };
+  const match = () => { const q = st.q.toLowerCase();
+    return items.filter(x => (st.status === 'all' || x.status === st.status) && (!q || [x.name, x.email, x.company, x.message, x.interests].join(' ').toLowerCase().includes(q))); };
+  const initials = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
+  const draw = () => {
+    const f = match(), pages = Math.max(1, Math.ceil(f.length / PER)); if (st.page > pages) st.page = pages;
+    list.innerHTML = f.slice((st.page - 1) * PER, st.page * PER).map((x, i) => `
+      <li style="--d:${Math.min(i, 12) * 30}ms"><button type="button" class="ap-fx-row${x.status === 'new' ? ' new' : ''}${st.open === x.id ? ' on' : ''}" data-id="${esc(x.id)}">
+        <span class="ap-fx-av">${esc(initials(x.name))}</span>
+        <span class="ap-fx-main"><b>${esc(x.name)}</b><small>${esc(x.email)}</small><span>${esc(String(x.message).slice(0, 110))}</span></span>
+        <span class="ap-fx-meta"><time datetime="${esc(x.created_at)}">${esc(ago(x.created_at))}</time>${x.status === 'new' ? '<i class="ap-fx-dot" aria-label="New"></i>' : x.status === 'replied' ? '<span class="ap-pill ok">Replied</span>' : ''}</span>
+      </button></li>`).join('') || `<li class="ap-empty"><p>${items.length ? 'No messages match.' : 'No messages yet. They show up here as soon as someone sends the contact form.'}</p></li>`;
+    pager(more, 'forms', f.length, st.page, n => { st.page = pageMem.forms = n; draw(); });
+    counts();
+  };
+  const show = x => {
+    st.open = x ? x.id : null; box.classList.toggle('open', !!x);
+    $$('.ap-fx-row', list).forEach(b => b.classList.toggle('on', b.dataset.id === st.open));
+    if (!x) { card.innerHTML = `<div class="ap-fx-empty">${ico('page')}<p>Pick a message to read it.</p></div>`; return; }
+    const chips = String(x.interests || '').split(',').map(s => s.trim()).filter(Boolean);
+    card.innerHTML = `
+      <div class="ap-fx-top"><button type="button" class="ap-btn ghost ap-fx-back" data-back>${ico('back')}All messages</button>
+        <span class="ap-pill ${FSTATUS[x.status] ? FSTATUS[x.status][1] : ''}">${FSTATUS[x.status] ? FSTATUS[x.status][0] : esc(x.status)}</span></div>
+      <div class="ap-fx-who"><span class="ap-fx-av big">${esc(initials(x.name))}</span><div><h2>${esc(x.name)}</h2><a href="mailto:${esc(x.email)}">${esc(x.email)}</a><small>${esc(fullDate(x.created_at))}</small></div></div>
+      <dl class="ap-fx-kv">
+        <div><dt>Business or website</dt><dd>${esc(x.company || '-')}</dd></div>
+        <div><dt>Monthly budget</dt><dd>${esc(x.budget || 'Not sure yet')}</dd></div>
+        <div class="wide"><dt>Interested in</dt><dd>${chips.length ? chips.map(c => `<span class="ap-fx-chip">${esc(c)}</span>`).join('') : 'Not specified'}</dd></div>
+      </dl>
+      <div class="ap-fx-msg">${esc(x.message)}</div>
+      <div class="ap-fx-mail"><span>Team email ${mailNote(x.mail_admin)}</span><span>Confirmation to sender ${mailNote(x.mail_user)}</span></div>
+      <div class="ap-fx-acts">
+        <a class="ap-btn red" href="mailto:${esc(x.email)}?subject=${encodeURIComponent('Re: your message to ReachGiant')}" data-reply>${ico('ext')}Reply by email</a>
+        ${x.status !== 'replied' ? `<button type="button" class="ap-btn ghost" data-st="replied">${ico('save')}Mark as replied</button>` : ''}
+        ${x.status !== 'new' ? `<button type="button" class="ap-btn ghost" data-st="new">Mark as unread</button>` : ''}
+        <button type="button" class="ap-btn ghost danger-t" data-del>${ico('trash')}Delete</button>
+      </div>`;
+    card.classList.remove('swap'); void card.offsetWidth; card.classList.add('swap');
+  };
+  const setStatus = async (x, status, quiet) => {
+    const was = x.status; x.status = status; draw(); if (st.open === x.id) show(x);
+    try { const res = await api('forms', { method: 'POST', body: { action: 'status', ids: [x.id], status } }); if (res.forms) formsBadge(res.forms.new); if (!quiet) toast(status === 'replied' ? 'Marked as replied.' : status === 'new' ? 'Marked as unread.' : 'Marked as read.'); }
+    catch (e) { x.status = was; draw(); if (st.open === x.id) show(x); toast(e.message, 'err'); }
+  };
+  list.addEventListener('click', e => {
+    const b = e.target.closest('[data-id]'); if (!b) return;
+    const x = items.find(i => i.id === b.dataset.id); if (!x) return;
+    show(x); if (x.status === 'new') setStatus(x, 'read', true);
+    if (matchMedia('(max-width:1000px)').matches) window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  card.addEventListener('click', async e => {
+    const x = items.find(i => i.id === st.open); if (!x) return;
+    if (e.target.closest('[data-back]')) return show(null);
+    if (e.target.closest('[data-reply]') && x.status !== 'replied') setTimeout(() => setStatus(x, 'replied', true), 400);
+    const sb = e.target.closest('[data-st]'); if (sb) return setStatus(x, sb.dataset.st);
+    if (e.target.closest('[data-del]')) {
+      if (!(await confirmBox('Delete this message?', `The message from “${esc(x.name)}” will be deleted from the admin. This can’t be undone.`))) return;
+      try { const res = await api('forms', { method: 'POST', body: { action: 'delete', ids: [x.id] } }); items.splice(items.indexOf(x), 1); if (res.forms) formsBadge(res.forms.new); show(null); draw(); toast('Message deleted.'); }
+      catch (err) { toast(err.message, 'err'); }
+    }
+  });
+  $('.ap-search input', view).addEventListener('input', e => { st.q = e.target.value.trim(); st.page = 1; draw(); });
+  $('.ap-seg', view).addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; $$('.ap-seg button', view).forEach(x => x.classList.toggle('on', x === b)); st.status = b.dataset.s; st.page = 1; draw(); });
+  $('[data-csv]', view).addEventListener('click', () => {
+    const cols = [['created_at', 'Date'], ['name', 'Name'], ['email', 'Email'], ['company', 'Business or website'], ['budget', 'Budget'], ['interests', 'Interested in'], ['message', 'Message'], ['status', 'Status'], ['page', 'Page']];
+    const cell = v => { v = String(v == null ? '' : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+    const csv = '﻿' + [cols.map(c => cell(c[1])).join(','), ...match().map(x => cols.map(c => cell(x[c[0]])).join(','))].join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'reachgiant-form-entries-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+  $$('[data-mailset]', view).forEach(b => b.addEventListener('click', async () => { if (await mailSettings()) route(); }));
+  draw(); show(null);
+}
+
+/* Email settings: the mailbox that sends the form emails (admins only) */
+async function mailSettings() {
+  let cur;
+  try { cur = await api('mail-settings'); } catch (e) { toast(e.message, 'err'); return false; }
+  const PRESETS = [['', 'Choose your email provider…'], ['smtp.gmail.com|465', 'Google Workspace / Gmail', 'G', '#EA4335'], ['smtp.office365.com|587', 'Microsoft 365 / Outlook', 'M', '#0F6CBD'], ['smtp.zoho.com|465', 'Zoho Mail', 'Z', '#E42527'], ['smtp.sendgrid.net|587', 'SendGrid', 'S', '#1A82E2'], ['smtp.resend.com|465', 'Resend', 'R', '#111111'], ['smtp.mailgun.org|587', 'Mailgun', 'M', '#C02126']];
+  const curPreset = (PRESETS.find(x => x[0] && x[0] === cur.host + '|' + cur.port) || [''])[0];
+  const saved = await modal({ title: 'Email settings', ok: 'Save settings', wide: true, form: async v => {
+      try { await api('mail-settings', { method: 'POST', body: { host: v.host, port: v.port, user: v.user, pass: v.pass, fromName: v.fromName, fromEmail: v.fromEmail, to: v.to, confirm: v.confirm } }); return ''; }
+      catch (e) { return e.message; }
+    }, body: `
+    <p class="ap-muted small" style="margin:0 0 14px">The mailbox that sends the contact form emails. ${cur.ready ? `<span class="ap-pill ok">Working${cur.source === 'environment' ? ': from the server settings' : ''}</span>` : '<span class="ap-pill warn">Not set up</span>'}</p>
+    <div class="ap-ms">
+      <label class="ap-f wide"><span>Provider <small>fills in the server and port</small></span><select class="ap-select" data-preset>${PRESETS.map(([v, l, i, c]) => `<option value="${v}"${v === curPreset ? ' selected' : ''}${i ? ` data-ini="${i}" data-col="${c}" data-hint="${v.replace('|', ' · port ')}"` : ''}>${l}</option>`).join('')}</select></label>
+      <label class="ap-f"><span>SMTP server</span><input name="host" value="${esc(cur.host)}" placeholder="smtp.gmail.com" autocomplete="off" spellcheck="false"></label>
+      <label class="ap-f"><span>Port</span><select class="ap-select" name="port">${[465, 587, 2525, 25].map(n => `<option value="${n}"${+cur.port === n ? ' selected' : ''} data-hint="${n === 465 ? 'SSL, most common' : n === 587 ? 'STARTTLS' : n === 2525 ? 'alternative' : 'plain, rarely allowed'}">${n}${n === 465 ? ' (SSL)' : n === 587 ? ' (STARTTLS)' : ''}</option>`).join('')}</select></label>
+      <label class="ap-f"><span>User name <small>usually the full email address</small></span><input name="user" value="${esc(cur.user)}" placeholder="team@reachgiant.com" autocomplete="off" spellcheck="false"></label>
+      <label class="ap-f"><span>Password <small>${cur.passSet ? 'saved: leave empty to keep it' : 'for Google: an App Password'}</small></span><input name="pass" type="password" placeholder="${cur.passSet ? '••••••••••••' : ''}" autocomplete="new-password"></label>
+      <label class="ap-f"><span>Sender name</span><input name="fromName" value="${esc(cur.fromName)}" placeholder="ReachGiant"></label>
+      <label class="ap-f"><span>Sender email <small>empty: the user name</small></span><input name="fromEmail" value="${esc(cur.fromEmail)}" placeholder="team@reachgiant.com" spellcheck="false"></label>
+      <label class="ap-f wide"><span>Send new messages to <small>separate several with commas</small></span><input name="to" value="${esc(cur.to)}" placeholder="team@reachgiant.com" spellcheck="false"></label>
+      <label class="ap-check wide"><input type="checkbox" name="confirm"${cur.confirm ? ' checked' : ''}><span>Send a “thanks, we got your message” email to the person who filled in the form</span></label>
+    </div>
+    <div class="ap-ms-test"><input type="email" data-testto value="${esc((S.me && S.me.email) || '')}" aria-label="Send the test to"><button type="button" class="ap-btn ghost" data-test>${ico('ext')}Send a test email</button><span data-testmsg></span></div>
+    <p class="ap-muted small" style="margin:12px 0 0">${ico('lock')} The password is stored encrypted and is never shown again. Save first, then send a test.</p>`,
+    onOpen: m => {
+      const portSel = fancySelect($('[name="port"]', m));
+      fancySelect($('[data-preset]', m));
+      $('[data-preset]', m).addEventListener('change', e => { const [h, pt] = e.target.value.split('|'); if (!h) return; const hi = $('[name="host"]', m); hi.value = h; hi.classList.remove('ap-flash'); void hi.offsetWidth; hi.classList.add('ap-flash'); portSel.set(pt); });
+      $('[data-test]', m).addEventListener('click', async e => {
+        const b = e.currentTarget, out = $('[data-testmsg]', m); b.classList.add('busy'); out.className = ''; out.textContent = 'Sending…';
+        try { const r = await api('mail-settings', { method: 'POST', body: { action: 'test', to: $('[data-testto]', m).value } }); out.className = 'ok'; out.textContent = 'Sent to ' + r.to + '. Check the inbox (and spam).'; }
+        catch (err) { out.className = 'err'; out.textContent = err.message; }
+        b.classList.remove('busy');
+      });
+    } });
+  if (saved) toast('Email settings saved. Use “Send a test email” to check them.');
+  return !!saved;
+}
 
 /* =====================================================================
    DASHBOARD
@@ -198,6 +346,7 @@ addEventListener('beforeunload', e => { if (S.dirty) { e.preventDefault(); e.ret
 async function dash() {
   crumbs([['Dashboard']]);
   const b = S.boot = await api('bootstrap');
+  if (b.forms) formsBadge(b.forms.new);
   setPending(b.pending);
   const hour = new Date().getHours(), hi = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   const label = { blog: 'Blog post', pages: 'Page', settings: 'Menu & footer' };
@@ -406,8 +555,15 @@ async function blogEdit(slug) {
     <div class="ap-col">
       <section class="ap-card" data-in>
         <input class="ap-title" name="title" placeholder="Post title" value="${esc(item.title)}" aria-label="Title">
-        <label class="ap-slug"><span>reachgiant.com/blog-post/</span><input name="slug" value="${esc(slug || '')}" aria-label="Address" spellcheck="false"></label>
+        <label class="ap-slug ap-slug-edit"><span>reachgiant.com/blog-post/</span><input name="slug" value="${esc(slug || '')}" aria-label="Address" spellcheck="false"><i>${ico('edit')}Edit address</i></label>
+        <p class="ap-slug-note" data-slugnote hidden>${ico('bolt')}<span>The old address <b>/blog-post/${esc(slug || '')}</b> will forward to the new one automatically.</span></p>
         <label class="ap-f"><span>Short summary <small>shown under the title and in Google</small></span><textarea name="excerpt" rows="2" maxlength="400">${esc(item.excerpt)}</textarea></label>
+      </section>
+      <section class="ap-card ap-seo" data-in>
+        <div class="ap-seo-h"><h3>Google search</h3><span class="ap-muted small">Leave empty to use the title and summary</span></div>
+        <label class="ap-f"><span>Meta title <small data-c="seo_title"></small></span><input name="seo_title" value="${esc(item.seo_title || '')}" maxlength="120"></label>
+        <label class="ap-f"><span>Meta description <small data-c="seo_description"></small></span><textarea name="seo_description" rows="2" maxlength="300">${esc(item.seo_description || '')}</textarea></label>
+        <div class="ap-serp"><small data-serp-u></small><b data-serp-t></b><p data-serp-d></p></div>
       </section>
       <section class="ap-card ap-md" data-in>
         <div class="ap-mdbar">
@@ -613,6 +769,7 @@ async function blogEdit(slug) {
     if (!f('title').value.trim()) { toast('Give the post a title.', 'err'); f('title').focus(); return; }
     if (!newSlug) { toast('Give the post an address.', 'err'); f('slug').focus(); return; }
     const data = { ...item, title: f('title').value.trim(), excerpt: f('excerpt').value.trim(), body: ta.value, published: f('published').checked, date: f('date').value, author: f('author').value.trim(), topic: f('topic').value, image: f('image').value.trim(), image_alt: f('image_alt').value.trim(), link: f('link').value.trim() };
+    data.seo_title = f('seo_title').value.trim(); data.seo_description = f('seo_description').value.trim();
     btn.classList.add('busy');
     try {
       const r = await api('item?c=blog&s=' + encodeURIComponent(newSlug), { method: 'PUT', body: { data, oldSlug: isNew ? undefined : slug, create: isNew, publish: true } });
@@ -620,12 +777,28 @@ async function blogEdit(slug) {
       btn.classList.add('done'); setTimeout(() => btn.classList.remove('done'), 1400);
       if (myRole() === 'author') toast('Post saved. An admin or editor will put it on the website.', 'ok', 5000);
       else savedToast(r, data.published === false ? 'Post (hidden)' : 'Post');
+      if (r.moved) toast('The old address now forwards to /blog-post/' + newSlug + '.', 'info', 5000);
       if (isNew || newSlug !== slug) { lastHash = '#/blog/edit/' + encodeURIComponent(newSlug); history.replaceState(null, '', toUrl(lastHash)); setTimeout(route, 500); }
     } catch (e) { toast(e.message, 'err', 6000); }
     btn.classList.remove('busy');
   };
   $('[data-save]', view).addEventListener('click', save);
   bindSaveKey(save);
+  // Google preview, character counts, and the note about the old address
+  const seoT = f('seo_title'), seoD = f('seo_description'), slugIn = f('slug');
+  const seoDraw = () => {
+    const tt = seoT.value.trim() || ((f('title').value.trim() || 'Post title') + ' | ReachGiant Blog');
+    const dd = seoD.value.trim() || f('excerpt').value.trim();
+    $('[data-c="seo_title"]', view).textContent = tt.length + ' / 60'; $('[data-c="seo_title"]', view).classList.toggle('over', tt.length > 60);
+    $('[data-c="seo_description"]', view).textContent = dd.length + ' / 160'; $('[data-c="seo_description"]', view).classList.toggle('over', dd.length > 160);
+    seoT.placeholder = (f('title').value.trim() || 'Post title') + ' | ReachGiant Blog'; seoD.placeholder = f('excerpt').value.trim() || 'Uses the short summary';
+    $('[data-serp-u]', view).textContent = 'reachgiant.com › blog-post › ' + (slugify(slugIn.value || f('title').value) || '…');
+    $('[data-serp-t]', view).textContent = tt; $('[data-serp-d]', view).textContent = dd;
+    const note = $('[data-slugnote]', view); if (note) note.hidden = isNew || !slug || slugify(slugIn.value) === slug || !slugify(slugIn.value);
+  };
+  [seoT, seoD, slugIn, f('title'), f('excerpt')].forEach(i => i.addEventListener('input', () => { seoDraw(); if (i === seoT || i === seoD) dirty(); }));
+  slugIn.addEventListener('blur', () => { const v = slugify(slugIn.value); if (v) slugIn.value = v; seoDraw(); });
+  seoDraw();
   const del = $('[data-del]', view);
   del && del.addEventListener('click', async () => {
     if (!(await confirmBox('Delete this post?', `“${esc(item.title)}” will be deleted and taken off the website. This can’t be undone.`))) return;
@@ -802,7 +975,10 @@ async function pageEdit(slug) {
   if (!info) throw new Error('That page was not found.');
   const data = savedItem ? { ...savedItem.data } : { name: info.title, file: info.file, title: '', description: '', changes: [] };
   data.changes = data.changes || [];
-  const url = '/' + (slug === 'index' ? '' : slug);
+  const fileStem = String(data.file || info.file || '').replace(/\.html$/, '');
+  const url = fileStem === 'index' ? '/' : '/' + (data.path || info.path || fileStem);
+  const folder = fileStem.includes('/') ? fileStem.replace(/\/[^/]*$/, '/') : '';
+  const fixedAddr = ['index', '404'].includes(fileStem) || data.copyOf;
   // a copy that isn't on the website yet: show (and read the text of) the page it was copied from
   const srcUrl = data.copyOf && savedItem && savedItem.state === 'draft' ? '/' + data.copyOf.replace(/\.html$/, '').replace(/^index$/, '') : url;
   const grp = groupOf(slug);
@@ -816,6 +992,9 @@ async function pageEdit(slug) {
     <div class="ap-pe-side">
       <section class="ap-card" data-in>
         <h3>Google &amp; browser tab</h3>
+        ${fixedAddr ? '' : `<label class="ap-f"><span>Page address</span></label>
+        <label class="ap-slug ap-slug-edit"><span>reachgiant.com/${esc(folder)}</span><input name="addr" value="${esc(url.slice(1).slice(folder.length))}" aria-label="Page address" spellcheck="false"><i>${ico('edit')}Edit</i></label>
+        <p class="ap-slug-note" data-addrnote hidden>${ico('bolt')}<span>The old address <b>${esc(url)}</b> will forward to the new one automatically.</span></p>`}
         <label class="ap-f"><span>Browser title <small data-c="title"></small></span><input name="title"></label>
         <label class="ap-f"><span>Google description <small data-c="description"></small></span><textarea name="description" rows="3"></textarea></label>
         <div class="ap-serp"><small>reachgiant.com${esc(url === '/' ? '' : url)}</small><b data-serp-t></b><p data-serp-d></p></div>
@@ -836,7 +1015,16 @@ async function pageEdit(slug) {
   const fr = $('[data-fr]', view), frameBox = $('.ap-frame', view);
   const dirty = () => { S.dirty = true; $('[data-save]', view).classList.add('pulse'); };
   let W = 1280;
-  const fit = () => { const k = frameBox.clientWidth / W; fr.style.width = W + 'px'; fr.style.height = (frameBox.clientHeight / k) + 'px'; fr.style.transform = `scale(${k})`; };
+  const fit = () => {
+    const bw = frameBox.clientWidth, bh = frameBox.clientHeight;
+    if (W < 600) { // phone: shown at real size (smaller if the box is narrow), centred in a phone frame
+      const k = Math.min(1, (bw - 48) / W), h = Math.min(bh - 48, 844 * k);
+      fr.style.width = W + 'px'; fr.style.height = (h / k) + 'px'; fr.style.transform = `scale(${k})`;
+      fr.style.left = Math.round((bw - W * k) / 2) + 'px'; fr.style.top = Math.round((bh - h) / 2) + 'px';
+    } else {
+      const k = bw / W; fr.style.width = W + 'px'; fr.style.height = (bh / k) + 'px'; fr.style.transform = `scale(${k})`; fr.style.left = '0px'; fr.style.top = '0px';
+    }
+  };
   new ResizeObserver(fit).observe(frameBox); fit();
   $('[data-dev]', view).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('[data-dev] button', view).forEach(x => x.classList.toggle('on', x === b)); W = +b.dataset.w; frameBox.classList.toggle('phone', W < 600); fit(); });
 
@@ -853,6 +1041,12 @@ async function pageEdit(slug) {
     $('[data-serp-t]', view).textContent = tIn.value; $('[data-serp-d]', view).textContent = dIn.value;
   };
   counts(); grow(dIn);
+  const addrIn = $('[name="addr"]', view);
+  if (addrIn) {
+    const orig = addrIn.value;
+    addrIn.addEventListener('input', () => { dirty(); $('[data-addrnote]', view).hidden = slugify(addrIn.value) === orig || !slugify(addrIn.value); $('.ap-serp small', view).textContent = 'reachgiant.com/' + folder + (slugify(addrIn.value) || '…'); });
+    addrIn.addEventListener('blur', () => { const v = slugify(addrIn.value); if (v) addrIn.value = v; });
+  }
   [tIn, dIn].forEach(i => i.addEventListener('input', () => { counts(); dirty(); if (i === dIn) grow(dIn); }));
 
   let fields = []; // { nodes, els, orig, served, shown, kind, part, sec, where }
@@ -898,8 +1092,19 @@ async function pageEdit(slug) {
     st.textContent = `[data-rgk]{cursor:text;transition:outline-color .2s,background-color .2s;outline:2px dashed transparent;outline-offset:3px;border-radius:3px}
       [data-rgk]:hover{outline-color:rgba(217,31,15,.55)} [data-rgk].rg-on{outline:2px solid #D91F0F;background-color:rgba(217,31,15,.12)}
       [data-rgk].rg-ch{box-shadow:inset 0 -2px 0 rgba(217,31,15,.7)} .ed-toggle{display:none!important}
-      .up,.sl,.rv,.reveal,.ip-r,.ba-r,.bl-card{opacity:1!important;transform:none!important;filter:none!important}`;
+      .up,.sl,.rv,.reveal,.rv2,.ip-r,.ba-r,.bl-card{opacity:1!important;transform:none!important;filter:none!important}`;
     d.head.appendChild(st);
+    // Some pages animate headings word by word, so their words arrive here as separate pieces.
+    // Put each heading's words back together: words in the same colour and style become one field,
+    // and only a part styled differently (e.g. a red second line) stays a field of its own.
+    $$('h1,h2,h3,h4,h5,h6', d.body).forEach(h => {
+      const W = 'span.w,span.wd,span.hw,span.ch';
+      const bits = $$(W, h);
+      if (!bits.length) return;
+      bits.forEach(s => { if (s.isConnected && !s.parentElement.closest(W)) s.replaceWith(d.createTextNode(s.textContent)); });
+      $$('[aria-hidden="true"]', h).forEach(x => x.removeAttribute('aria-hidden'));
+      h.normalize(); h.removeAttribute('aria-label'); h.classList.remove('sw', 'hsplit');
+    });
     // collect every piece of text, outside the shared header/footer. The same text in several
     // places is one field: the build changes it everywhere on the page.
     const byText = new Map(); fields = [];
@@ -996,11 +1201,14 @@ async function pageEdit(slug) {
     const onPage = new Set(fields.map(x => x.orig));
     const changes = data.changes.filter(c => !onPage.has(c.find));
     fields.forEach(x => { const v = x.shown.replace(/\s+/g, ' ').trim(); if (v && v !== x.orig) changes.push({ find: x.orig, replace: v, ...(x.served !== x.orig ? { was: x.served } : {}) }); });
+    const addrIn = $('[name="addr"]', view);
+    if (addrIn) { const a = slugify(addrIn.value); if (!a) { toast('Give the page an address.', 'err'); addrIn.focus(); return; } addrIn.value = a; data.path = folder + a === fileStem ? '' : folder + a; }
     const body = { ...data, name: data.name || info.title, file: info.file, title: tIn.value.trim() === un(origTitle) && !data.title ? '' : tIn.value.trim(), description: dIn.value.trim() === un(origDesc) && !data.description ? '' : dIn.value.trim(), changes };
     btn.classList.add('busy');
     try {
       const r = await api('item?c=pages&s=' + encodeURIComponent(slug), { method: 'PUT', body: { data: body, publish: true } });
-      data.changes = r.item.data.changes; data.title = r.item.data.title; data.description = r.item.data.description;
+      data.changes = r.item.data.changes; data.title = r.item.data.title; data.description = r.item.data.description; data.path = r.item.data.path || '';
+      if (r.moved) { toast('Saved. ' + r.moved[0] + ' now forwards to ' + r.moved[1] + '.', 'info', 6000); S.index = null; setTimeout(() => route(), 900); }
       S.dirty = false; btn.classList.remove('pulse'); setPending(r.pending); S.pages = null;
       btn.classList.add('done'); setTimeout(() => btn.classList.remove('done'), 1400);
       savedToast(r, 'Page');
@@ -1328,6 +1536,47 @@ function roleCell(u) {
   return `<button type="button" class="ap-rolesel ${r}" data-rolebtn data-was="${r}" aria-haspopup="menu" aria-expanded="false" aria-label="Role of ${esc(u.email)}: ${esc(ROLE_INFO[r].label)}. Change">${esc(ROLE_INFO[r].label)}</button>`;
 }
 const roleIco = k => ico(k === 'admin' ? 'lock' : k === 'editor' ? 'edit' : 'save');
+/* a styled dropdown on top of a native <select>: the select stays (hidden) so forms read it as before.
+   Options may carry data-ini + data-col (a coloured badge) and data-hint (a second line). */
+function fancySelect(sel) {
+  if (!sel || sel.dataset.fancy) return { set() {} };
+  sel.dataset.fancy = '1';
+  const wrap = document.createElement('div'); wrap.className = 'ap-fs';
+  sel.parentNode.insertBefore(wrap, sel); wrap.appendChild(sel); sel.classList.add('ap-fs-native'); sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'ap-fs-btn'; btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
+  const list = document.createElement('div'); list.className = 'ap-fs-list'; list.setAttribute('role', 'listbox'); list.hidden = true;
+  wrap.append(btn, list);
+  const badge = o => o.dataset.ini ? `<i class="ap-fs-b" style="--c:${o.dataset.col}">${esc(o.dataset.ini)}</i>` : '';
+  const opts = [...sel.options];
+  list.innerHTML = opts.map((o, i) => `<button type="button" role="option" class="ap-fs-o${o.value ? '' : ' ph'}" data-i="${i}" style="--d:${i * 28}ms">${badge(o)}<span><b>${esc(o.textContent)}</b>${o.dataset.hint ? `<small>${esc(o.dataset.hint)}</small>` : ''}</span><svg class="ap-fs-tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`).join('');
+  const draw = () => {
+    const o = sel.options[sel.selectedIndex] || opts[0];
+    btn.innerHTML = `${badge(o)}<span class="${o.value ? '' : 'ph'}">${esc(o.textContent)}</span><svg class="ap-fs-car" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>`;
+    $$('.ap-fs-o', list).forEach((b, i) => { const on = i === sel.selectedIndex && !!opts[i].value; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  };
+  const close = () => { if (list.hidden) return; wrap.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); list.classList.add('out'); setTimeout(() => { list.hidden = true; list.classList.remove('out'); }, 160); document.removeEventListener('pointerdown', outside, true); };
+  const outside = e => { if (!wrap.contains(e.target)) close(); };
+  const open = () => {
+    list.hidden = false; list.classList.remove('out', 'up');
+    const r = btn.getBoundingClientRect(); if (window.innerHeight - r.bottom < Math.min(list.scrollHeight, 380) + 16 && r.top > window.innerHeight - r.bottom) list.classList.add('up');
+    wrap.classList.add('open'); btn.setAttribute('aria-expanded', 'true');
+    ($('.ap-fs-o.on', list) || $('.ap-fs-o:not(.ph)', list) || $('.ap-fs-o', list)).focus();
+    document.addEventListener('pointerdown', outside, true);
+  };
+  const pick = i => { if (sel.selectedIndex !== i) { sel.selectedIndex = i; sel.dispatchEvent(new Event('change', { bubbles: true })); } draw(); btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); close(); btn.focus(); };
+  btn.addEventListener('click', () => list.hidden ? open() : close());
+  btn.addEventListener('keydown', e => { if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) { e.preventDefault(); open(); } });
+  list.addEventListener('click', e => { const b = e.target.closest('.ap-fs-o'); if (b) pick(+b.dataset.i); });
+  list.addEventListener('keydown', e => {
+    const items = $$('.ap-fs-o', list), k = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items[(k + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus(); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); btn.focus(); }
+    else if (e.key === 'Tab') close();
+  });
+  draw();
+  return { set(v) { const i = opts.findIndex(o => o.value === String(v)); if (i >= 0) { sel.selectedIndex = i; draw(); btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); } } };
+}
+
 /* the role menu that opens under a role button on the Accounts page */
 function openRoleMenu(btn, onPick) {
   closeRoleMenu();
@@ -1433,6 +1682,7 @@ async function addAdmin() {
     return;
   }
   S.boot = b; S.me = b.me;
+  if (b.forms) formsBadge(b.forms.new);
   document.body.dataset.role = myRole();
   paintMe(b.me);
   setPending(b.pending);

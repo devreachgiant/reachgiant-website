@@ -86,6 +86,7 @@
 <button type="button" id="t-msg" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 8l9 6 9-6"/></svg>Send a message</button></div>
 <div class="panel" id="p-msg" hidden>
 <form class="form" id="cf" novalidate>
+<div class="hp" aria-hidden="true"><label for="cf-web">Leave this empty</label><input id="cf-web" name="website" tabindex="-1" autocomplete="off"></div>
 <div class="row2">
 <div class="f"><label for="n">Your name</label><input id="n" name="name" autocomplete="name" required><span class="err">Please tell us your name.</span></div>
 <div class="f"><label for="e">Work email</label><input id="e" name="email" type="email" autocomplete="email" required><span class="err">Please enter a valid email so we can reply.</span></div>
@@ -106,7 +107,7 @@
 </div></div>
 <div class="f"><label for="m">How can we help?</label><textarea id="m" name="message" required placeholder="What are you working on, and what would a good result look like?"></textarea><span class="err">A short message helps us point you the right way.</span></div>
 <div class="foot"><small>We only use your details to reply to you. No newsletters, no hand-offs to a sales team.</small><button class="btn btn-red" type="submit">Send message<svg aria-hidden="true"><use href="#arr"/></svg></button></div>
-<p class="ok" role="status">Thanks, your message is ready to send in your email app. If it didn't open, write to team@reachgiant.com and we'll pick it up from there.</p>
+<p class="ok fail" role="alert" hidden>Sorry, your message didn't go through. Please try again, or email <a href="mailto:team@reachgiant.com">team@reachgiant.com</a>.</p>
 </form>
 </div>
 <div class="panel calpane" id="p-book">
@@ -182,10 +183,18 @@ f.addEventListener('submit',e=>{
   const chk=(id,test)=>{const el=document.getElementById(id),w=el.closest('.f'),v=test(el.value.trim());w.classList.toggle('bad',!v);if(!v)ok=false;};
   chk('n',v=>v.length>1);chk('e',v=>/^\S+@\S+\.\S+$/.test(v));chk('m',v=>v.length>4);
   if(!ok){f.querySelector('.bad input,.bad textarea').focus();return;}
-  const d=new FormData(f),ints=d.getAll('interest').join(', ')||'Not specified';
-  const body=`Name: ${d.get('name')}\nEmail: ${d.get('email')}\nBusiness/site: ${d.get('company')||'-'}\nBudget: ${d.get('budget')||'-'}\nInterested in: ${ints}\n\n${d.get('message')}`;
-  f.classList.add('sent');
-  location.href='mailto:team@reachgiant.com?subject='+encodeURIComponent('Website enquiry from '+d.get('name'))+'&body='+encodeURIComponent(body);
+  const d=new FormData(f),btn=f.querySelector('button[type=submit]'),fail=f.querySelector('.fail');
+  if(f.classList.contains('busy'))return;
+  f.classList.add('busy');btn.disabled=true;fail.hidden=true;
+  const data={name:d.get('name'),email:d.get('email'),company:d.get('company'),budget:d.get('budget'),interests:d.getAll('interest'),message:d.get('message'),website:d.get('website'),page:location.pathname};
+  fetch('/api/form/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+   .then(r=>r.json().catch(()=>({})).then(j=>({ok:r.ok,j})))
+   .then(({ok,j})=>{
+     if(!ok)throw Object.assign(new Error(j.error||''),{srv:1});
+     try{sessionStorage.setItem('rgSent',JSON.stringify({name:String(data.name||'').trim().split(/\s+/)[0],interests:data.interests}));}catch(x){}
+     f.classList.add('sent');location.href='thank-you';
+   })
+   .catch(err=>{f.classList.remove('busy');btn.disabled=false;fail.hidden=false;fail.firstChild.textContent=err.srv&&err.message?err.message+' You can also email ':'Sorry, your message didn\'t go through. Please try again, or email ';});
 });
 document.querySelectorAll('.faq details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('.faq details[open]').forEach(o=>{if(o!==d)o.open=false;});}));
 f.addEventListener('input',e=>e.target.closest('.f')?.classList.remove('bad'));

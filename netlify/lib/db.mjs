@@ -48,7 +48,26 @@ CREATE TABLE IF NOT EXISTS publish_log (
   by_user TEXT NOT NULL DEFAULT '',
   ok INTEGER NOT NULL,
   note TEXT NOT NULL DEFAULT ''
-);`;
+);
+CREATE TABLE IF NOT EXISTS form_submissions (
+  id TEXT PRIMARY KEY,
+  created_at TEXT NOT NULL,
+  form TEXT NOT NULL DEFAULT 'contact',
+  name TEXT NOT NULL DEFAULT '',
+  email TEXT NOT NULL DEFAULT '',
+  company TEXT NOT NULL DEFAULT '',
+  budget TEXT NOT NULL DEFAULT '',
+  interests TEXT NOT NULL DEFAULT '',
+  message TEXT NOT NULL DEFAULT '',
+  page TEXT NOT NULL DEFAULT '',
+  ip TEXT NOT NULL DEFAULT '',
+  user_agent TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'new',
+  mail_admin TEXT NOT NULL DEFAULT '',
+  mail_user TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS form_submissions_created ON form_submissions (created_at);
+CREATE TABLE IF NOT EXISTS admin_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT '', updated_by TEXT NOT NULL DEFAULT '');`;
 
 /* The same tables for Postgres (Netlify DB). They are created on first use, and are also in
    tools/admin-schema.sql if you prefer to run the SQL yourself. */
@@ -63,6 +82,9 @@ export const PG_SCHEMA = [
   `CREATE TABLE IF NOT EXISTS media (name TEXT PRIMARY KEY, mime TEXT NOT NULL, size INTEGER NOT NULL DEFAULT 0, data TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), created_by TEXT NOT NULL DEFAULT '')`,
   `ALTER TABLE media ADD COLUMN IF NOT EXISTS alt TEXT NOT NULL DEFAULT ''`,
   `ALTER TABLE media ADD COLUMN IF NOT EXISTS title TEXT NOT NULL DEFAULT ''`,
+  `CREATE TABLE IF NOT EXISTS form_submissions (id TEXT PRIMARY KEY, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), form TEXT NOT NULL DEFAULT 'contact', name TEXT NOT NULL DEFAULT '', email TEXT NOT NULL DEFAULT '', company TEXT NOT NULL DEFAULT '', budget TEXT NOT NULL DEFAULT '', interests TEXT NOT NULL DEFAULT '', message TEXT NOT NULL DEFAULT '', page TEXT NOT NULL DEFAULT '', ip TEXT NOT NULL DEFAULT '', user_agent TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'new', mail_admin TEXT NOT NULL DEFAULT '', mail_user TEXT NOT NULL DEFAULT '')`,
+  `CREATE INDEX IF NOT EXISTS form_submissions_created ON form_submissions (created_at)`,
+  `CREATE TABLE IF NOT EXISTS admin_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT '', updated_by TEXT NOT NULL DEFAULT '')`,
   `CREATE TABLE IF NOT EXISTS publish_log (id BIGSERIAL PRIMARY KEY, at TIMESTAMPTZ NOT NULL DEFAULT now(), by_user TEXT NOT NULL DEFAULT '', ok BOOLEAN NOT NULL, note TEXT NOT NULL DEFAULT '')`,
 ];
 let pgReady = null;

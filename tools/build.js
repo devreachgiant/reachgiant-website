@@ -124,7 +124,8 @@ ${list.map(o => '  ' + JSON.stringify(o)).join(',\n')}
     const av = who ? `<img src="../assets/images/team/${who.img}" alt="" width="48" height="48">` : '<svg viewBox="522 320 184 156" aria-hidden="true"><use href="#rmark"/></svg>';
     const sub = [who ? esc(who.role) : '', p.date ? `<time datetime="${p.date}">${nice(p.date)}</time>` : ''].filter(Boolean).join('<i aria-hidden="true"></i>');
     const byline = p.author || p.date ? `<div class="ba-by up" style="--d:520ms">${p.author ? `<span class="ba-mav">${av}</span>` : ''}<div>${p.author ? `<b>${esc(p.author)}</b>` : ''}<small>${sub}</small></div></div>` : '';
-    const desc = p.excerpt || String(p.body).replace(/[#>*_`\[\]()!-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 155);
+    const metaTitle = p.seo_title ? p.seo_title : p.title + ' | ReachGiant Blog';
+    const desc = p.seo_description || p.excerpt || String(p.body).replace(/[#>*_`\[\]()!-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 155);
     const cover = p.image ? `<figure class="ba-cover"><img src="${esc(fixImg(p.image))}" alt="${esc(p.image_alt || (MM[upName(p.image)] || {}).alt || '')}" decoding="async" fetchpriority="high"></figure>`
       : '<div class="ba-cover ba-nocov" aria-hidden="true"><svg viewBox="522 320 184 156"><use href="#rmark"/></svg></div>';
     const authorHtml = p.author ? `<aside class="ba-author" aria-label="About the author"><span class="ba-av">${who ? `<img src="../assets/images/team/${who.img}" alt="${esc(p.author)}" loading="lazy">` : '<svg viewBox="522 320 184 156" aria-hidden="true"><use href="#rmark"/></svg>'}</span><div><small>Written by</small><b>${esc(p.author)}</b><p>${who ? esc(who.role) + ' at ReachGiant. ' : 'The ReachGiant team. '}<a href="../blog">More articles</a></p></div></aside>` : '';
@@ -142,6 +143,7 @@ ${more.map((o, i) => `<li class="bl-card" style="--i:${i}"><a href="${esc(href(o
 </div>
 </section>`;
     const html = tpl
+      .replace(/\{\{META_TITLE\}\}/g, esc(metaTitle))
       .replace(/\{\{TITLE\}\}/g, esc(p.title))
       .replace(/\{\{DESC\}\}/g, esc(desc))
       .replace(/\{\{OGIMAGE\}\}/g, esc(p.image ? fixImg(p.image) : '../assets/images/thumb.jpg'))
@@ -253,15 +255,46 @@ function buildRedirects() {
    ===================================================================== */
 /* Change a text only where it is a whole text of the page (between two tags), never inside a longer
    sentence, and in aria-label (what screen readers read for headings split into lines). */
+/* Some main headings are written letter by letter for their animation:
+   <span class="wd|w"><span class="ch" style="--c:0"><span>A</span></span>…</span> words, separated by spaces.
+   The admin shows each run of such words (one colour or style) as one text, so a change to it
+   rebuilds that run's letters here, numbering them on from where the run started. */
+const LETTER = /<span class="ch" style="([^"]*)"><span>([^<]*)<\/span><\/span>/g;
+const unent = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+const ent = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function swapSplit(h, from, to) {
+  let n = 0;
+  const RUN = /(?:<span class="(?:wd|w)">(?:<span class="ch" style="[^"]*"><span>[^<]*<\/span><\/span>)+<\/span>[ \t\r\n]*)+/g;
+  h = h.replace(/<(h[1-6])\b([^>]*)>([\s\S]*?)<\/\1>/g, (all, tag, attrs, inner) => {
+    if (!/aria-label="/.test(attrs) || inner.indexOf('class="ch"') < 0) return all;
+    const out = inner.replace(RUN, run => {
+      const trail = /[ \t\r\n]*$/.exec(run)[0], body = run.slice(0, run.length - trail.length);
+      const words = [...body.matchAll(/<span class="(wd|w)">((?:<span class="ch" style="[^"]*"><span>[^<]*<\/span><\/span>)+)<\/span>/g)];
+      const text = words.map(w => [...w[2].matchAll(LETTER)].map(x => unent(x[2])).join('')).join(' ');
+      if (text !== from) return run;
+      const cls = words[0][1], style = words[0][2].match(/style="([^"]*)"/)[1];
+      const key = /--(c|i):(\d+)/.exec(style), start = key ? +key[2] : 0;
+      let k = 0;
+      const made = to.trim().split(/\s+/).map(w => `<span class="${cls}">` + [...w].map(ch => `<span class="ch" style="${key ? style.replace(/--(c|i):\d+/, '--$1:' + (start + k++)) : style}"><span>${ent(ch)}</span></span>`).join('') + '</span>').join(' ');
+      n++;
+      return made + trail;
+    });
+    return out === inner ? all : '<' + tag + attrs + '>' + out + '</' + tag + '>';
+  });
+  return { h, n };
+}
+
 function swapText(h, from, to) {
   if (!from) return { h, n: 0 };
   const rx = from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   let n = 0;
   h = h.replace(new RegExp('(>[ \\t\\r\\n]*)' + rx + '(?=[ \\t\\r\\n]*<)', 'g'), (m, a) => { n++; return a + to; });
+  if (!n) { const r = swapSplit(h, from, to); h = r.h; n = r.n; }
   if (n) h = h.replace(/(aria-label=")([^"]*)"/g, (m, a, v) => v.includes(from) ? a + v.split(from).join(to) + '"' : m);
   return { h, n };
 }
 
+let MOVED = {};
 function buildPages() {
   const pages = readJsonDir(rel('content/pages'));
   // On your computer the build changes the page files in place. .data/applied.json remembers
@@ -276,12 +309,16 @@ function buildPages() {
   const setMeta = (h, i, v) => h.replace(META[i], m => m.replace(META[i].exec(m)[1], () => v));
   const forms = s => [s, esc(s).replace(/&quot;/g, '"'), esc(s), s.replace(/'/g, '’'), esc(s).replace(/'/g, '’'), esc(s).replace(/'/g, '&#39;'), esc(s).replace(/&quot;/g, '"').replace(/'/g, '&#39;')];
   const copies = pages.filter(p => p.copyOf);
+  // pages given a new address in the admin (same folder): file -> new file
+  MOVED = {};
+  pages.forEach(p => { if (!p.copyOf && p.path && p.file && p.path + '.html' !== p.file && p.path.replace(/[^/]*$/, '') === p.file.replace(/[^/]*$/, '')) MOVED[p.file] = p.path + '.html'; });
+  const movedTo = new Set(Object.values(MOVED));
   const byFile = new Map(pages.filter(p => !p.copyOf).map(p => [p.file || p._slug + '.html', p]));
   Object.keys(ledger).forEach(f => { if (!byFile.has(f) && !(ledger[f] && ledger[f].copy)) byFile.set(f, null); });
   let changed = 0;
   // a copy made with "Duplicate" that was deleted in the admin: remove its file
   Object.keys(ledger).forEach(f => {
-    if (ledger[f] && ledger[f].copy && !copies.some(p => p.file === f) && fs.existsSync(rel(f))) { fs.unlinkSync(rel(f)); changed++; console.log('  removed ' + f); }
+    if (ledger[f] && ledger[f].copy && !copies.some(p => p.file === f) && !movedTo.has(f) && fs.existsSync(rel(f))) { fs.unlinkSync(rel(f)); changed++; console.log('  removed ' + f); }
   });
   byFile.forEach((p, fileName) => {
     const file = rel(fileName);
@@ -312,6 +349,16 @@ function buildPages() {
     if (rec.texts.length || rec.meta.some((v, i) => { const m = META[i].exec(h); return (m ? m[1] : null) !== v; })) next[fileName] = rec;
     h = localizeLinks(h, depthOf(fileName)).html;
     if (h !== before) { write(file, h); changed++; }
+    // the page's new address: the same page, with its own address in the canonical and share links
+    const to = MOVED[fileName];
+    if (to) {
+      if (fs.existsSync(rel(to)) && !(ledger[to] && ledger[to].copy)) { warn(`${fileName}: ${to} already exists, the new address was not made`); delete MOVED[fileName]; return; }
+      const oldA = fileName.replace(/\.html$/, ''), newA = to.replace(/\.html$/, '');
+      const m = h.replace(/(<link rel="canonical" href="[^"]*?\/)([^"\/]*)(")/, (x, a, b, c) => b === oldA.split('/').pop() ? a + newA.split('/').pop() + c : x)
+                 .replace(/(<meta property="og:url" content="[^"]*?\/)([^"\/]*)(")/, (x, a, b, c) => b === oldA.split('/').pop() ? a + newA.split('/').pop() + c : x);
+      next[to] = { copy: true, from: fileName, moved: true };
+      if (!fs.existsSync(rel(to)) || read(rel(to)) !== m) { write(rel(to), m); changed++; }
+    }
   });
   // copies: start from the source page's original wording, then apply the copy's own changes
   copies.forEach(p => {
@@ -395,12 +442,13 @@ function buildPageIndex() {
   const add = (f, group) => {
     const h = read(rel(f));
     const t = (/<title>([^<]*)<\/title>/.exec(h) || [, ''])[1];
-    list.push({ file: f, slug: f.replace(/\.html$/, ''), title: unesc(t), group });
+    list.push({ file: f, slug: f.replace(/\.html$/, ''), title: unesc(t), group, ...(MOVED[f] ? { path: MOVED[f].replace(/\.html$/, '') } : {}) });
   };
-  fs.readdirSync(ROOT).filter(f => f.endsWith('.html') && !f.startsWith('_')).sort().forEach(f => add(f, 'Main pages'));
+  const movedTo = new Set(Object.values(MOVED));
+  fs.readdirSync(ROOT).filter(f => f.endsWith('.html') && !f.startsWith('_') && !movedTo.has(f)).sort().forEach(f => add(f, 'Main pages'));
   const GROUP = { services: 'Service pages', industries: 'Industry pages', locations: 'Location pages', 'our-work': 'Case studies' };
   Object.keys(GROUP).forEach(d => {
-    if (fs.existsSync(rel(d))) fs.readdirSync(rel(d)).filter(f => f.endsWith('.html')).sort().forEach(f => add(d + '/' + f, GROUP[d]));
+    if (fs.existsSync(rel(d))) fs.readdirSync(rel(d)).filter(f => f.endsWith('.html') && !movedTo.has(d + '/' + f)).sort().forEach(f => add(d + '/' + f, GROUP[d]));
   });
   const s = JSON.stringify(list) + '\n';
   if (!fs.existsSync(rel('content', 'page-index.json')) || read(rel('content', 'page-index.json')) !== s) write(rel('content', 'page-index.json'), s);

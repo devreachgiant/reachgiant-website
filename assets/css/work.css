@@ -173,3 +173,13 @@ span.ai{color:var(--redt)}
 .wrv{animation:rv .85s var(--ease) backwards;animation-delay:var(--rd,0ms)}
 
 @media (prefers-reduced-motion:reduce){.pj,.wrv{animation:none!important}.cb i,.tc,.pj{transition:none!important}}
+
+/* case study covers: the project's own picture under the chips, whole card opens the case study */
+.cov.cov-img{background:#141312}
+.cov.cov-img::before{display:none}
+.cov.cov-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;transition:transform .8s cubic-bezier(.16,1,.3,1)}
+.cov.cov-img::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(15,14,12,.45),transparent 45%)}
+.cov.cov-img .mk{filter:brightness(0) invert(1);opacity:.9}
+.pj:hover .cov-img img{transform:scale(1.05)}
+.pj{position:relative}
+.pj .pj-link::after{content:"";position:absolute;inset:0;z-index:1}

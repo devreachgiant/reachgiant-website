@@ -1,5 +1,5 @@
 /* ===== Our Work page =====
-   1. PROJECTS: the client cards (edit the list below to add, remove or reorder projects)
+   1. PROJECTS: the case study cards (edit the list below to add, remove or reorder them)
    2. Project cards, filters, "Show all" and "Read the full review"
    3. Hero: pointer tilt on the "Giant at the center" visual
    4. Motion: ROAS chart, card light, scroll reveals (the shared ones come from scroll-motion.js)
@@ -9,69 +9,44 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------- 1. PROJECTS ----------
-   f:     filters the card appears under (google, social, seo, web, multi)
+/* ---------- 1. PROJECTS: the case studies in our-work/ ----------
+   img:   the cover picture (assets/images/our-work/...)
    tags:  service chips on the cover
-   ini:   the big letters on the cover
-   quote: the client's review (shown in full in the dialog)
-   url:   optional case-study link (shown instead of "Read the full review") */
+   url:   the case study page */
+const IMG='assets/images/our-work/';
 const PROJECTS=[
-{name:'SERVPRO',ini:'SP',who:'Brandon Tomlinson',f:['google'],tags:['Google Ads'],title:'The customer experience has been amazing',
- quote:'The customer experience has been amazing. I’ve worked in many positions in marketing, social media, various spots, and I’ve worked with tons of ad agencies. I have never started campaigns like this where it’s been so seamless. The customer service, the timely responses have been absolutely second to none. So if you are out there and you’re looking for a new business partner as it pertains to Google Ads, I cannot recommend ReachGiant more.'},
-{name:'Performance Max client',ini:'4×',who:'Briseno Rocio',f:['google'],tags:['Google Ads','Performance Max'],title:'From 1.6 to just under 4x ROAS in month one',
- quote:'They set up a Performance Max campaign for us, and they were better than anyone we’ve used before. We went from around a 1.6 ROAS to just under a 4x in the first month.'},
-{name:'Mango Vans',ini:'MV',who:'Mat, Owner',f:['multi','social'],tags:['Multi-channel','Social'],title:'More calls, inquiries, traffic and followers',
- quote:'Luke and his team have been really great for us. They have acquired deep knowledge about our industry, focusing specifically on the details of our operations and target audience. They stand out for their transparency, and we’ve observed tangible results. These include a noticeable spike in phone calls and website inquiries, increased traffic, more views on our YouTube videos, and a rise in Instagram followers. This collaboration has proven to be a great investment, characterized by constant good news like rising conversions. They are approachable, honest, and effective. We plan to continue our partnership and highly recommend them.'},
-{name:'Austin Moss Creations',ini:'AM',who:'Austin Moss Creations',f:['social'],tags:['Meta Ads','Social'],title:'Social advertising for moss walls in Austin',
- quote:'I just wanted to give a shout-out to the Reach Giant team. They are fantastic to work with! We create Moss Walls in Austin, Texas, and hired Reach Giant for our social media advertising and paid ads. They’ve done a phenomenal job. What stands out is their educational approach and collaboration. They eagerly help when things don’t seem right, and they never hesitate to jump in and analyze the situation. They also consistently bring new ideas to the table.'},
-{name:'Stormwater Pro',ini:'SW',who:'Andy, CEO',f:['seo','google'],tags:['SEO','Content','Google Ads'],title:'Better rankings, content and Google Ads',
- quote:'Their collaborative approach led to improved search engine rankings, engaging content, and optimized Google Ads, significantly boosting our insights and ROI.'},
-{name:'Sequoia + Salt',ini:'S+S',who:'Chris Shashaty, Owner',f:['multi','seo'],tags:['Strategy','Web traffic'],title:'Website traffic up significantly',
- quote:'Luke and his team have been incredibly committed. They’ve prioritized our success, understanding that their success is directly linked to ours. They’ve always made us feel like a priority, despite having other clients. Luke regularly shows me detailed plans and strategies, explaining their approach and what they need from us. Since working with them, our website traffic has increased significantly, and Sequoia and Salt has seen substantial growth. I’m thrilled with the results and would highly recommend ReachGiant!'},
-{name:'Anatati.com',ini:'AN',who:'Natasha',f:['web'],tags:['Web design'],title:'A site that captures the brand’s vision',
- quote:'Luke and his team took the time to truly understand our brand and what we were looking to achieve, translating our ideas into a beautiful, user-friendly site that perfectly captures our vision.'},
-{name:'WizMoving',ini:'WM',who:'Web design and dashboard',f:['web'],tags:['Web design','Dashboard'],title:'Website and client dashboard',
- quote:'A web design and dashboard project for a moving company. Read the full case study.',url:'our-work/case-detail--wizmoving'},
-{name:'Evolve-Physio.com',ini:'EP',who:'Evolve-Physio.com',f:['multi'],tags:['Multi-channel'],title:'Growing a physiotherapy business',
- quote:'Luke and his marketing team have and continue to help me grow my physiotherapy business. Their expertise have been invaluable and my business growth is now doing fantastic. Highly recommend Reach Giant.'},
-{name:'Mari Telles',ini:'MT',who:'Mari Telles',f:['google'],tags:['Google Ads'],title:'Google Ads set up, bringing good leads',
- quote:'Luke set up our Google Ads perfectly. Simple, clear, and already bringing in good leads. Easy to work with and really knows what he’s doing.'},
-{name:'Andrew Centea',ini:'AC',who:'Andrew Centea',f:['multi'],tags:['Strategy','Multi-channel'],title:'A tailored plan that reached the right audience',
- quote:'I have had an amazing experience working with ReachGiant! They are incredibly knowledgeable and thoughtful about what they do. From the very beginning, they took the time to understand my business goals and tailored a marketing plan. Their creative ideas and solutions were spot-on, and they helped me effectively reach my target audience. Luke and his team are friendly, responsive, and always willing to go the extra mile.'},
-{name:'ReachGiant',ini:'RG',who:'Our own brand',f:['web'],tags:['Web design','Branding'],title:'Our own website and brand',
- quote:'How we designed and built the ReachGiant brand and website. Read the full case study.',url:'our-work/case-detail--reachgiant'},
-{name:'Mónica',ini:'M',who:'Mónica',f:['multi'],tags:['Multi-channel'],title:'Clear communication, strong results',
- quote:'Working with ReachGiant and the team has been great. Communication is clear and consistent, and they have delivered strong results for my business. Everything has felt straightforward from start to finish, and the team has always been easy to work with and reliable.'},
-{name:'Z Movers',ini:'ZM',who:'Peter Sandman, Owner CEO',f:['multi'],tags:['Multi-channel'],title:'Recommended after trying many agencies',
- quote:'It was a genuinely good experience. Having used many different companies before, we highly recommend ReachGiant!'},
-{name:'Spotify',ini:'SP',who:'Brand direction',f:['web'],tags:['Branding','Art direction'],title:'Brand direction for music streaming',
+{name:'Spotify',who:'Music streaming',tags:['Branding','Art direction'],img:'spotify/spotify-1.png',title:'Brand direction for music streaming',
  quote:'Design exploration for Spotify’s early brand direction, testing how color, layout and form could capture the energy of music and human connection.',url:'our-work/case-detail---spotify'},
-{name:'Bulgari',ini:'BV',who:'Digital luxury experience',f:['web'],tags:['Web design','Branding'],title:'A digital experience for Italian luxury',
+{name:'Bulgari',who:'Luxury jewelry',tags:['Web design','Branding'],img:'bulgari/bulgari-1.png',title:'A digital experience for Italian luxury',
  quote:'Design work for Bulgari’s digital experience, made to reflect the brand’s heritage of Italian luxury and craftsmanship, with a shopping journey that mirrors the in-store experience.',url:'our-work/case-detail--bulgari'},
-{name:'Porsche',ini:'PO',who:'Configurator design',f:['web'],tags:['UX UI','Web design'],title:'A sleek, user-centered configurator',
+{name:'Porsche',who:'Automotive',tags:['UX UI','Web design'],img:'porsche/porsche-1.png',title:'A sleek, user-centered configurator',
  quote:'Design work for Porsche, focused on a sleek, user-centered configurator that combines precision and simplicity.',url:'our-work/case-detail-porsche'},
-{name:'Wonderpark',ini:'WP',who:'Brand and responsive website',f:['web'],tags:['Branding','Web development'],title:'Brand and website for family adventure',
- quote:'Brand and responsive website for Wonderpark, helping families explore America’s National Parks through illustrated storybooks and park-inspired gear.',url:'our-work/case-detail-wonderpark'}
+{name:'Wonderpark',who:'Outdoor and family adventure',tags:['Branding','Web development'],img:'wonderpark/wonderpark-1.jpg',title:'Brand and website for family adventure',
+ quote:'Brand and responsive website for Wonderpark, helping families explore America’s National Parks through illustrated storybooks and park-inspired gear.',url:'our-work/case-detail-wonderpark'},
+{name:'WizMoving',who:'Moving services',tags:['Branding','Web design'],img:'wizmoving/wizmoving-1.png',title:'Logo, brand and website for a moving company',
+ quote:'We developed a new logo, branding and website for WizMoving, focused on clarity, trust and modern simplicity.',url:'our-work/case-detail--wizmoving'},
+{name:'ReachGiant',who:'Our own brand',tags:['Logo design','Web design'],img:'reachgiant/reachgiant-1.png',title:'How we built our own brand',
+ quote:'We built the new ReachGiant brand from the ground up, from concept and logo design to a full website and visual system.',url:'our-work/case-detail--reachgiant'}
 ];
-const FIRST=9;/* cards shown before "Show all" */
-const cover=(p,i)=>`<div class="cov v${i%3+1}" aria-hidden="true"><div class="svc">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div><svg class="mk" viewBox="522 320 184 156"><use href="#rmark"/></svg><span class="ini">${esc(p.ini)}</span></div>`;
+const FIRST=99;/* cards shown before "Show all" */
+const cover=(p,i)=>`<div class="cov cov-img" aria-hidden="true"><img src="${IMG+p.img}" alt="" loading="lazy" decoding="async"><div class="svc">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div><svg class="mk" viewBox="522 320 184 156"><use href="#rmark"/></svg></div>`;
 
 /* ---------- 2. Project cards ---------- */
 const grid=$('pjGrid');
 if(grid){
-grid.innerHTML=PROJECTS.map((p,i)=>`<li class="pj" data-f="${p.f.join(' ')}">${cover(p,i)}
+grid.innerHTML=PROJECTS.map((p,i)=>`<li class="pj" data-f="${(p.f||[]).join(' ')}">${cover(p,i)}
 <div class="pj-body">
 <p class="pj-who"><b>${esc(p.name)}</b>${p.who!==p.name?` · ${esc(p.who)}`:''}</p>
 <h3>${esc(p.title)}</h3>
 <blockquote>${esc(p.quote)}</blockquote>
 <div class="pj-foot">${p.url
-  ?`<a class="lk" href="${esc(p.url)}">View case study<svg aria-hidden="true"><use href="#arr"/></svg></a>`
+  ?`<a class="lk pj-link" href="${esc(p.url)}">View case study<svg aria-hidden="true"><use href="#arr"/></svg></a><small>Case study</small>`
   :p.quote.length>150?`<button class="lk" type="button" aria-expanded="false">Read the full review<svg aria-hidden="true"><use href="#arr"/></svg></button><small>Client review</small>`:`<span></span><small>Client review</small>`}</div>
 </div></li>`).join('');
 
 const cards=[...grid.children],btns=[...document.querySelectorAll('.fb')],more=$('pjMore'),status=$('pjStatus');
 let filter='all',all=false;
-btns.forEach(b=>{const f=b.dataset.f;b.querySelector('span').textContent=f==='all'?PROJECTS.length:PROJECTS.filter(p=>p.f.includes(f)).length;});
+btns.forEach(b=>{const f=b.dataset.f;b.querySelector('span').textContent=f==='all'?PROJECTS.length:PROJECTS.filter(p=>(p.f||[]).includes(f)).length;});
 const apply=animate=>{
   const match=cards.filter(c=>filter==='all'||c.dataset.f.split(' ').includes(filter));
   const limit=filter==='all'&&!all?FIRST:Infinity,before=new Set(cards.filter(c=>!c.hidden));

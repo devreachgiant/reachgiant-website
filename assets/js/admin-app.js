@@ -198,7 +198,31 @@ addEventListener('beforeunload', e => { if (S.dirty) { e.preventDefault(); e.ret
    ===================================================================== */
 function formsBadge(n) {
   const el = $('#apFormsN'); if (!el) return;
-  n = +n || 0; el.hidden = !n; el.textContent = n > 99 ? '99+' : n;
+  n = +n || 0;
+  const was = +el.dataset.n || 0; el.dataset.n = n;
+  el.hidden = !n; el.textContent = n > 99 ? '99+' : n;
+  if (n > was) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+}
+/* New messages show up without reloading: the admin asks the server every 20 seconds while it is
+   open (and straight away when you come back to its tab). */
+let formsSeen = null, formsTimer = 0;
+async function checkForms() {
+  if (myRole() === 'author' || document.hidden) return;
+  let r; try { r = await api('forms-count'); } catch (e) { return; }
+  formsBadge(r.new);
+  const id = r.latest && r.latest.id;
+  if (formsSeen !== null && id && id !== formsSeen) {
+    toast('New message from ' + (r.latest.name || 'the contact form') + '.', 'info', 6000);
+    if (/^#\/forms$/.test(cur()) && !S.formsBusy) route();
+  }
+  if (id) formsSeen = id;
+}
+function watchForms() {
+  clearInterval(formsTimer);
+  formsTimer = setInterval(checkForms, 20000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkForms(); });
+  addEventListener('focus', checkForms);
+  checkForms();
 }
 const FSTATUS = { new: ['New', 'warn'], read: ['Read', ''], replied: ['Replied', 'ok'] };
 const fullDate = iso => { const d = new Date(String(iso).replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00')); return isNaN(d) ? '' : d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }); };
@@ -1682,7 +1706,7 @@ async function addAdmin() {
     return;
   }
   S.boot = b; S.me = b.me;
-  if (b.forms) formsBadge(b.forms.new);
+  if (b.forms) { formsBadge(b.forms.new); watchForms(); }
   document.body.dataset.role = myRole();
   paintMe(b.me);
   setPending(b.pending);

@@ -127,6 +127,12 @@ export default async (req) => {
     }
 
     /* ---------- form entries ---------- */
+    if (route === 'forms-count') {
+      if (isAuthor) return json({ new: 0, latest: null });
+      let latest = null;
+      try { const [r] = await query("SELECT id, name, created_at FROM form_submissions ORDER BY created_at DESC LIMIT 1"); if (r) latest = { id: r.id, name: r.name, at: r.created_at }; } catch (e) {}
+      return json({ ...(await newForms()), latest });
+    }
     if (route === 'forms') {
       if (isAuthor) return deny('Form entries are for admins and editors.');
       if (req.method === 'GET') {

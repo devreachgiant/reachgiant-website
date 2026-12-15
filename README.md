@@ -6,7 +6,7 @@ The ReachGiant website (Home, About and Our Work pages) as a plain HTML/CSS/JS s
 
 **With XAMPP (recommended)**
 1. Open the XAMPP Control Panel and start **Apache**.
-2. Visit **http://localhost/new-reachgiant/** (Home), **…/about** (About), **…/work** (Our Work), **…/reviews** (Client reviews), **…/services** (Services) or **…/contact** (Contact). Addresses have no `.html`: the other pages are `…/book-meeting`, `…/industries`, `…/locations`, `…/luke-coaching`, `…/matthew`, `…/privacy-policy` and `…/terms-and-conditions`. An old `….html` address is sent to the clean one.
+2. Visit **http://localhost/new-reachgiant/** (Home), **…/about** (About), **…/work** (Our Work), **…/review** (Client reviews), **…/services** (Services) or **…/contact** (Contact). Addresses have no `.html`: the other pages are `…/book-meeting`, `…/industries`, `…/locations`, `…/luke-coaching`, `…/matthew`, `…/privacy-policy` and `…/terms-and-conditions`. An old `….html` address is sent to the clean one.
    (`htdocs\new-reachgiant` is a link to this folder, so the address has no space. The old address with `%20` still works.)
 
 **Without XAMPP**
@@ -66,9 +66,9 @@ Accounts from the command line: `node tools/admin-user.mjs add name@reachgiant.c
 ```
 New Reachgiant/
 ├── index.html                 Home page: markup and section layout
-├── about.html                 About page: mission, story timeline, team, values
-├── work.html                  Our Work page: hero with the "Giant at the center" orbit, featured result, projects, AI section, process timeline
-├── reviews.html               Client reviews page: hero bento grid, video stories player, two-row review slider, mission
+├── about-us.html                 About page: mission, story timeline, team, values
+├── our-work.html              Our Work page (/our-work): hero with the "Giant at the center" orbit, featured result, projects, AI section, process timeline
+├── review.html                Client reviews page: hero bento grid, video stories player, two-row review slider, mission
 ├── services.html              Services page: core-services hero card, 3 stacked service panels, searchable list of every service, how-it-works timeline
 ├── locations.html             Areas we serve: animated California map, search and filter for every city, the city cards
 ├── industries.html            Industries we serve: a search card that types an industry in the hero, then a heading ("Industry", as on the live site) and a flat grid of industry cards in the live site's order. Each card has a summary, a line from the live page, its three service pages as rows, and a Learn more button that opens the full text and a "Where AI fits" note
@@ -114,7 +114,6 @@ New Reachgiant/
     │   ├── hero-3d-logo.js    The red 3D "R" in the hero (WebGL; drag to turn; all pages)
     │   ├── scroll-motion.js   Scroll reveals, card hover light, progress bars, About timeline (all pages)
     │   ├── page-motion.js     Scroll line along the top, headings that rise word by word, slide-ins (all pages)
-    │   ├── text-editor.js     Home only: the "Edit text" button (bottom-left)
     │   ├── work.js            Our Work only: project list, cards + filters, hero tilt, ROAS chart
     │   ├── reviews.js         Client reviews only: video stories, every written review, review slider, hero bento grid
     │   ├── book.js            Book a meeting only: hero tilt, 45-minute progress ring, calendar loader
@@ -149,9 +148,9 @@ The header menu, the phone ☰ menu, the "Book a free strategy call" button and 
 <footer class="site-foot" data-site-footer></footer><script>SiteLayout.footer()</script>
 ```
 
-To change a menu or footer link, use the admin panel (Site settings), or edit `content/settings/site.json` and run `node tools/build.js`: it rewrites the lists at the top of `site-layout.js` (`menu`, `cta`, `footer`), and every page shows the change. Each link is `['Text', 'address']`: use the page name without `.html` for pages in this folder (`'work'`, and `'./'` for the home page) and the full `https://…` address for other websites. Always write links in your own pages the same way (`href="about"`, `href="contact#message"`), never `about.html`. The page you are on is highlighted automatically, so there is nothing else to update.
+To change a menu or footer link, use the admin panel (Site settings), or edit `content/settings/site.json` and run `node tools/build.js`: it rewrites the lists at the top of `site-layout.js` (`menu`, `cta`, `footer`), and every page shows the change. Each link is `['Text', 'address']`: use the page name without `.html` for pages in this folder (`'work'`, and `'./'` for the home page) and the full `https://…` address for other websites. Always write links in your own pages the same way (`href="about"`, `href="contact#message"`), never `about-us.html`. The page you are on is highlighted automatically, so there is nothing else to update.
 
-When you add a new page, copy an existing one (for example `about.html`): it already has the placeholders and the `site-layout.js` line. Its address is the file name without `.html`. On XAMPP this works through `.htaccess`; on Netlify, add the new page to the clean-address redirects at the bottom of `netlify.toml` (copy one block and change the name). Then add the page to `menu` or to a footer column in `site-layout.js` if it should be linked.
+When you add a new page, copy an existing one (for example `about-us.html`): it already has the placeholders and the `site-layout.js` line. Its address is the file name without `.html`. On XAMPP this works through `.htaccess`; on Netlify, add the new page to the clean-address redirects at the bottom of `netlify.toml` (copy one block and change the name). Then add the page to `menu` or to a footer column in `site-layout.js` if it should be linked.
 
 The closing "Talk growth" section is still part of each page's own HTML.
 
@@ -162,11 +161,11 @@ The closing "Talk growth" section is still part of each page's own HTML.
 | **Header menu, footer links, email, social links** (every page) | `assets/js/site-layout.js`, the `SITE` lists at the top |
 | Hero headline, section headings and intros, stats, "Human + Giant" cards, industries details, CTA section | `index.html` |
 | Service cards, "What we do" cards, AI SEO cards, the 6 process steps, "Why choose us", industry tags, **client reviews**, **FAQs** | `assets/js/page-content.js` (each is a simple list near the top) |
-| About page text (mission, timeline, team names and roles, values) | `about.html` |
+| About page text (mission, timeline, team names and roles, values) | `about-us.html` |
 | Our Work **projects** (add, remove, reorder, change filters) | `assets/js/work.js`, the `PROJECTS` list at the top |
-| Our Work headings, featured result, AI cards, process timeline | `work.html` |
+| Our Work headings, featured result, AI cards, process timeline | `our-work.html` |
 | Client **reviews** and **video stories** (add, remove, reorder) | `assets/js/reviews.js`, the `VIDEOS` and `REVIEWS` lists at the top |
-| Reviews page headings, hero bento grid, stats, mission | `reviews.html` |
+| Reviews page headings, hero bento grid, stats, mission | `review.html` |
 | **Every service** list on the Services page (add, remove, rename, categories) | `assets/js/services.js`, the `items` list near the top |
 | Services page headings, the 3 service panels, timeline steps | `services.html` |
 | **Cities** on the Areas we serve page (add, remove, rename, their text and links) | `locations.html`, one `<article class="lc">` per city; add the city to the map dots and the counts too |
@@ -183,11 +182,6 @@ The closing "Talk growth" section is still part of each page's own HTML.
 | Team photos                                        | Replace the files in `assets/images/team/` (portrait, about 600×800) |
 | Book-a-call links                                   | Header button: `cta` in `assets/js/site-layout.js`. Buttons inside pages: search the page for `calendly` |
 
-### The "Edit text" button
-The button at the bottom-left of the Home page lets you change text by clicking it on the page.
-- **Running locally:** edits are saved **in your browser only** (localStorage). Other people and other browsers won't see them. To make a change permanent, copy it into the files above.
-- To reset local edits: open the browser's DevTools Console and run `localStorage.removeItem('rg-copy-edits')`, then reload.
-- If you don't want the button on the live site, delete the `text-editor.js` line near the bottom of `index.html`.
 
 ## Links
 - **Header menu (every page):** Home, Services, Work, About, Meet us, Client login. Set in `assets/js/site-layout.js`.
@@ -200,14 +194,14 @@ The button at the bottom-left of the Home page lets you change text by clicking 
 ## Our Work page notes
 - Project cards are built from real client reviews (the same ones on the homepage) plus the WizMoving and ReachGiant case studies from the live site. The Porsche, Spotify and Bulgari tiles on the live page were left out because they look like website-template placeholders.
 - The page reuses the Home/About animations: scroll reveals and card hover from `scroll-motion.js`, the decision flow that fills red, and the About page's scroll-driven timeline.
-- To add a project, copy an entry in `PROJECTS` in `assets/js/work.js`. The filter counts update automatically. The hero orbit labels are in `work.html` (search for "pill").
+- To add a project, copy an entry in `PROJECTS` in `assets/js/work.js`. The filter counts update automatically. The hero orbit labels are in `our-work.html` (search for "pill").
 
 ## Client reviews page notes
 
 - All texts are copied word for word from reachgiant.com/review. The short duplicate of the Austin Moss Creations review is left out, because its longer version is included. The EmmalynMarieStudio.com card on the live page repeated Z Movers' text, so that client appears as a video story only.
 - **Video stories** play from YouTube (youtube-nocookie.com) only when a visitor presses play. The cover pictures are in `assets/images/reviews/`. To add a story, put a cover picture there and copy an entry in `VIDEOS` in `reviews.js`.
 - **Topics** (Results, Communication, Google Ads, Social & video, Websites & SEO) are found from the words in each review, so a new review gets its filters automatically. A topic only gets a button once 3 reviews mention it.
-- The "36 clients" and "37 written reviews" figures are typed in `reviews.html`. Update them if you add reviews.
+- The "36 clients" and "37 written reviews" figures are typed in `review.html`. Update them if you add reviews.
 
 ## Changing the font
 

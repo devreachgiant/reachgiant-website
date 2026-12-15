@@ -164,8 +164,8 @@ a.bt:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .rc::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(var(--red-rgb),.18),transparent 45%);opacity:0;transition:opacity .4s}
 .rc:hover{transform:translateY(-6px);border-color:rgba(var(--red-rgb),.55);box-shadow:0 26px 50px -24px rgba(var(--red-rgb),.55)}
 .rc:hover::before{opacity:1}
-.rc-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:24px}
 .rc-st{display:flex;gap:3px;color:var(--red)}
+.rc-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:24px}
 .rc-st svg{width:13px;height:13px;fill:currentColor}
 .rc-cl{font:600 11px/1 var(--font-body);letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
 .rc-tag{flex:none;padding:6px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.14);font:600 11.5px/1 var(--font-body);color:var(--soft);white-space:nowrap}

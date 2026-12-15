@@ -287,3 +287,12 @@ main>section{border-radius:var(--rad) var(--rad) 0 0;margin-top:calc(-1 * var(--
 .tl-c{padding:22px 24px}
 }
 @media (max-width:900px){.proc .hd{position:static}}
+
+/* Banner: more room under it on tablets and phones; from 900px down the text and the services card use the full width */
+@media (max-width:1100px){html:has(link[href*="services.css"]) header.hero>.wrap.hero-grid{padding-bottom:calc(var(--hero-pb) - 14px)!important}}
+@media (max-width:900px){
+.hero .hero-body{width:100%}
+.hero .lead{max-width:none}
+.hero .ohero{max-width:none;width:100%;margin:36px 0 0}
+html:has(link[href*="services.css"]) header.hero>.wrap.hero-grid{padding-bottom:calc(var(--hero-pb) + 48px)!important}
+}

@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS publish_log (
 export const PG_SCHEMA = [
   `CREATE TABLE IF NOT EXISTS admin_users (id SERIAL PRIMARY KEY, email TEXT NOT NULL UNIQUE, name TEXT NOT NULL DEFAULT '', password_hash TEXT NOT NULL, active BOOLEAN NOT NULL DEFAULT TRUE, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), last_login TIMESTAMPTZ)`,
   `ALTER TABLE admin_users ADD COLUMN IF NOT EXISTS avatar TEXT NOT NULL DEFAULT ''`,
+  `ALTER TABLE admin_users ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'admin'`,
   `CREATE TABLE IF NOT EXISTS admin_login_attempts (id BIGSERIAL PRIMARY KEY, email TEXT NOT NULL DEFAULT '', ip TEXT NOT NULL DEFAULT '', ok BOOLEAN NOT NULL, at TIMESTAMPTZ NOT NULL DEFAULT now())`,
   `CREATE INDEX IF NOT EXISTS admin_login_attempts_at ON admin_login_attempts (at)`,
   `CREATE TABLE IF NOT EXISTS content_items (collection TEXT NOT NULL, slug TEXT NOT NULL, data TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_by TEXT NOT NULL DEFAULT '', PRIMARY KEY (collection, slug))`,
@@ -82,6 +83,8 @@ async function sqlite() {
   local = new DatabaseSync(file);
   local.exec(SQLITE_SCHEMA);
   try { local.exec("ALTER TABLE admin_users ADD COLUMN avatar TEXT NOT NULL DEFAULT ''"); } catch (e) { /* already there */ }
+  // account roles: admin, editor, author (existing accounts stay admins)
+  try { local.exec("ALTER TABLE admin_users ADD COLUMN role TEXT NOT NULL DEFAULT 'admin'"); } catch (e) { /* already there */ }
   // picture details: alt text and title, edited on the Pictures screen
   try { local.exec("ALTER TABLE media ADD COLUMN alt TEXT NOT NULL DEFAULT ''"); } catch (e) { /* already there */ }
   try { local.exec("ALTER TABLE media ADD COLUMN title TEXT NOT NULL DEFAULT ''"); } catch (e) { /* already there */ }

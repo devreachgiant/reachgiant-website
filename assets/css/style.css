@@ -433,7 +433,8 @@ main .btn-line:hover{background:var(--ink);color:var(--bg);border-color:var(--in
 .soc a:hover{transform:translateY(-3px);background:var(--red);border-color:var(--red);color:#fff}
 }
 /* Pre-footer: the book-meeting hero in its dark look. Copy left, the three people on the call right; one column on tablet and phone */
-.cta{background:#131211;color:#fff;text-align:left;display:block;padding-inline:0}
+.cta{background:#131211;color:#fff;text-align:left;display:block;padding-inline:0;justify-items:normal}
+.cta>.wrap,.cta-grid{justify-self:stretch;width:100%}
 .cta::after{content:"";position:absolute;right:-14vw;bottom:-24vw;width:74vw;height:54vw;max-width:1150px;max-height:840px;background:radial-gradient(closest-side,rgba(217,31,15,.36),rgba(217,31,15,0));pointer-events:none}
 .cta svg.mark{filter:none;opacity:.13;right:-5vw;bottom:auto;top:6%;width:min(60vw,840px);max-width:none}
 .site-foot{border-top:1px solid #2A2826}
@@ -561,3 +562,53 @@ header.hero.bl-hero{padding-bottom:0!important}
 html:has(link[href*="services.css"]) header.hero>.wrap.hero-grid{padding-bottom:calc(var(--hero-pb) - 68px)!important}
 .phx .px-hgrid{padding-bottom:calc(var(--hero-pb) - 55px)}
 header.hero:has(>.marq)>.wrap.hero-grid{padding-bottom:calc(var(--hero-pb) + 85px)!important}
+
+/* ===== Banner on tablets and phones (same as the Services page) =====
+   About 80px of space under every banner, and from 900px down the intro text uses the full width.
+   A few page types start from their own spacing, so they get their own numbers. */
+@media (max-width:1100px){
+header.hero:not(:has(>.marq))>.wrap.hero-grid{padding-bottom:calc(var(--hero-pb) + 38px)!important}
+header.hero.work-hero>.wrap.hero-grid,header.hero.rv-hero>.wrap.hero-grid{padding-bottom:calc(var(--hero-pb) - 2px)!important}
+header.hero.svx>.wrap.hero-grid{padding-bottom:calc(var(--hero-pb) + 18px)!important}
+.ba-hero .ba-hgrid{padding-bottom:38px!important}
+.phx .px-hgrid{padding-bottom:calc(var(--hero-pb) - 36px)!important}
+}
+@media (max-width:900px){
+header.hero:not(:has(>.marq))>.wrap.hero-grid{padding-bottom:calc(var(--hero-pb) + 48px)!important}
+header.hero.work-hero>.wrap.hero-grid,header.hero.rv-hero>.wrap.hero-grid,header.hero.svx>.wrap.hero-grid{padding-bottom:calc(var(--hero-pb) + 8px)!important}
+header.hero.lhero>.wrap.hero-grid{padding-bottom:var(--hero-pb)!important}
+.ba-hero .ba-hgrid{padding-bottom:56px!important}
+.phx .px-hgrid{padding-bottom:calc(var(--hero-pb) - 53px)!important}
+header.hero .lead,header.hero .hero-body>p,.ba-hero .ba-lead,.phx .px-lead{max-width:none!important}
+header.hero .hero-body,header.hero .copy{width:100%}
+}
+@media (max-width:600px){
+header.hero:not(:has(>.marq))>.wrap.hero-grid{padding-bottom:calc(var(--hero-pb) + 36px)!important}
+header.hero.work-hero>.wrap.hero-grid,header.hero.rv-hero>.wrap.hero-grid,header.hero.svx>.wrap.hero-grid{padding-bottom:calc(var(--hero-pb) + 8px)!important}
+header.hero.lhero>.wrap.hero-grid{padding-bottom:var(--hero-pb)!important}
+.ba-hero .ba-hgrid{padding-bottom:44px!important}
+.phx .px-hgrid{padding-bottom:calc(var(--hero-pb) - 32px)!important}
+}
+@media (max-width:900px){html:has(link[href*="location.css"]) header.hero>.wrap.hero-grid{padding-bottom:calc(var(--hero-pb) + 32px)!important}}
+/* Case studies: 80px of space under the cover picture, and a clear gap between the button and the picture */
+header.hero.cs-hero{padding-bottom:120px!important}
+header.hero.cs-hero .cs-cover{padding-bottom:0!important;margin-top:clamp(40px,5vw,64px)!important}
+/* Shared header: below 1000px the menu button replaces the links and the red button on every page
+   (page stylesheets that restyle .btn must not bring the button back) */
+@media (max-width:1000px){.top .top-cta{display:none!important}.top .nav{display:none!important}}
+
+/* Tablets and phones: the turning 3D logo on Home and About takes less room */
+@media (max-width:900px){.hero .stage{height:min(62vw,420px)!important;margin-top:8px!important}}
+@media (max-width:600px){.hero .stage{height:min(82vw,330px)!important}}
+/* Phones: "Hear more from our clients" on its own row, then the two arrows side by side, centred, with room above */
+@media (max-width:600px){
+.head .revnav{flex-wrap:wrap;justify-content:center;column-gap:10px;row-gap:20px}
+.head .revnav .more{flex:1 1 100%;margin-right:0}
+.head .revnav .rb{flex:none}
+}
+
+/* Tablets and phones: the strategy-call section uses the full width, like every other section */
+@media (max-width:900px){.cta .oncall{max-width:none!important}.cta .cta-lead{max-width:none}}
+/* Footer: three link columns on tablets, two on phones, and less empty room at the very bottom on phones */
+@media (min-width:601px) and (max-width:900px){.fcols{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media (max-width:600px){.site-foot{padding-bottom:28px!important}}

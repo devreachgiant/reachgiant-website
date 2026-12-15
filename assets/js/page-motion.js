@@ -12,11 +12,10 @@ if (main && !reduce) {
   const prog = () => { const h = document.documentElement.scrollHeight - innerHeight; bar.style.setProperty('--p', h > 0 ? Math.min(1, scrollY / h).toFixed(4) : 0); };
   addEventListener('scroll', prog, { passive: true }); addEventListener('resize', prog, { passive: true }); prog();
 
-  /* section headings: the words rise into place one after another.
-     Skipped on a page that has the text editor, because that tool saves the heading's markup. */
+  /* section headings: the words rise into place one after another. */
   // also skipped inside the admin panel's page preview, so the headings can be edited there
   const inAdmin = (()=>{try{return !!(window.frameElement&&window.frameElement.hasAttribute('data-fr'))}catch(e){return false}})();
-  if (!document.querySelector('script[src*="text-editor"]') && !inAdmin) {
+  if (!inAdmin) {
     const heads = [...main.querySelectorAll('h2')].filter(h =>
       !h.closest('.hero, header, footer, dialog, details, .ba-body, [aria-hidden="true"]') && !h.querySelector('svg, img, button, input'));
     heads.forEach(h => {

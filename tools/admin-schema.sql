@@ -60,3 +60,6 @@ CREATE TABLE IF NOT EXISTS publish_log (
 -- Picture details edited on the Pictures screen (alt text and title)
 ALTER TABLE media ADD COLUMN IF NOT EXISTS alt TEXT NOT NULL DEFAULT '';
 ALTER TABLE media ADD COLUMN IF NOT EXISTS title TEXT NOT NULL DEFAULT '';
+
+-- Account roles: admin, editor or author (existing accounts stay admins)
+ALTER TABLE admin_users ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'admin';

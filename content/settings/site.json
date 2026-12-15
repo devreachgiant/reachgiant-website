@@ -10,11 +10,11 @@
     },
     {
       "text": "Work",
-      "href": "work"
+      "href": "our-work"
     },
     {
       "text": "About",
-      "href": "about"
+      "href": "about-us"
     },
     {
       "text": "Meet us",
@@ -55,11 +55,11 @@
         "links": [
           {
             "text": "Our story",
-            "href": "about"
+            "href": "about-us"
           },
           {
             "text": "Testimonials",
-            "href": "reviews"
+            "href": "review"
           },
           {
             "text": "Location",

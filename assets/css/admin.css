@@ -654,3 +654,135 @@ body.ap-body{margin:0;background:#F3F1EC;color:#0F0E0C;font:15px/1.5 var(--font-
 .ap-rich th,.ap-mdprev th{background:#FBF5F3;font-weight:700}
 .ap-rich pre{background:#0F0E0C;color:#fff;padding:14px;border-radius:12px;overflow:auto}
 .ap-mdwrap[data-view=write] ~ .ap-mdfoot span:last-child::before{content:"Paste from Google Docs or Word keeps headings, bold, links, lists and tables · "}
+
+/* Social network picker (Menu & footer) */
+.ap-net{position:relative;flex:0 0 158px;min-width:0}
+.ap-net-btn{width:100%;height:40px;display:flex;align-items:center;gap:10px;padding:0 12px 0 6px;border-radius:12px;border:1px solid var(--line2);background:#fff;font:600 14px/1 var(--font-body,system-ui,sans-serif);color:var(--ink2);cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.ap-net-btn:hover{border-color:#CFC9BE}
+.ap-net-btn:focus-visible,.ap-net.open .ap-net-btn{outline:0;border-color:var(--red);box-shadow:0 0 0 4px rgba(217,31,15,.12)}
+.ap-net-ic{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:#0F0E0C;color:#fff;transition:background-color .2s,color .2s}
+.ap-net-ic svg{width:15px;height:15px}
+.ap-net-tx{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-net-ch{flex:none;width:16px;height:16px;color:var(--red);transition:transform .3s var(--ease)}
+.ap-net.open .ap-net-ch{transform:rotate(180deg)}
+.ap-net-menu{position:absolute;left:0;top:calc(100% + 8px);z-index:40;width:320px;max-width:calc(100vw - 40px);display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px;border-radius:16px;background:#fff;border:1px solid var(--line2);box-shadow:0 24px 50px -18px rgba(15,14,12,.35);opacity:0;visibility:hidden;transform:translateY(-6px) scale(.98);transform-origin:top left;transition:opacity .2s,transform .25s var(--ease),visibility 0s .25s}
+.ap-net.open .ap-net-menu{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .25s var(--ease)}
+.ap-net-menu button{display:flex;align-items:center;gap:9px;padding:6px 8px 6px 6px;border:0;border-radius:11px;background:none;font:600 13.5px/1.2 var(--font-body,system-ui,sans-serif);color:var(--ink2);text-align:left;cursor:pointer;transition:background-color .15s}
+.ap-net-menu button>span:nth-child(2){flex:1;min-width:0}
+.ap-net-menu button .ap-net-ic{width:26px;height:26px;background:#F2EFEA;color:var(--ink2)}
+.ap-net-menu button:hover,.ap-net-menu button:focus-visible{outline:0;background:#F6F3EE}
+.ap-net-menu button:hover .ap-net-ic,.ap-net-menu button:focus-visible .ap-net-ic{background:#0F0E0C;color:#fff}
+.ap-net-menu button[aria-selected="true"]{background:rgba(217,31,15,.07);color:var(--red)}
+.ap-net-menu button[aria-selected="true"] .ap-net-ic{background:var(--red);color:#fff}
+.ap-net-ok{width:15px;height:15px;flex:none;opacity:0}
+.ap-net-menu button[aria-selected="true"] .ap-net-ok{opacity:1}
+@media (prefers-reduced-motion:reduce){.ap-net-menu,.ap-net-ch{transition:none}}
+.ap-net.up .ap-net-menu{top:auto;bottom:calc(100% + 8px);transform-origin:bottom left;transform:translateY(6px) scale(.98)}
+.ap-net.up.open .ap-net-menu{transform:none}
+
+/* Picture library picker */
+.ap-modal.lib .ap-mbox{width:min(100%,940px);max-height:calc(100vh - 40px);display:flex;flex-direction:column}
+.ap-modal.lib .ap-mbody{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.ap-lib-bar{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.ap-lib-q{flex:1;display:flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:#FAF8F4;color:var(--muted);transition:border-color .2s,box-shadow .2s}
+.ap-lib-q:focus-within{border-color:var(--red);box-shadow:0 0 0 4px rgba(217,31,15,.12)}
+.ap-lib-q svg{width:17px;height:17px;flex:none}
+.ap-body .ap-lib-q input{flex:1;min-width:0;height:100%;border:0;background:transparent;box-shadow:none;padding:0;font-size:14.5px;color:var(--ink2)}
+.ap-lib{flex:1;min-height:260px;max-height:58vh;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-content:start;padding:4px 4px 8px;margin:0 -4px}
+.ap-lib-t{position:relative;display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:14px;border:1px solid var(--line2);background:#fff;cursor:pointer;text-align:left;font:600 12.5px/1.3 var(--font-body,system-ui,sans-serif);color:var(--ink2);animation:apin .5s var(--ease) both;animation-delay:var(--d,0ms);transition:border-color .2s,box-shadow .25s,transform .3s var(--ease)}
+.ap-lib-t>span{display:block;aspect-ratio:4/3;border-radius:9px;overflow:hidden;background:#F2EFEA}
+.ap-lib-t img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}
+.ap-lib-t small{display:block;padding:0 2px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.ap-lib-t i{position:absolute;top:12px;right:12px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;opacity:0;transform:scale(.6);transition:opacity .2s,transform .3s cubic-bezier(.34,1.56,.64,1)}
+.ap-lib-t i svg{width:14px;height:14px}
+.ap-lib-t:hover{border-color:#CFC9BE;transform:translateY(-2px);box-shadow:0 14px 28px -18px rgba(15,14,12,.4)}
+.ap-lib-t:hover img{transform:scale(1.05)}
+.ap-lib-t:focus-visible{outline:0;border-color:var(--red);box-shadow:0 0 0 4px rgba(217,31,15,.12)}
+.ap-lib-t[aria-pressed="true"]{border-color:var(--red);box-shadow:0 0 0 3px rgba(217,31,15,.18)}
+.ap-lib-t[aria-pressed="true"] i{opacity:1;transform:none}
+.ap-lib-more{grid-column:1/-1;justify-self:center;margin-top:4px}
+.ap-lib-msg{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:220px;margin:0;text-align:center;color:var(--muted)}
+.ap-lib-msg svg{width:30px;height:30px;color:var(--red)}
+.ap-lib-msg b{color:var(--ink2);font-size:15px}
+.ap-lib-bar2{position:absolute;left:0;right:0;bottom:-6px;height:3px;border-radius:3px;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.ap-modal.lib.busy .ap-lib{opacity:.55;pointer-events:none}
+.ap-modal.lib.drag .ap-lib{outline:2px dashed var(--red);outline-offset:-2px;border-radius:14px;background:rgba(217,31,15,.04)}
+.ap-modal.lib [data-ok]:disabled{opacity:.45;cursor:not-allowed}
+@media (max-width:600px){.ap-lib{grid-template-columns:repeat(2,1fr)}.ap-lib-bar .ap-btn span{display:none}}
+@media (prefers-reduced-motion:reduce){.ap-lib-t{animation:none}}
+
+/* ---------- Roles: hide what a role can't use (the server enforces it too) ---------- */
+body[data-role="editor"] #apNav a:is([data-r="menu"],[data-r="redirects"],[data-r="users"]),
+body[data-role="editor"] #apAddAdmin{display:none!important}
+body[data-role="author"] #apNav a:is([data-r="pages"],[data-r="svc"],[data-r="ind"],[data-r="loc"],[data-r="work"],[data-r="menu"],[data-r="redirects"],[data-r="users"]),
+body[data-role="author"] :is(#apAddAdmin,#apPub,[data-pub],.ap-act[data-act="pub"],.ap-act[data-act="del"],[data-del]){display:none!important}
+.ap-rolesel{appearance:none;-webkit-appearance:none;height:30px;padding:0 30px 0 12px;border-radius:99px;border:1px solid transparent;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;
+  background:#EFEBE4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23615d56' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center/12px;color:#4A4741;transition:border-color .2s,box-shadow .2s}
+.ap-rolesel:hover{border-color:var(--line2,#ddd)}.ap-rolesel:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(227,30,36,.18)}
+span.ap-rolesel{display:inline-flex;align-items:center;cursor:default;background-image:none;padding-right:12px}
+.ap-rolesel.admin{background-color:#0F0E0C;color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
+span.ap-rolesel.admin{background-image:none}
+.ap-rolesel.editor{background-color:#E6EEFB;color:#1F4E9C}.ap-rolesel.author{background-color:#FDEBD8;color:#A65512}
+.ap-rolesel option{background:#fff;color:#111}
+.ap-roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.ap-role{background:#fff;border:1px solid var(--line2,#e7e2da);border-radius:16px;padding:16px 18px;transition:transform .35s var(--ease,ease),box-shadow .35s}
+.ap-role:hover{transform:translateY(-3px);box-shadow:0 14px 30px -18px rgba(0,0,0,.25)}
+.ap-role b{display:flex;align-items:center;gap:8px;font-size:14px}.ap-role b svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.ap-role.admin b{color:#0F0E0C}.ap-role.editor b{color:#1F4E9C}.ap-role.author b{color:#A65512}
+.ap-role p{margin:6px 0 0;font-size:13px;line-height:1.55;color:#615d56}
+[data-rolenote]{display:block;margin-top:6px;font-size:12.5px;line-height:1.5}
+@media (max-width:900px){.ap-roles{grid-template-columns:1fr}}
+
+/* Role picker in "Add an account": three cards instead of a plain dropdown */
+.ap-rolepick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+.ap-rp{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:14px;border-radius:16px;border:1.5px solid var(--line2,#e7e2da);background:#fff;font:inherit;color:#1a1916;cursor:pointer;
+  transition:border-color .25s,box-shadow .3s,transform .3s var(--ease,ease),background .25s}
+.ap-rp:hover{transform:translateY(-2px);box-shadow:0 12px 26px -18px rgba(0,0,0,.3)}
+.ap-rp:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(227,30,36,.2)}
+.ap-rp i{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#F3F0EA;transition:background .25s,color .25s}
+.ap-rp i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.ap-rp.admin i{color:#0F0E0C}.ap-rp.editor i{color:#1F4E9C}.ap-rp.author i{color:#A65512}
+.ap-rp b{font-size:14.5px}
+.ap-rp small{font-size:12px;line-height:1.5;color:#6b665e}
+.ap-rp em{position:absolute;top:12px;right:12px;width:18px;height:18px;border-radius:50%;border:1.5px solid #cfc8bd;transition:border-color .25s}
+.ap-rp em::after{content:"";position:absolute;inset:3px;border-radius:50%;background:#E31E24;transform:scale(0);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.ap-rp[aria-checked="true"]{border-color:#E31E24;background:#FFF8F7;box-shadow:0 14px 30px -20px rgba(227,30,36,.55)}
+.ap-rp[aria-checked="true"] em{border-color:#E31E24}.ap-rp[aria-checked="true"] em::after{transform:scale(1)}
+.ap-rp.admin[aria-checked="true"] i{background:#0F0E0C;color:#fff}.ap-rp.editor[aria-checked="true"] i{background:#1F4E9C;color:#fff}.ap-rp.author[aria-checked="true"] i{background:#A65512;color:#fff}
+@media (max-width:640px){.ap-rolepick{grid-template-columns:1fr}.ap-rp{flex-direction:row;flex-wrap:wrap;align-items:center;padding-right:40px}.ap-rp small{flex-basis:100%}}
+@media (prefers-reduced-motion:reduce){.ap-rp,.ap-rp *,.ap-rp em::after{transition:none}}
+
+/* Accounts: delete button and the row leaving */
+.ap-btn.ghost.ap-del-acct{color:#B3120D}.ap-btn.ghost.ap-del-acct svg{stroke:#B3120D}.ap-btn.ghost.ap-del-acct:hover{background:#FDE7E6;border-color:#F3B8B5;color:#B3120D}
+.ap-table tr.ap-gone{opacity:0;transform:translateX(24px);transition:opacity .3s,transform .35s var(--ease,ease)}
+
+/* Accounts: role button and its menu (replaces the plain dropdown) */
+button.ap-rolesel{display:inline-flex;align-items:center;gap:6px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23615d56' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;background-size:12px;transition:border-color .2s,box-shadow .25s,transform .25s var(--ease,ease)}
+button.ap-rolesel:hover{transform:translateY(-1px);box-shadow:0 8px 18px -12px rgba(0,0,0,.35)}
+button.ap-rolesel.on{box-shadow:0 0 0 3px rgba(227,30,36,.16)}
+button.ap-rolesel.on{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23615d56' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 15l6-6 6 6'/%3E%3C/svg%3E")}
+button.ap-rolesel.busy{opacity:.55;pointer-events:none}
+button.ap-rolesel.pop{animation:apRolePop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes apRolePop{0%{transform:scale(.86)}100%{transform:scale(1)}}
+.ap-rolemenu{position:fixed;z-index:1200;width:320px;padding:6px;border-radius:18px;background:#fff;border:1px solid var(--line2,#e7e2da);
+  box-shadow:0 24px 60px -24px rgba(15,14,12,.45),0 2px 8px rgba(15,14,12,.06);opacity:0;transform:translateY(-6px) scale(.98);transform-origin:top left;transition:opacity .18s,transform .22s var(--ease,ease)}
+.ap-rolemenu.up{transform-origin:bottom left;transform:translateY(6px) scale(.98)}
+.ap-rolemenu.open{opacity:1;transform:none}
+.ap-rm{display:flex;align-items:flex-start;gap:12px;width:100%;padding:11px 12px;border:0;border-radius:13px;background:transparent;font:inherit;text-align:left;color:#1a1916;cursor:pointer;transition:background .18s}
+.ap-rm:hover,.ap-rm:focus-visible{background:#F6F3EE;outline:none}
+.ap-rm i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#F3F0EA}
+.ap-rm i svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+.ap-rm.admin i{color:#0F0E0C}.ap-rm.editor i{color:#1F4E9C}.ap-rm.author i{color:#A65512}
+.ap-rm span{flex:1;min-width:0}.ap-rm b{display:block;font-size:14px}.ap-rm small{display:block;margin-top:2px;font-size:12px;line-height:1.45;color:#6b665e}
+.ap-rm em{flex:none;align-self:center;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;opacity:0;transform:scale(.5);transition:opacity .2s,transform .25s cubic-bezier(.3,1.6,.5,1)}
+.ap-rm em svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2.6}
+.ap-rm[aria-checked="true"] em{opacity:1;transform:none;background:#E31E24}
+.ap-rm[aria-checked="true"]{background:#FFF8F7}
+.ap-rm.admin[aria-checked="true"] i{background:#0F0E0C;color:#fff}.ap-rm.editor[aria-checked="true"] i{background:#1F4E9C;color:#fff}.ap-rm.author[aria-checked="true"] i{background:#A65512;color:#fff}
+@media (max-width:420px){.ap-rolemenu{width:calc(100vw - 24px)}}
+@media (prefers-reduced-motion:reduce){.ap-rolemenu,.ap-rm,.ap-rm em,button.ap-rolesel{transition:none;animation:none}}
+
+/* role menu: names only */
+.ap-rolemenu{width:200px}.ap-rm{align-items:center;padding:8px 10px}.ap-rm i{width:30px;height:30px}
+@media (max-width:420px){.ap-rolemenu{width:200px}}

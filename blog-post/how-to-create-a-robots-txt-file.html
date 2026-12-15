@@ -76,7 +76,7 @@
 <div class="ba-main">
 <article class="ba-body" id="ba-body">
 <p>A robots.txt file is the first thing a search engine crawler reads on your site. It takes five minutes to create and one wrong line to break, which is why it shows up in almost every <a href="../services/technical-seo">technical SEO</a> audit.</p>
-<p>ReachGiant is a <a href="https://www.reachgiant.com/">digital marketing agency</a>, and we have seen one stray Disallow line keep a whole site out of Google for weeks. This guide shows how to create a robots.txt file that helps crawlers without hiding anything important.</p>
+<p>ReachGiant is a <a href="../">digital marketing agency</a>, and we have seen one stray Disallow line keep a whole site out of Google for weeks. This guide shows how to create a robots.txt file that helps crawlers without hiding anything important.</p>
 <h2>What a Robots.txt File Does, and Does Not Do</h2>
 <p>The file lives at the root of your domain and lists which paths crawlers may visit. It manages crawling, not indexing.</p>
 <p>That distinction matters. A page blocked in robots.txt can still appear in search if other sites link to it, because Google can index the URL without reading the content. Keeping a page out of results is the job of the noindex tag, and our <a href="noindex-vs-nofollow">noindex vs nofollow</a> guide covers that.</p>
@@ -102,16 +102,16 @@
 <p>Leave image folders open unless you have a reason to close them. Image search can send real traffic.</p>
 <h2>Common Mistakes</h2>
 <div class="ba-table"><table><thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead><tbody><tr><td>A site-wide Disallow on the live site</td><td>Nothing gets crawled</td><td>Remove the line</td></tr><tr><td>Blocking a noindexed page</td><td>The noindex tag never gets read</td><td>Unblock the page</td></tr><tr><td>Rules in the wrong case</td><td>Paths are case sensitive, so the rule misses</td><td>Match the real path</td></tr><tr><td>Wildcards that reach too far</td><td>A pattern blocks more than intended</td><td>Test each pattern</td></tr><tr><td>No sitemap line</td><td>New pages take longer to be found</td><td>Add it</td></tr></tbody></table></div>
-<p>If your site has vanished from results, this file is the first thing to check. Our post on <a href="https://www.reachgiant.com/blog-post/website-not-showing-up-on-google">why a website is not showing up on Google</a> lists the other suspects.</p>
+<p>If your site has vanished from results, this file is the first thing to check. Our post on <a href="../blog">why a website is not showing up on Google</a> lists the other suspects.</p>
 <h2>Robots.txt During a Redesign</h2>
-<p>Staging sites usually block all crawlers, and that rule sometimes ships with the new site. Add a robots.txt check to launch day, and our <a href="https://www.reachgiant.com/blog-post/website-migration-seo-checklist">website migration SEO checklist</a> has it on the list.</p>
+<p>Staging sites usually block all crawlers, and that rule sometimes ships with the new site. Add a robots.txt check to launch day, and our <a href="../blog">website migration SEO checklist</a> has it on the list.</p>
 <p>Blocked URLs that used to rank should be unblocked and, if they moved, redirected. Ongoing <a href="../services/seo">SEO</a> maintenance should include a quarterly glance at this file.</p>
 <h2>Crawl Budget and Larger Sites</h2>
 <p>On a site with a few hundred pages, crawl budget is rarely a concern, and a short file is enough. Online stores with thousands of filter and sort combinations are different, because crawlers can spend hours on pages that never deserve a ranking.</p>
 <p>Blocking those parameter paths in robots.txt sends crawlers back to the pages that matter. Do it carefully, and confirm that no blocked pattern catches a real product or category URL.</p>
 <h2>A Small File Worth Getting Right</h2>
 <p>A good robots.txt file is short, specific, and tested. Allow what should rank, block only what crawlers waste time on, and point to your sitemap.</p>
-<p>If you want a second pair of eyes on yours, <a href="https://www.reachgiant.com/contact/">reach out to ReachGiant</a> and we will check it along with the rest of your crawl setup.</p>
+<p>If you want a second pair of eyes on yours, <a href="../contact">reach out to ReachGiant</a> and we will check it along with the rest of your crawl setup.</p>
 <h2>Frequently Asked Questions</h2>
 <p><strong>Where should a robots.txt file go?</strong></p>
 <p>It must sit at the root of your domain, so it loads at yourdomain.com/robots.txt. A file placed in a subfolder is ignored by crawlers.</p>

@@ -46,9 +46,17 @@ AddCharset utf-8 .html .css .js
   RewriteRule ^locations$ locations.html [L]
   RewriteRule ^services$ services.html [L]
   RewriteRule ^blog$ blog.html [L]
-  # Case studies: /our-work goes to the Work page; old top-level /case-detail-... addresses forward to /our-work/<name>
-  RewriteCond %{THE_REQUEST} \s(/[^\s?]*/)our-work/?[\s?]
-  RewriteRule ^ %1work [R=301,L]
+  # The Work page is /our-work (our-work.html); the old /work address forwards there, a trailing / is dropped,
+  # and old top-level /case-detail-... addresses forward to /our-work/<name>
+  RewriteCond %{THE_REQUEST} \s(/[^\s?]*/)(?:work|work\.html|work/|our-work/)[\s?]
+  RewriteRule ^ %1our-work [R=301,L]
+  RewriteRule ^our-work$ our-work.html [L]
+  # The Client reviews page is /review (review.html); the old /reviews address forwards there
+  RewriteCond %{THE_REQUEST} \s(/[^\s?]*/)(?:reviews|reviews\.html|reviews/|review/)[\s?]
+  RewriteRule ^ %1review [R=301,L]
+  # The About page is /about-us (about-us.html); the old /about address forwards there
+  RewriteCond %{THE_REQUEST} \s(/[^\s?]*/)(?:about|about\.html|about/)[\s?]
+  RewriteRule ^ %1about-us [R=301,L]
   RewriteCond %{THE_REQUEST} \s(/[^\s?]*/)(case-detail-[a-z0-9-]+)[\s?]
   RewriteRule ^case-detail-[a-z0-9-]+$ %1our-work/%2 [R=301,L]
   # Blog articles are at /blog-post/<name> (as on the old site): /blog/<name> and /blog-post go there.

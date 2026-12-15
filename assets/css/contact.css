@@ -168,3 +168,10 @@ a.gc:hover{border-color:rgba(239,59,42,.7);background:linear-gradient(145deg,rgb
 /* Space between the hero (text, buttons, contact cards) and the big "Ask away" line below it */
 .hero-grid{margin-bottom:clamp(40px,5vw,90px)}
 @media (max-width:900px){.hero-grid{margin-bottom:110px}}
+
+/* Tablets and phones: less empty room above the big scrolling words, and the words sit fully clear of the next section */
+@media (max-width:1100px){
+  html:has(link[href*="contact.css"]) header.hero:has(>.marq)>.wrap.hero-grid{padding-bottom:calc(var(--hero-pb) + 55px)!important}
+  html:has(link[href*="contact.css"]) header.hero>.marq{padding-bottom:64px}
+}
+@media (max-width:900px){html:has(link[href*="contact.css"]) .hero-grid{margin-bottom:70px}}

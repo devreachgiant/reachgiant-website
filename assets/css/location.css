@@ -1219,3 +1219,15 @@ section:has(.faqx){background:#fff}
 .faq-sec .faq details:first-child{border-top:0}
 .faq-sec .faq summary::after{border:1px solid #C9C6BD}
 .faq-sec .faq details[open] summary::after{border-color:var(--red)}
+
+/* Tablets and phones: less empty room under the banner visual, more room between each picture and its heading */
+@media (max-width:900px){
+  .lmap{padding-bottom:0!important}
+  .h3d{aspect-ratio:auto;height:230px}
+  .fx.fr{gap:44px!important}
+  .fr .fr-v{transform:none!important}
+}
+@media (max-width:600px){.h3d{height:210px}}
+/* Tablets and phones: clear room between the banner button and the visual below it */
+@media (max-width:900px){.lch .lmap{margin-top:40px!important}}
+@media (max-width:600px){.lch .lmap{margin-top:32px!important}}

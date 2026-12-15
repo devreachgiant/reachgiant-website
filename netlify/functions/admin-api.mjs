@@ -8,13 +8,26 @@
    GET    /api/cms/media               uploaded pictures     POST { name, type, data(base64) }   DELETE ?name=
    GET    /api/cms/file?name=x.jpg     one uploaded picture (for previews before publishing)
    POST   /api/cms/publish             update the website (on your computer: runs tools/build.js; on Netlify: the build hook)
-   GET    /api/cms/users               accounts              POST { action: add|password|active, ... }
-   POST   /api/cms/profile             change your own name, email, photo or password */
+   GET    /api/cms/users               accounts              POST { action: add|password|active|role|delete, ... }
+   POST   /api/cms/profile             change your own name, email, photo or password
+
+   Roles (checked here on every request, read fresh from the database):
+     admin   everything, including accounts, the menu and footer, and redirects
+     editor  blog posts, all pages and pictures, and publishing
+     author  blog posts and pictures only; saves wait for an admin or editor to publish, no deleting */
 import { readSession, json, hashPassword, checkPassword, makeSession, cookie, HOURS } from '../lib/auth.mjs';
 import { query, yes, dialect } from '../lib/db.mjs';
 import * as C from '../lib/content.mjs';
 
 const IMG = /^image\/(jpeg|png|webp|gif|svg\+xml|avif)$/;
+const ROLES = ['admin', 'editor', 'author'];
+// 400, not 403: Netlify replaces a function's 403 answer with its own 'Not found', which would hide the reason
+const deny = msg => json({ error: msg || 'Your account doesn’t have access to this. Ask an admin.', denied: true }, 400);
+/* the role of the logged-in account; before the role column exists every account is an admin, as before */
+async function roleOf(uid) {
+  try { const [r] = await query('SELECT role, active FROM admin_users WHERE id = ?', [uid]); if (!r || !yes(r.active)) return null; return ROLES.includes(r.role) ? r.role : 'admin'; }
+  catch (e) { const [r] = await query('SELECT active FROM admin_users WHERE id = ?', [uid]); return r && yes(r.active) ? 'admin' : null; }
+}
 
 export default async (req) => {
   let s;
@@ -25,6 +38,9 @@ export default async (req) => {
   const q = k => (u.searchParams.get(k) || '').trim();
   const by = s.name || s.email;
   try {
+    const role = await roleOf(s.uid);
+    if (!role) return json({ error: 'Please log in again.' }, 401);
+    const isAdmin = role === 'admin', isAuthor = role === 'author';
     /* ---------- start ---------- */
     if (route === 'bootstrap') {
       const [me] = await query('SELECT id, email, name, active, avatar FROM admin_users WHERE id = ?', [s.uid]);
@@ -35,7 +51,7 @@ export default async (req) => {
       const pages = rows.filter(r => r.collection === 'pages').map(r => JSON.parse(r.data));
       const last = await C.lastPublish();
       return json({
-        me: { email: me.email, name: me.name, avatar: me.avatar || '' }, database: dialect, imported,
+        me: { email: me.email, name: me.name, avatar: me.avatar || '', role }, database: dialect, imported,
         counts: { posts: blog.length, live: blog.filter(p => p.published !== false).length, drafts: blog.filter(p => p.published === false).length, withPage: blog.filter(p => String(p.body || '').trim()).length, pagesEdited: pages.filter(p => (p.changes || []).length).length },
         pending: await C.pending(), lastPublish: last, publishMode: publishMode(),
         recent: (await query('SELECT collection, slug, updated_at, updated_by FROM content_items WHERE updated_by <> ? ORDER BY updated_at DESC LIMIT 8', ['import'])),
@@ -45,15 +61,24 @@ export default async (req) => {
     /* ---------- content ---------- */
     if (route === 'items' && req.method === 'GET') {
       const c = q('c'); if (!C.COLLECTIONS.includes(c)) return json({ error: 'Unknown collection' }, 400);
-      return json({ items: await C.list(c) });
+      let items = await C.list(c);
+      // lite=1: the lists only need to know whether a post has its own article, not the whole text
+      if (q('lite') === '1') items = items.map(x => ({ ...x, data: { ...x.data, body: String((x.data && x.data.body) || '').trim() ? '1' : '' } }));
+      return json({ items });
     }
     if (route === 'item') {
       const c = q('c'), slug = q('s');
       if (!C.COLLECTIONS.includes(c) || !C.validSlug(c, slug)) return json({ error: 'Use lower-case letters, numbers and dashes for the address.' }, 400);
+      if (req.method !== 'GET') {
+        if (c === 'settings' && !isAdmin) return deny('Only admins can change the menu, footer and redirects.');
+        if (c === 'pages' && isAuthor) return deny('Authors can work on blog posts only.');
+        if (req.method === 'DELETE' && isAuthor) return deny('Authors can’t delete posts. Ask an admin or editor.');
+      }
       if (req.method === 'GET') { const it = await C.get(c, slug); return it ? json(it) : json({ error: 'Not found' }, 404); }
       if (req.method === 'PUT') {
         const body = await req.json();
         if (!body || typeof body.data !== 'object') return json({ error: 'Nothing to save' }, 400);
+        if (isAuthor) body.publish = false; // an author's changes wait for an admin or editor
         const data = clean(c, body.data);
         if (c === 'settings' && slug === 'redirects') { const err = checkRedirects(data.rules || []); if (err) return json({ error: err }, 400); }
         if (c === 'blog' && !data.title) return json({ error: 'Give the post a title.' }, 400);
@@ -65,7 +90,7 @@ export default async (req) => {
         let published = null;
         if (body.publish) {
           await C.markLive(c, slug);
-          published = await publish(by, 'Saved ' + c + '/' + slug);
+          published = await publish(by, 'Saved ' + c + '/' + slug, scopeOf(c, slug));
         }
         return json({ ok: true, item: await C.get(c, slug), published, pending: await C.pending() });
       }
@@ -75,7 +100,7 @@ export default async (req) => {
         await C.remove(c, slug);
         // a page copy or a post that was on the website: take it off right away
         const wasLive = it && it.state !== 'draft';
-        const pub = wasLive ? await publish(by, 'Deleted ' + c + '/' + slug) : null;
+        const pub = wasLive ? await publish(by, 'Deleted ' + c + '/' + slug, scopeOf(c, slug)) : null;
         return json({ ok: true, published: pub, pending: await C.pending() });
       }
     }
@@ -95,9 +120,10 @@ export default async (req) => {
         await C.putMedia(name, type, data, by);
         return json({ ok: true, name, path: 'assets/images/uploads/' + name });
       }
-      if (req.method === 'DELETE') { await C.removeMedia(q('name')); return json({ ok: true }); }
+      if (req.method === 'DELETE') { if (isAuthor) return deny('Authors can’t delete pictures.'); await C.removeMedia(q('name')); return json({ ok: true }); }
       /* edit a picture's details: alt text, title, new file name, or a new picture under the same name */
       if (req.method === 'PUT') {
+        if (isAuthor) return deny('Authors can’t change picture details.');
         const b = await req.json();
         const name = String(b.name || ''), m = await C.getMedia(name);
         if (!m) return json({ error: 'That picture no longer exists.' }, 404);
@@ -129,11 +155,12 @@ export default async (req) => {
 
     /* ---------- publish ---------- */
     if (route === 'publish' && req.method === 'POST') {
+      if (isAuthor) return deny('Authors can’t publish. An admin or editor puts your changes live.');
       const b = await req.json().catch(() => ({}));
       if (b && b.c) { // publish one item
         if (!C.COLLECTIONS.includes(b.c) || !(await C.get(b.c, b.s))) return json({ error: 'Not found' }, 404);
         await C.markLive(b.c, b.s);
-        return json(await publish(by, 'Published ' + b.c + '/' + b.s));
+        return json(await publish(by, 'Published ' + b.c + '/' + b.s, scopeOf(b.c, b.s)));
       }
       await C.markLive();
       return json(await publish(by));
@@ -163,7 +190,8 @@ export default async (req) => {
     }
 
     if (route === 'users') {
-      if (req.method === 'GET') return json({ items: await query('SELECT email, name, active, avatar, created_at, last_login FROM admin_users ORDER BY email') });
+      if (!isAdmin) return deny('Only admins can see and manage accounts.');
+      if (req.method === 'GET') return json({ items: await query('SELECT email, name, active, avatar, role, created_at, last_login FROM admin_users ORDER BY email') });
       const b = await req.json();
       const email = String(b.email || '').trim().toLowerCase();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: 'Give an email address.' }, 400);
@@ -173,8 +201,24 @@ export default async (req) => {
         if (b.action === 'add') {
           const [x] = await query('SELECT id FROM admin_users WHERE email = ?', [email]);
           if (x) return json({ error: 'That email already has an account.' }, 409);
-          await query('INSERT INTO admin_users (email, name, password_hash) VALUES (?, ?, ?)', [email, String(b.name || '').slice(0, 80), h]);
+          const newRole = ROLES.includes(b.role) ? b.role : 'editor';
+          await query('INSERT INTO admin_users (email, name, password_hash, role) VALUES (?, ?, ?, ?)', [email, String(b.name || '').slice(0, 80), h, newRole]);
         } else await query('UPDATE admin_users SET password_hash = ? WHERE email = ?', [h, email]);
+        return json({ ok: true });
+      }
+      if (b.action === 'role') {
+        if (!ROLES.includes(b.role)) return json({ error: 'Choose Admin, Editor or Author.' }, 400);
+        if (email === s.email) return json({ error: 'You can’t change your own role. Ask another admin.' }, 400);
+        if (b.role !== 'admin') { const [t] = await query('SELECT role FROM admin_users WHERE email = ?', [email]); const left = await query("SELECT email FROM admin_users WHERE role = 'admin' AND email <> ?", [email]); if (t && t.role === 'admin' && !left.length) return json({ error: 'Keep at least one admin.' }, 400); }
+        await query('UPDATE admin_users SET role = ? WHERE email = ?', [b.role, email]);
+        return json({ ok: true });
+      }
+      if (b.action === 'delete') {
+        if (email === s.email) return json({ error: 'You can’t delete your own account.' }, 400);
+        const [t] = await query('SELECT role FROM admin_users WHERE email = ?', [email]);
+        if (!t) return json({ error: 'That account no longer exists.' }, 404);
+        if ((t.role || 'admin') === 'admin') { const left = await query("SELECT email FROM admin_users WHERE role = 'admin' AND email <> ?", [email]); if (!left.length) return json({ error: 'Keep at least one admin.' }, 400); }
+        await query('DELETE FROM admin_users WHERE email = ?', [email]); // their login stops working on the next click
         return json({ ok: true });
       }
       if (b.action === 'active') {
@@ -230,13 +274,20 @@ function publishMode() {
   if (process.env.NETLIFY_DEV === 'true' || !process.env.AWS_LAMBDA_FUNCTION_NAME) return 'local'; // netlify dev on your computer
   return process.env.NETLIFY_BUILD_HOOK ? 'netlify' : 'missing-hook';
 }
-async function publish(by, what = '') {
+/* which parts of the site a change needs rebuilt on your computer (on Netlify the whole site is built) */
+function scopeOf(c, slug) {
+  if (c === 'blog') return 'blog';
+  if (c === 'pages') return 'pages';
+  if (c === 'settings') return slug === 'redirects' ? 'redirects' : slug === 'site' ? 'site' : '';
+  return '';
+}
+async function publish(by, what = '', only = '') {
   const mode = publishMode();
   if (mode === 'local') {
     const { execFile } = await import('node:child_process');
     const path = await import('node:path');
     const root = process.env.SITE_ROOT || process.cwd();
-    const out = await new Promise(res => execFile(process.execPath, [path.join(root, 'tools', 'build.js')], { cwd: root, timeout: 60000 }, (err, stdout, stderr) => res({ ok: !err, text: (stdout || '') + (stderr || '') + (err ? '\n' + err.message : '') })));
+    const out = await new Promise(res => execFile(process.execPath, [path.join(root, 'tools', 'build.js')], { cwd: root, timeout: 60000, env: { ...process.env, BUILD_ONLY: only } }, (err, stdout, stderr) => res({ ok: !err, text: (stdout || '') + (stderr || '') + (err ? '\n' + err.message : '') })));
     const note = ((what ? what + ' · ' : '') + out.text.split('\n').filter(l => /Blog:|Pages:|Menu|!|Error/.test(l)).join(' · ')).slice(0, 480);
     await C.logPublish(by, out.ok, note);
     return { ok: out.ok, mode, message: out.ok ? 'The website is updated.' : 'The update failed. ' + note, log: out.text.slice(-3000), pending: await C.pending() };

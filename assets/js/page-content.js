@@ -30,7 +30,7 @@ const svc=[['search','SEO services','Technical fixes, on-page work, link buildin
 ['pen','SEO content writing','Articles, website copy and long-form guides that answer what your buyers ask, written to rank and to convert.','SEO content writing services','/services/seo-content-writing'],
 ['web','Web design and development','Fast, mobile-first websites with clear navigation, structured to rank in search and turn visitors into customers.','Web design and development','/services/web-development'],
 ['funnel','Lead generation and CRO','Campaigns, landing pages and tracking connected into one system, then pages and funnels tested to convert more.','Lead generation services','/services/lead-generation-services']];
-$('svc').innerHTML=svc.map(([k,t,d,l,u])=>`<li class="card">${svg(k)}<h3>${esc(t)}</h3><p>${esc(d)}</p><a class="go" href="https://www.reachgiant.com${u}">${esc(l)}<svg aria-hidden="true"><use href="#arr"/></svg></a></li>`).join('');
+$('svc').innerHTML=svc.map(([k,t,d,l,u])=>`<li class="card">${svg(k)}<h3>${esc(t)}</h3><p>${esc(d)}</p><a class="go" href="${u.replace(/^\//, '')}">${esc(l)}<svg aria-hidden="true"><use href="#arr"/></svg></a></li>`).join('');
 
 $('tags').innerHTML=['Small business','Startups','E-commerce brands','Firms','SaaS','Healthcare','Law','B2B companies','Real estate','Nonprofits','Local business','Fintech','Enterprise'].map(t=>`<li>${esc(t)}</li>`).join('');
 

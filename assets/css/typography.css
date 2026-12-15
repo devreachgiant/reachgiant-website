@@ -26,3 +26,10 @@
 /* 3. Apply them everywhere: buttons and form fields don't take the page font by default, so make them inherit it */
 body{font-family:var(--font-body)}
 button,input,select,textarea{font-family:inherit}
+
+/* ===== One heading size on every page =====
+   Every page title (h1) and section heading (h2) uses the two sizes set in style.css
+   (--fs-h1 and --fs-h2). Change those two numbers to resize the headings of the whole site.
+   Subheadings inside article and policy text, the footer and the booking popup keep their reading size. */
+body:not(.ap-body):not(.al) h1{font-size:var(--fs-h1)!important}
+body:not(.ap-body):not(.al) h2:not(:is(.ba-body,.lb,.site-foot,footer,.bk,.sh-head) h2){font-size:var(--fs-h2)!important}

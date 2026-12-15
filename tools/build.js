@@ -20,6 +20,8 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const LIVE = 'https://www.reachgiant.com';
+const { localizeLinks } = require('./local-links');
+const depthOf = f => f.replace(/\\/g, '/').split('/').length - 1;
 const rel = (...p) => path.join(ROOT, ...p);
 const read = f => fs.readFileSync(f, 'utf8');
 const write = (f, s) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s); };
@@ -153,7 +155,7 @@ ${more.map((o, i) => `<li class="bl-card" style="--i:${i}"><a href="${esc(href(o
       .replace('{{AUTHOR}}', authorHtml)
       .replace('{{MORE}}', moreHtml)
       .replace('{{BODY}}', () => body);
-    write(rel('blog-post', p.slug + '.html'), html);
+    write(rel('blog-post', p.slug + '.html'), localizeLinks(html, 1).html);
     made.add(p.slug + '.html');
   });
   // remove article pages whose post was deleted, unpublished or emptied
@@ -308,6 +310,7 @@ function buildPages() {
       rec.texts.push({ from: hit, to: rep });
     });
     if (rec.texts.length || rec.meta.some((v, i) => { const m = META[i].exec(h); return (m ? m[1] : null) !== v; })) next[fileName] = rec;
+    h = localizeLinks(h, depthOf(fileName)).html;
     if (h !== before) { write(file, h); changed++; }
   });
   // copies: start from the source page's original wording, then apply the copy's own changes
@@ -330,6 +333,7 @@ function buildPages() {
       if (!hit) return;
       h = swapText(h, hit, hit === c.find || hit === c.was ? c.replace : esc(c.replace).replace(/&quot;/g, '"')).h;
     });
+    h = localizeLinks(h, depthOf(p.file)).html;
     next[p.file] = { copy: true, from: p.copyOf };
     if (!fs.existsSync(rel(p.file)) || read(rel(p.file)) !== h) { fs.mkdirSync(path.dirname(rel(p.file)), { recursive: true }); write(rel(p.file), h); changed++; }
   });
@@ -403,13 +407,16 @@ function buildPageIndex() {
   console.log(`Page list: ${list.length} pages`);
 }
 
+/* BUILD_ONLY=blog,site,redirects,pages (comma list) rebuilds only those parts; the admin sets it so a save
+   rebuilds just what it changed. Without it everything is built. "pages" includes the page list. */
+const ONLY = String(process.env.BUILD_ONLY || '').split(',').map(s => s.trim()).filter(Boolean);
+const want = k => !ONLY.length || ONLY.includes(k);
 (async () => {
-  console.log('Building the site ...');
+  console.log('Building the site ...' + (ONLY.length ? ' (' + ONLY.join(', ') + ')' : ''));
   try { await pullFromDatabase(); } catch (e) { warn('Could not read the admin database (' + e.message + '); using the content/ folder'); }
-  buildBlog();
-  buildSite();
-  buildRedirects();
-  buildPages();
-  buildPageIndex();
+  if (want('blog')) buildBlog();
+  if (want('site')) buildSite();
+  if (want('redirects')) buildRedirects();
+  if (want('pages')) { buildPages(); buildPageIndex(); }
   console.log(warnings.length ? `Done, with ${warnings.length} warning(s) above.` : 'Done.');
 })();

@@ -1950,3 +1950,9 @@ a.fra-chip:hover{transform:translateY(-2px)}
 .faq-sec .faq details:first-child{border-top:0}
 .faq-sec .faq summary::after{border:1px solid #C9C6BD}
 .faq-sec .faq details[open] summary::after{border-color:var(--red)}
+
+/* Phones and tablets: the picture above each text block keeps a clear gap from the heading below it */
+@media (max-width:900px){.fx.fr{gap:44px!important}.fr .fr-v{transform:none!important}}
+/* Tablets and phones: the step card keeps clear room above the list of steps */
+@media (max-width:900px){.inx{row-gap:56px!important}}
+@media (max-width:600px){.inx{row-gap:48px!important}}

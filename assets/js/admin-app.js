@@ -11,6 +11,11 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const view = $('#apView');
+/* Handlers a screen puts on the shared main area are removed when another screen opens,
+   so opening a screen twice never makes one click count twice. */
+const viewOn = [];
+const onView = (type, fn, opt) => { view.addEventListener(type, fn, opt); viewOn.push([type, fn, opt]); };
+const offView = () => viewOn.splice(0).forEach(([type, fn, opt]) => view.removeEventListener(type, fn, opt));
 
 const ICON = {
   plus: '<path d="M12 5v14M5 12h14"/>', back: '<path d="M19 12H5M11 6l-6 6 6 6"/>', save: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
@@ -94,14 +99,41 @@ const ago = iso => {
 const slugify = s => String(s).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
 const TOPICS = [['', 'Automatic (from the title)'], ['ai', 'AI'], ['seo', 'SEO'], ['google-ads', 'Google Ads'], ['meta-ads', 'Meta Ads'], ['web', 'Websites'], ['strategy', 'Strategy']];
 const topicName = k => (TOPICS.find(t => t[0] === k) || ['', ''])[1];
+/* Lists: load pictures as plain files (fast, cached); if one isn't on disk yet, fall back to the admin function once. */
+/* Lists use small previews (assets/images/admin-thumbs/, made by tools/make-thumbs.js). If a preview is missing,
+   the full picture file is used, then the admin function: each fallback is tried once. */
+const isUp = p => /^assets\/images\/uploads\//.test(p || '');
+const thumbSrc = p => !p ? '' : isUp(p) ? '/assets/images/admin-thumbs/' + p.split('/').pop().replace(/\.[a-z0-9]+$/i, '.webp') : imgSrc(p);
+const thumbFb = p => isUp(p) ? ` data-fb="${esc('/' + p + ' ' + imgSrc(p))}"` : '';
+document.addEventListener('error', e => { const im = e.target; if (im.tagName === 'IMG' && im.dataset.fb) { const [next, ...rest] = im.dataset.fb.split(' '); if (rest.length) im.dataset.fb = rest.join(' '); else delete im.dataset.fb; im.src = next; e.stopImmediatePropagation(); } }, true);
 const imgSrc = p => !p ? '' : /^assets\/images\/uploads\//.test(p) ? '/api/cms/file?name=' + encodeURIComponent(p.split('/').pop()) : /^(https?:)?\/\//.test(p) ? p : '/' + p;
 function grow(ta) { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 2, 900) + 'px'; }
 function stagger(root) { $$('[data-in]', root).forEach((el, i) => el.style.setProperty('--d', Math.min(i, 14) * 45 + 'ms')); }
 
 /* ---------- state ---------- */
 const S = { me: null, boot: null, blog: null, pages: null, site: null, index: null, dirty: false };
-const loadBlog = async (force) => { if (!S.blog || force) S.blog = (await api('items?c=blog')).items; return S.blog; };
-const loadPages = async (force) => { if (!S.pages || force) S.pages = (await api('items?c=pages')).items; return S.pages; };
+/* Roles. The server checks every request; this only hides what a role can't use. */
+const ROLE_INFO = {
+  admin: { label: 'Admin', note: 'Everything: all content, publishing, the menu and footer, redirects and accounts.' },
+  editor: { label: 'Editor', note: 'Blog posts, all pages and pictures, and publishing. No accounts, menu or redirects.' },
+  author: { label: 'Author', note: 'Writes blog posts and uploads pictures. Their changes wait for an admin or editor to publish. Can’t delete.' },
+};
+const ROLE_NAV = { admin: null, editor: ['dash', 'blog', 'pages', 'svc', 'ind', 'loc', 'work', 'media'], author: ['dash', 'blog', 'media'] };
+const myRole = () => (S.me && ROLE_INFO[S.me.role]) ? S.me.role : 'admin';
+const canNav = key => !ROLE_NAV[myRole()] || ROLE_NAV[myRole()].includes(key);
+/* Lists are kept in memory, so moving between screens is instant. A screen shows what is in memory
+   straight away and quietly asks the server again in the background for the next visit.
+   Anything saved from this admin clears the memory, so the next visit always loads fresh. */
+const fresh = { blog: 0, pages: 0, media: 0 };
+const getList = async (key, url, pick, force) => {
+  const old = S[key];
+  if (!old || force) { S[key] = pick(await api(url)); fresh[key] = Date.now(); return S[key]; }
+  if (Date.now() - fresh[key] > 5000) { fresh[key] = Date.now(); api(url).then(r => { if (S[key] === old) S[key] = pick(r); }).catch(() => {}); }
+  return old;
+};
+const loadBlog = force => getList('blog', 'items?c=blog&lite=1', r => r.items, force);
+const loadPages = force => getList('pages', 'items?c=pages', r => r.items, force);
+const loadMedia = force => getList('media', 'media', r => r.items || [], force);
 const loadIndex = async () => { if (!S.index) { const r = await fetch('/content/page-index.json', { cache: 'no-store' }); S.index = r.ok ? await r.json() : []; } return S.index; };
 function setPending(n) {
   S.boot.pending = n;
@@ -135,16 +167,18 @@ async function route() {
   if (S.dirty && cur() !== lastHash) {
     if (!(await modal({ title: 'Leave without saving?', body: '<p>You have changes on this screen that are not saved yet.</p>', ok: 'Leave', cancel: 'Stay', danger: true }))) { history.replaceState(null, '', toUrl(lastHash || '#/')); return; }
   }
-  S.dirty = false; lastHash = cur();
+  S.dirty = false; lastHash = cur(); closeRoleMenu();
   const h = cur();
   const r = ROUTES.find(x => x[0].test(h)) || ROUTES[0];
   const navKey = typeof r[1] === 'function' ? r[1](h) : r[1];
   $$('#apNav a').forEach(a => a.classList.toggle('on', a.dataset.r === navKey));
   moveInd();
   document.body.classList.remove('nav-open');
+  offView();
   view.classList.remove('enter'); void view.offsetWidth;
   view.innerHTML = '<div class="ap-skel"><i></i><i></i><i></i><i></i></div>';
   view.classList.add('enter');
+  if (!canNav(navKey)) { crumbs([['No access']]); view.innerHTML = `<div class="ap-empty"><h2>Your account can’t open this screen</h2><p>You’re signed in as <b>${esc(ROLE_INFO[myRole()].label)}</b>. ${esc(ROLE_INFO[myRole()].note)}</p><p><a class="ap-btn ghost" href="#/">Back to the dashboard</a></p></div>`; return; }
   try { await r[2](h.match(r[0])); } catch (e) { view.innerHTML = `<div class="ap-empty"><h2>Something went wrong</h2><p>${esc(e.message)}</p></div>`; }
   view.classList.remove('enter'); void view.offsetWidth; view.classList.add('enter');
   stagger(view);
@@ -279,7 +313,7 @@ function pager(box, key, total, page, go) {
    ===================================================================== */
 async function blogList() {
   crumbs([['Blog posts']]);
-  const items = (await loadBlog(true)).map(x => ({ slug: x.slug, ...x.data, _u: x.updated_at, _st: x.state }));
+  const items = (await loadBlog()).map(x => ({ slug: x.slug, ...x.data, _u: x.updated_at, _st: x.state }));
   // newest first; posts without a date keep the old blog's order
   items.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (a.order || 0) - (b.order || 0));
   const st = { q: '', status: 'all', topic: '', page: pageMem.blog || 1 };
@@ -302,7 +336,7 @@ async function blogList() {
     const pages = Math.max(1, Math.ceil(f.length / PER)); if (st.page > pages) st.page = pages;
     list.innerHTML = f.slice((st.page - 1) * PER, st.page * PER).map((p, i) => `
       <li class="ap-row" data-slug="${esc(p.slug)}" style="--d:${Math.min(i, 12) * 30}ms"><a href="#/blog/edit/${encodeURIComponent(p.slug)}">
-        <span class="ap-thumb">${p.image ? `<img src="${esc(imgSrc(p.image))}" alt="" loading="lazy" onerror="this.remove()">` : ''}<svg viewBox="522 320 184 156"><use href="#rmark"/></svg></span>
+        <span class="ap-thumb">${p.image ? `<img src="${esc(thumbSrc(p.image))}"${thumbFb(p.image)} alt="" loading="lazy" decoding="async" onerror="if(!this.dataset.fb)this.remove()">` : ''}<svg viewBox="522 320 184 156"><use href="#rmark"/></svg></span>
         <span class="ap-li-main"><b>${esc(p.title)}</b><small>${esc(niceDate(p.date))}${p.author ? ' · ' + esc(p.author) : ''}${p.topic ? ' · ' + esc(topicName(p.topic)) : ''}</small></span>
         <span class="ap-li-tags">${String(p.body || '').trim() ? '<span class="ap-pill dark">Own page</span>' : '<span class="ap-pill">Links out</span>'}${p.published === false ? '<span class="ap-pill warn">Hidden</span>' : '<span class="ap-pill ok">Live</span>'}</span>
       </a>${rowActs('#/blog/edit/' + encodeURIComponent(p.slug), p._st, {})}</li>`).join('') || '<li class="ap-empty"><p>No posts match.</p></li>';
@@ -335,6 +369,8 @@ async function blogList() {
       if (taken.has(ns)) return toast('Another post already uses that address.', 'err');
       const { slug: _s, _u, _st, ...data } = p;
       try {
+        // the list holds no article text, so read the full post before copying it
+        const full = await api('item?c=blog&s=' + encodeURIComponent(slug)); data.body = (full.item && full.item.data && full.item.data.body) || '';
         const r = await api('item?c=blog&s=' + encodeURIComponent(ns), { method: 'PUT', body: { create: true, data: { ...data, title: res.title.trim() || p.title, published: false } } });
         setPending(r.pending); S.blog = null;
         items.unshift({ slug: ns, ...r.item.data, _u: r.item.updated_at, _st: r.item.state });
@@ -363,7 +399,7 @@ async function blogEdit(slug) {
     <div class="ap-headact">
       ${isNew ? '' : `<button type="button" class="ap-btn ghost danger-t" data-del>${ico('trash')}Delete</button>`}
       ${isNew ? '' : `<a class="ap-btn ghost" target="_blank" rel="noopener" href="${String(item.body || '').trim() ? '/blog-post/' + esc(slug) : esc(item.link || '/blog')}">${ico('ext')}View</a>`}
-      <button type="button" class="ap-btn red" data-save>${ico('save')}<span>Save &amp; publish</span></button>
+      <button type="button" class="ap-btn red" data-save>${ico('save')}<span>${myRole() === 'author' ? 'Save for review' : 'Save &amp; publish'}</span></button>
     </div>
   </div>
   <div class="ap-edit">
@@ -402,9 +438,9 @@ async function blogEdit(slug) {
       </section>
       <section class="ap-card" data-in>
         <h3>Picture</h3>
-        <div class="ap-drop ${item.image ? 'has' : ''}" tabindex="0" role="button" aria-label="Upload a picture">
+        <div class="ap-drop ${item.image ? 'has' : ''}" tabindex="0" role="button" aria-label="Choose a picture">
           <img alt="" ${item.image ? `src="${esc(imgSrc(item.image))}"` : ''}>
-          <span class="ap-drop-t">${ico('img')}<b>Drop a picture here</b><small>or click to choose · wide pictures work best</small></span>
+          <span class="ap-drop-t">${ico('img')}<b>Choose from Pictures</b><small>or drop a new picture here · wide pictures work best</small></span>
           <button type="button" class="ap-drop-x" aria-label="Remove the picture">${ico('x')}</button>
           <i class="ap-drop-bar"></i>
         </div>
@@ -441,8 +477,8 @@ async function blogEdit(slug) {
   drawRich(); rich.classList.toggle('empty', !ta.value.trim());
   try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) {}
   words(); grow(ta);
-  view.addEventListener('input', e => { if (e.target.name) dirty(); if (e.target === ta) { words(); grow(ta); if (wrap.dataset.view === 'preview') render(); } });
-  view.addEventListener('change', e => { if (e.target.name) dirty(); });
+  onView('input', e => { if (e.target.name) dirty(); if (e.target === ta) { words(); grow(ta); if (wrap.dataset.view === 'preview') render(); } });
+  onView('change', e => { if (e.target.name) dirty(); });
   f('title').addEventListener('input', () => { if (!slugTouched) f('slug').value = slugify(f('title').value); });
   f('slug').addEventListener('input', () => { slugTouched = true; });
   f('slug').addEventListener('blur', () => { f('slug').value = slugify(f('slug').value); });
@@ -561,8 +597,9 @@ async function blogEdit(slug) {
     catch (e) { toast(e.message, 'err', 6000); }
     drop.classList.remove('up'); $('.ap-drop-bar', drop).style.transform = '';
   }
-  drop.addEventListener('click', e => { if (e.target.closest('.ap-drop-x')) { f('image').value = ''; setImg(''); dirty(); return; } file.click(); });
-  drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } });
+  const choose = async () => { const r = await pickMedia(); if (!r) return; f('image').value = r.path; setImg(r.path); if (r.alt && !f('image_alt').value.trim()) f('image_alt').value = r.alt; dirty(); };
+  drop.addEventListener('click', e => { if (e.target.closest('.ap-drop-x')) { f('image').value = ''; setImg(''); dirty(); return; } choose(); });
+  drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(); } });
   file.addEventListener('change', () => file.files[0] && uploadFile(file.files[0]));
   ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
   ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
@@ -581,7 +618,8 @@ async function blogEdit(slug) {
       const r = await api('item?c=blog&s=' + encodeURIComponent(newSlug), { method: 'PUT', body: { data, oldSlug: isNew ? undefined : slug, create: isNew, publish: true } });
       S.dirty = false; btn.classList.remove('pulse'); setPending(r.pending); S.blog = null;
       btn.classList.add('done'); setTimeout(() => btn.classList.remove('done'), 1400);
-      savedToast(r, data.published === false ? 'Post (hidden)' : 'Post');
+      if (myRole() === 'author') toast('Post saved. An admin or editor will put it on the website.', 'ok', 5000);
+      else savedToast(r, data.published === false ? 'Post (hidden)' : 'Post');
       if (isNew || newSlug !== slug) { lastHash = '#/blog/edit/' + encodeURIComponent(newSlug); history.replaceState(null, '', toUrl(lastHash)); setTimeout(route, 500); }
     } catch (e) { toast(e.message, 'err', 6000); }
     btn.classList.remove('busy');
@@ -617,17 +655,50 @@ async function uploadImage(fl, progress = () => {}) {
   progress(.45);
   const data = await readAsDataURL(blob);
   progress(.7);
-  const r = await api('media', { method: 'POST', body: { name: fl.name, type, data } });
+  const r = await api('media', { method: 'POST', body: { name: fl.name, type, data } }); S.media = null;
   progress(1);
   return r.path;
 }
-function pickAndUpload() {
-  return new Promise(res => {
-    const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*';
-    i.onchange = async () => { if (!i.files[0]) return res(null); try { const p = await uploadImage(i.files[0]); toast('Picture uploaded.'); res(p); } catch (e) { toast(e.message, 'err'); res(null); } };
-    i.click();
+/* Choose a picture: the Pictures library first, with search; upload a new one from the same window. */
+function pickMedia() {
+  return new Promise(async res => {
+    let items = [], chosen = null, shown = 40, q = '', finish;
+    const tile = (m, i) => { const pth = 'assets/images/uploads/' + m.name;
+      return `<button type="button" class="ap-lib-t" style="--d:${Math.min(i, 20) * 22}ms" data-p="${esc(pth)}" data-n="${esc(m.name)}" aria-pressed="${chosen === pth}" title="${esc(m.title || m.name)}"><span><img src="${esc(thumbSrc(pth))}"${thumbFb(pth)} alt="" loading="lazy" decoding="async"></span><small>${esc(m.title || m.name)}</small><i>${ico('save')}</i></button>`; };
+    const body = `<div class="ap-lib-bar"><label class="ap-lib-q">${ico('search')}<input type="search" placeholder="Search pictures…" aria-label="Search pictures" data-q></label>
+        <button type="button" class="ap-btn red small" data-lup>${ico('plus')}<span>Upload new</span></button></div>
+      <div class="ap-lib" data-lg><p class="ap-lib-msg">Loading pictures…</p></div>
+      <i class="ap-lib-bar2" data-lbar></i>`;
+    const m0 = modal({ title: 'Choose a picture', body, ok: 'Use this picture', wide: true, onOpen: m => {
+      m.classList.add('lib');
+      const grid = $('[data-lg]', m), okb = $('[data-ok]', m), bar = $('[data-lbar]', m);
+      okb.disabled = true;
+      const list = () => items.filter(x => !q || (x.name + ' ' + (x.title || '') + ' ' + (x.alt || '')).toLowerCase().includes(q));
+      const draw = () => { const L = list();
+        grid.innerHTML = L.length ? L.slice(0, shown).map(tile).join('') + (L.length > shown ? `<button type="button" class="ap-btn ghost small ap-lib-more" data-more>Show more (${L.length - shown})</button>` : '')
+          : `<div class="ap-lib-msg">${ico('img')}<b>${items.length ? 'No pictures match “' + esc(q) + '”' : 'No pictures in the library yet'}</b><span>Upload a new one with the button above, or drop it here.</span></div>`; };
+      const pick = (pth, go) => { chosen = pth; $$('.ap-lib-t', grid).forEach(b => b.setAttribute('aria-pressed', b.dataset.p === pth)); okb.disabled = false; if (go) okb.click(); };
+      const up = async fl => { if (!fl || !/^image\//.test(fl.type)) return; m.classList.add('busy');
+        try { const pth = await uploadImage(fl, pct => bar.style.transform = `scaleX(${pct})`); const name = pth.split('/').pop();
+          items = items.filter(x => x.name !== name); items.unshift({ name, title: fl.name.replace(/\.[^.]+$/, ''), alt: '' }); q = ''; $('[data-q]', m).value = ''; draw(); toast('Picture uploaded.'); pick(pth, true); }
+        catch (e) { toast(e.message, 'err', 6000); }
+        m.classList.remove('busy'); bar.style.transform = ''; };
+      m.addEventListener('click', e => {
+        const b = e.target.closest('.ap-lib-t'); if (b) { pick(b.dataset.p, e.detail > 1); return; }
+        if (e.target.closest('[data-more]')) { shown += 40; draw(); return; }
+        if (e.target.closest('[data-lup]')) { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.onchange = () => up(i.files[0]); i.click(); }
+      });
+      $('[data-q]', m).addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); shown = 40; draw(); });
+      m.addEventListener('dragover', e => { e.preventDefault(); m.classList.add('drag'); });
+      m.addEventListener('dragleave', e => { if (e.target === m || !m.contains(e.relatedTarget)) m.classList.remove('drag'); });
+      m.addEventListener('drop', e => { e.preventDefault(); m.classList.remove('drag'); up(e.dataTransfer.files[0]); });
+      finish = () => chosen ? { path: chosen, alt: (items.find(x => chosen.endsWith('/' + x.name)) || {}).alt || '' } : null;
+      loadMedia().then(list => { items = list.slice(); draw(); setTimeout(() => $('[data-q]', m).focus(), 50); }).catch(e => { grid.innerHTML = `<p class="ap-lib-msg">${esc(e.message)}</p>`; });
+    } });
+    res((await m0) ? finish() : null);
   });
 }
+async function pickAndUpload() { const r = await pickMedia(); return r ? r.path : null; }
 
 /* =====================================================================
    PAGES LIST
@@ -636,7 +707,7 @@ const GROUPS = { 'Main pages': { nav: 'pages', hash: '#/pages' }, 'Service pages
 function groupOf(slug) { const g = /^services\//.test(slug) ? 'Service pages' : /^industries\//.test(slug) ? 'Industry pages' : /^locations\//.test(slug) ? 'Location pages' : /^our-work\//.test(slug) ? 'Case studies' : 'Main pages'; return { name: g, ...GROUPS[g] }; }
 async function pageList(group) {
   crumbs([[group]]);
-  const [, saved] = await Promise.all([loadIndex(), loadPages(true)]);
+  const [, saved] = await Promise.all([loadIndex(), loadPages()]);
   const index = await allPages();
   const edited = new Map(saved.map(p => [p.slug, p.data])), stateOf = new Map(saved.map(p => [p.slug, p.state]));
   const list = index.filter(p => p.group === group);
@@ -943,11 +1014,21 @@ async function pageEdit(slug) {
 /* =====================================================================
    MENU & FOOTER
    ===================================================================== */
+/* Social network picker: the footer's own icons, so the admin and the site always match. */
+const NETS = () => { const i = (window.SiteLayout && SiteLayout.icons) || {}; const k = Object.keys(i); return { icons: i, names: k.length ? k : ['YouTube', 'LinkedIn', 'Facebook'] }; };
+const netIco = n => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${NETS().icons[n] || ''}</svg>`;
+const netPick = cur => { const { names } = NETS(); cur = names.includes(cur) ? cur : names[0];
+  return `<div class="ap-net" data-net><input type="hidden" data-k="name" value="${esc(cur)}">
+    <button type="button" class="ap-net-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Social network: ${esc(cur)}"><span class="ap-net-ic">${netIco(cur)}</span><span class="ap-net-tx">${esc(cur)}</span><svg class="ap-net-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="ap-net-menu" role="listbox">${names.map(n => `<button type="button" role="option" data-pick="${esc(n)}" aria-selected="${n === cur}"><span class="ap-net-ic">${netIco(n)}</span><span>${esc(n)}</span><svg class="ap-net-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>`).join('')}</div></div>`; };
+const netClose = except => $$('.ap-net.open').forEach(w => { if (w !== except) { w.classList.toggle('open', false); $('.ap-net-btn', w).setAttribute('aria-expanded', 'false'); } });
+const netSet = (w, n) => { $('[data-k="name"]', w).value = n; $('.ap-net-btn .ap-net-ic', w).innerHTML = netIco(n); $('.ap-net-tx', w).textContent = n; $('.ap-net-btn', w).setAttribute('aria-label', 'Social network: ' + n); $$('[data-pick]', w).forEach(b => b.setAttribute('aria-selected', b.dataset.pick === n)); w.dispatchEvent(new Event('input', { bubbles: true })); };
+
 async function menuEdit() {
   crumbs([['Menu & footer']]);
   const r = await api('item?c=settings&s=site');
   const s = r.data;
-  const row = (l, fields) => `<div class="ap-row" data-row>${fields.map(([k, ph, w]) => k === 'name' ? `<select data-k="name" class="ap-select">${['YouTube', 'LinkedIn', 'Facebook'].map(n => `<option ${l.name === n ? 'selected' : ''}>${n}</option>`).join('')}</select>` : `<input data-k="${k}" value="${esc(l[k] || '')}" placeholder="${ph}" style="${w ? 'flex:' + w : ''}">`).join('')}
+  const row = (l, fields) => `<div class="ap-row" data-row>${fields.map(([k, ph, w]) => k === 'name' ? netPick(l.name) : `<input data-k="${k}" value="${esc(l[k] || '')}" placeholder="${ph}" style="${w ? 'flex:' + w : ''}">`).join('')}
     <span class="ap-rowact"><button type="button" data-mv="-1" title="Move up">${ico('up')}</button><button type="button" data-mv="1" title="Move down">${ico('down')}</button><button type="button" data-rm title="Remove">${ico('x')}</button></span></div>`;
   const LINK = [['text', 'Text', 1], ['href', 'Page name or https:// address', 1.4]];
   const listBlock = (id, title, arr, fields, add, hint = '') => `<section class="ap-card" data-in data-list="${id}"><div class="ap-cardh"><h3>${title}</h3><button type="button" class="ap-btn ghost small" data-add>${ico('plus')}${add}</button></div>${hint ? `<p class="ap-muted small">${hint}</p>` : ''}<div class="ap-rows">${arr.map(l => row(l, fields)).join('')}</div></section>`;
@@ -971,14 +1052,27 @@ async function menuEdit() {
   </div>`;
   function colBlock(c) { return `<div class="ap-fcol" data-col><div class="ap-row"><input data-ct value="${esc(c.title)}" placeholder="Column title"><span class="ap-rowact"><button type="button" data-mvc="-1" title="Move up">${ico('up')}</button><button type="button" data-mvc="1" title="Move down">${ico('down')}</button><button type="button" data-rmc title="Remove column">${ico('trash')}</button></span></div><div class="ap-rows">${(c.links || []).map(l => row(l, LINK)).join('')}</div><button type="button" class="ap-btn ghost small" data-addl>${ico('plus')}Add link</button></div>`; }
   const dirty = () => { S.dirty = true; $('[data-save]', view).classList.add('pulse'); };
-  view.addEventListener('input', dirty);
-  view.addEventListener('click', e => {
+  onView('input', dirty);
+  onView('click', e => {
+    const pick = e.target.closest('[data-pick]'), btn = e.target.closest('.ap-net-btn'), w = e.target.closest('[data-net]');
+    if (pick && w) { netSet(w, pick.dataset.pick); netClose(); $('.ap-net-btn', w).focus(); return; }
+    if (btn && w) { const open = !w.classList.contains('open'); netClose(w); if (open) { const r = btn.getBoundingClientRect(); w.classList.toggle('up', innerHeight - r.bottom < 260 && r.top > 260); } w.classList.toggle('open', open); btn.setAttribute('aria-expanded', open); if (open) { const s = $('[aria-selected="true"]', w); (s || $('[data-pick]', w)).focus({ preventScroll: true }); } return; }
+    if (!w) netClose();
+  });
+  onView('keydown', e => {
+    const w = e.target.closest('[data-net]'); if (!w) return;
+    if (e.key === 'Escape' && w.classList.contains('open')) { e.preventDefault(); netClose(); $('.ap-net-btn', w).focus(); return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const opts = $$('[data-pick]', w);
+      if (!w.classList.contains('open')) { $('.ap-net-btn', w).click(); return; }
+      const k = opts.indexOf(document.activeElement); opts[(k + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length].focus(); }
+  });
+  onView('click', e => {
     const t = e.target.closest('button'); if (!t) return;
     const rowEl = t.closest('[data-row]'), col = t.closest('[data-col]');
     const anim = el => { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); };
     if (t.matches('[data-rm]')) { rowEl.classList.add('out'); setTimeout(() => rowEl.remove(), 250); dirty(); }
     else if (t.matches('[data-mv]')) { const sib = +t.dataset.mv < 0 ? rowEl.previousElementSibling : rowEl.nextElementSibling; if (sib) { +t.dataset.mv < 0 ? sib.before(rowEl) : sib.after(rowEl); anim(rowEl); dirty(); } }
-    else if (t.matches('[data-add]')) { const box = t.closest('[data-list]'), id = box.dataset.list; $('.ap-rows', box).insertAdjacentHTML('beforeend', row({ name: 'YouTube' }, id === 'social' ? [['name'], ['href', 'https://', 1.4]] : LINK)); const n = $('.ap-rows', box).lastElementChild; anim(n); $('input', n).focus(); dirty(); }
+    else if (t.matches('[data-add]')) { const box = t.closest('[data-list]'), id = box.dataset.list; $('.ap-rows', box).insertAdjacentHTML('beforeend', row({ name: id === 'social' ? (NETS().names.find(n => !$$('[data-k="name"]', box).some(i => i.value === n)) || NETS().names[0]) : '' }, id === 'social' ? [['name'], ['href', 'https://', 1.4]] : LINK)); const n = $('.ap-rows', box).lastElementChild; anim(n); $('input', n).focus(); dirty(); }
     else if (t.matches('[data-addl]')) { $('.ap-rows', col).insertAdjacentHTML('beforeend', row({}, LINK)); const n = $('.ap-rows', col).lastElementChild; anim(n); $('input', n).focus(); dirty(); }
     else if (t.matches('[data-addcol]')) { $('.ap-colsw', view).insertAdjacentHTML('beforeend', colBlock({ title: '', links: [] })); const n = $('.ap-colsw', view).lastElementChild; anim(n); $('input', n).focus(); dirty(); }
     else if (t.matches('[data-rmc]')) { col.classList.add('out'); setTimeout(() => col.remove(), 250); dirty(); }
@@ -1010,7 +1104,7 @@ async function menuEdit() {
    ===================================================================== */
 async function mediaView() {
   crumbs([['Pictures']]);
-  const items = (await api('media')).items;
+  const items = (await loadMedia()).slice();
   view.innerHTML = `
   <div class="ap-head" data-in><div><h1>Pictures</h1><p class="ap-muted">Pictures uploaded in the admin. After publishing they are at <code>assets/images/uploads/</code>.</p></div>
     <button type="button" class="ap-btn red" data-up>${ico('plus')}Upload pictures</button></div>
@@ -1019,7 +1113,7 @@ async function mediaView() {
   ${items.length ? '' : '<div class="ap-empty" data-in><svg viewBox="522 320 184 156"><use href="#rmark"/></svg><h2>No pictures yet</h2><p>Upload pictures here, or add them while writing a blog post.</p></div>'}`;
   function card(m, i) {
     const p = 'assets/images/uploads/' + m.name;
-    return `<figure class="ap-mc" style="--d:${Math.min(i, 16) * 35}ms" data-name="${esc(m.name)}" tabindex="0" role="button" aria-label="Edit details of ${esc(m.name)}"><span><img src="${esc(imgSrc(p))}" alt="${esc(m.alt || '')}" loading="lazy"><em class="ap-mc-edit">${ico('edit')}Edit details</em></span>
+    return `<figure class="ap-mc" style="--d:${Math.min(i, 16) * 35}ms" data-name="${esc(m.name)}" tabindex="0" role="button" aria-label="Edit details of ${esc(m.name)}"><span><img src="${esc(thumbSrc(p))}"${thumbFb(p)} alt="${esc(m.alt || '')}" loading="lazy" decoding="async"><em class="ap-mc-edit">${ico('edit')}Edit details</em></span>
       <figcaption><b title="${esc(m.title || m.name)}">${esc(m.title || m.name)}</b><small>${Math.round(m.size / 1024)} KB · ${esc(ago(m.created_at))}${m.alt ? '' : ' · <i class="ap-noalt">no alt text</i>'}</small></figcaption>
       <div class="ap-mca"><button type="button" data-cp="${esc(p)}" title="Copy the address">${ico('copy')}</button><button type="button" data-rmm title="Delete">${ico('trash')}</button></div></figure>`;
   }
@@ -1035,8 +1129,8 @@ async function mediaView() {
     i.onchange = async () => { for (const fl of i.files) { try { await uploadImage(fl); toast('Uploaded ' + fl.name); } catch (e) { toast(fl.name + ': ' + e.message, 'err'); } } route(); };
     i.click();
   });
-  view.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.ap-mc')) { e.preventDefault(); e.target.click(); } });
-  view.addEventListener('click', async e => {
+  onView('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.ap-mc')) { e.preventDefault(); e.target.click(); } });
+  onView('click', async e => {
     const cp = e.target.closest('[data-cp]'), rm = e.target.closest('[data-rmm]');
     const open = !cp && !rm && e.target.closest('.ap-mc[data-name]');
     if (open) {
@@ -1049,7 +1143,7 @@ async function mediaView() {
     if (rm) {
       const fig = rm.closest('[data-name]');
       if (!(await confirmBox('Delete this picture?', 'Posts that use it will show no picture after the next publish.'))) return;
-      try { await api('media?name=' + encodeURIComponent(fig.dataset.name), { method: 'DELETE' }); fig.classList.add('out'); const at = items.findIndex(m => m.name === fig.dataset.name); if (at >= 0) items.splice(at, 1); setTimeout(draw, 300); toast('Picture deleted.'); } catch (x) { toast(x.message, 'err'); }
+      try { await api('media?name=' + encodeURIComponent(fig.dataset.name), { method: 'DELETE' }); S.media = null; fig.classList.add('out'); const at = items.findIndex(m => m.name === fig.dataset.name); if (at >= 0) items.splice(at, 1); setTimeout(draw, 300); toast('Picture deleted.'); } catch (x) { toast(x.message, 'err'); }
     }
   });
 }
@@ -1065,7 +1159,7 @@ async function pictureDetails(m) {
       const body = { name: m.name, alt: v.alt.trim(), title: v.title.trim(), newName: v.newName.trim() || base };
       if (repl) Object.assign(body, repl);
       try {
-        const r = await api('media', { method: 'PUT', body });
+        const r = await api('media', { method: 'PUT', body }); S.media = null;
         result = { name: r.name, alt: body.alt, title: body.title, size: repl ? Math.floor(repl.data.replace(/^data:[^,]+,/, '').length * 3 / 4) : m.size };
         if (r.published && !r.published.ok) toast('Saved, but the website didn’t update: ' + r.published.message, 'err', 6000);
         else toast(r.name !== m.name ? 'Saved. Renamed to ' + r.name + ' everywhere it is used.' : 'Picture details saved.', 'ok', 4000);
@@ -1152,7 +1246,7 @@ async function redirectsEdit() {
   const tidy = i => { if (i.dataset.k === 'from' && i.value.trim() && !/^\//.test(i.value.trim())) i.value = '/' + i.value.trim().replace(/^https?:\/\/[^/]+/i, '').replace(/^\/*/, ''); };
   box.addEventListener('input', e => { dirty(); testLinks(); e.target.closest('[data-row]').classList.remove('bad'); });
   box.addEventListener('change', e => { if (e.target.matches('input')) { tidy(e.target); testLinks(); } });
-  view.addEventListener('click', e => {
+  onView('click', e => {
     const t = e.target.closest('[data-add],[data-rm],[data-test]'); if (!t) return;
     if (t.matches('[data-test]')) { if (t.classList.contains('off')) e.preventDefault(); return; }
     if (t.matches('[data-add]')) { box.insertAdjacentHTML('afterbegin', row()); const n = box.firstElementChild; n.classList.add('flash'); $('input', n).focus(); count(); testLinks(); dirty(); }
@@ -1186,21 +1280,39 @@ async function usersView() {
   crumbs([['Accounts']]);
   const items = (await api('users')).items;
   view.innerHTML = `
-  <div class="ap-head" data-in><div><h1>Accounts</h1><p class="ap-muted">People who can log in to this admin panel. Everyone can edit everything.</p></div>
+  <div class="ap-head" data-in><div><h1>Accounts</h1><p class="ap-muted">People who can log in to this admin panel, and what each one can do.</p></div>
     <button type="button" class="ap-btn red" data-add>${ico('plus')}Add account</button></div>
-  <section class="ap-card flush" data-in><table class="ap-table"><thead><tr><th>Name</th><th>Email</th><th>Last login</th><th>Status</th><th></th></tr></thead><tbody>
+  <section class="ap-card flush" data-in><table class="ap-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Last login</th><th>Status</th><th></th></tr></thead><tbody>
   ${items.map((u, i) => { const on = u.active === true || u.active === 1 || u.active === 't' || u.active === '1'; return `<tr style="--d:${i * 40}ms" data-e="${esc(u.email)}">
-    <td>${avatarHTML(u, 'sm')}${esc(u.name || '—')}</td><td>${esc(u.email)}</td><td>${u.last_login ? esc(ago(u.last_login)) : 'Never'}</td>
+    <td>${avatarHTML(u, 'sm')}${esc(u.name || '—')}</td><td>${esc(u.email)}</td><td>${roleCell(u)}</td><td>${u.last_login ? esc(ago(u.last_login)) : 'Never'}</td>
     <td>${on ? '<span class="ap-pill ok">Active</span>' : '<span class="ap-pill warn">Blocked</span>'}</td>
-    <td class="r"><button type="button" class="ap-btn ghost small" data-pw>${ico('key')}New password</button>${u.email === S.me.email ? '' : `<button type="button" class="ap-btn ghost small" data-act="${on ? 0 : 1}">${ico('lock')}${on ? 'Block' : 'Unblock'}</button>`}</td></tr>`; }).join('')}
+    <td class="r"><button type="button" class="ap-btn ghost small" data-pw>${ico('key')}New password</button>${u.email === S.me.email ? '' : `<button type="button" class="ap-btn ghost small" data-act="${on ? 0 : 1}">${ico('lock')}${on ? 'Block' : 'Unblock'}</button><button type="button" class="ap-btn ghost small ap-del-acct" data-delacct aria-label="Delete ${esc(u.email)}">${ico('trash')}Delete</button>`}</td></tr>`; }).join('')}
   </tbody></table></section>`;
   const pwField = '<label class="ap-f"><span>Password <small>at least 10 characters</small></span><input name="password" type="password" autocomplete="new-password"></label>';
+  view.insertAdjacentHTML('beforeend', `<section class="ap-roles" data-in>${Object.entries(ROLE_INFO).map(([k, r]) => `<div class="ap-role ${k}"><b>${ico(k === 'admin' ? 'lock' : k === 'editor' ? 'edit' : 'save')}${esc(r.label)}</b><p>${esc(r.note)}</p></div>`).join('')}</section>`);
   $('[data-add]', view).addEventListener('click', addAdmin);
-  view.addEventListener('click', async e => {
+  onView('click', e => {
+    const btn = e.target.closest('[data-rolebtn]'); if (!btn) return;
+    if (S.roleMenu && S.roleMenu.btn === btn) { closeRoleMenu(); return; }
+    const tr = btn.closest('tr[data-e]');
+    openRoleMenu(btn, async k => {
+      const prev = btn.dataset.was; btn.classList.add('busy');
+      try { await api('users', { method: 'POST', body: { action: 'role', email: tr.dataset.e, role: k } }); btn.dataset.was = k; btn.className = 'ap-rolesel ' + k + ' pop'; btn.textContent = ROLE_INFO[k].label; toast(tr.dataset.e + ' is now ' + ROLE_INFO[k].label + '.'); }
+      catch (err) { btn.dataset.was = prev; toast(err.message, 'err'); }
+      btn.classList.remove('busy'); btn.focus();
+    });
+  });
+  onView('click', async e => {
     const tr = e.target.closest('tr[data-e]'); if (!tr) return; const email = tr.dataset.e;
     if (e.target.closest('[data-pw]')) {
       const v = await modal({ title: 'New password for ' + email, ok: 'Set password', body: pwField, form: async x => { try { await api('users', { method: 'POST', body: { action: 'password', email, password: x.password } }); return ''; } catch (err) { return err.message; } } });
       if (v) toast('Password changed.');
+    }
+    if (e.target.closest('[data-delacct]')) {
+      const name = tr.querySelector('td').textContent.trim() || email;
+      if (!(await modal({ title: 'Delete this account?', body: `<p><b>${esc(name)}</b> (${esc(email)}) won’t be able to log in any more. Their posts and pictures stay on the website.</p><p class="ap-muted small">This can’t be undone. To stop them for a while instead, use <b>Block</b>.</p>`, ok: 'Delete account', danger: true }))) return;
+      try { await api('users', { method: 'POST', body: { action: 'delete', email } }); tr.classList.add('ap-gone'); toast('Account deleted: ' + email); setTimeout(route, 350); } catch (err) { toast(err.message, 'err'); }
+      return;
     }
     const a = e.target.closest('[data-act]');
     if (a) { try { await api('users', { method: 'POST', body: { action: 'active', email, active: a.dataset.act === '1' } }); toast(a.dataset.act === '1' ? 'Account unblocked.' : 'Account blocked.'); route(); } catch (err) { toast(err.message, 'err'); } }
@@ -1210,6 +1322,33 @@ async function usersView() {
 /* =====================================================================
    PROFILE MENU, MY DETAILS, NEW ADMIN
    ===================================================================== */
+function roleCell(u) {
+  const r = ROLE_INFO[u.role] ? u.role : 'admin';
+  if (u.email === S.me.email) return `<span class="ap-rolesel ${r} me" title="You can’t change your own role">${esc(ROLE_INFO[r].label)}</span>`;
+  return `<button type="button" class="ap-rolesel ${r}" data-rolebtn data-was="${r}" aria-haspopup="menu" aria-expanded="false" aria-label="Role of ${esc(u.email)}: ${esc(ROLE_INFO[r].label)}. Change">${esc(ROLE_INFO[r].label)}</button>`;
+}
+const roleIco = k => ico(k === 'admin' ? 'lock' : k === 'editor' ? 'edit' : 'save');
+/* the role menu that opens under a role button on the Accounts page */
+function openRoleMenu(btn, onPick) {
+  closeRoleMenu();
+  const cur = btn.dataset.was, m = document.createElement('div');
+  m.className = 'ap-rolemenu'; m.setAttribute('role', 'menu');
+  m.innerHTML = Object.entries(ROLE_INFO).map(([k, x]) => `<button type="button" role="menuitemradio" aria-checked="${k === cur}" class="ap-rm ${k}" data-k="${k}"><i>${roleIco(k)}</i><span><b>${esc(x.label)}</b></span><em>${ico('save')}</em></button>`).join('');
+  document.body.appendChild(m);
+  const place = () => { const r = btn.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight; let top = r.bottom + 8, left = Math.min(Math.max(12, r.left), innerWidth - w - 12);
+    if (top + h > innerHeight - 12 && r.top - h - 8 > 12) { top = r.top - h - 8; m.classList.add('up'); } m.style.top = top + 'px'; m.style.left = left + 'px'; };
+  place(); requestAnimationFrame(() => m.classList.add('open'));
+  btn.setAttribute('aria-expanded', 'true'); btn.classList.add('on');
+  const items = [...m.querySelectorAll('.ap-rm')]; (items.find(i => i.dataset.k === cur) || items[0]).focus();
+  m.addEventListener('click', e => { const it = e.target.closest('.ap-rm'); if (!it) return; closeRoleMenu(); if (it.dataset.k !== cur) onPick(it.dataset.k); });
+  m.addEventListener('keydown', e => { const i = items.indexOf(document.activeElement); const d = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (d) { e.preventDefault(); items[(i + d + items.length) % items.length].focus(); } else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); closeRoleMenu(); btn.focus(); } });
+  S.roleMenu = { m, btn, place };
+}
+function closeRoleMenu() { const r = S.roleMenu; if (!r) return; S.roleMenu = null; r.btn.setAttribute('aria-expanded', 'false'); r.btn.classList.remove('on'); r.m.classList.remove('open'); setTimeout(() => r.m.remove(), 200); }
+document.addEventListener('click', e => { if (S.roleMenu && !e.target.closest('.ap-rolemenu, [data-rolebtn]')) closeRoleMenu(); });
+addEventListener('resize', () => S.roleMenu && S.roleMenu.place()); addEventListener('scroll', () => S.roleMenu && S.roleMenu.place(), true);
+addEventListener('popstate', closeRoleMenu);
 function avatarHTML(u, size = '') {
   const letter = esc((u.name || u.email || '?').trim().slice(0, 1).toUpperCase());
   return `<span class="ap-av ${size}">${u.avatar ? `<img src="${esc(u.avatar)}" alt="">` : letter}</span>`;
@@ -1220,6 +1359,7 @@ function paintMe(me) {
   ['#apAv', '#apAv2', '#apAv3'].forEach(id => { const el = $(id); el.innerHTML = m.avatar ? `<img src="${esc(m.avatar)}" alt="">` : esc(letter); });
   $('#apName').textContent = $('#apName2').textContent = $('#apName3').textContent = m.name || m.email;
   $('#apEmail').textContent = $('#apEmail3').textContent = m.email;
+  const rl = $('#apRole'); if (rl) rl.textContent = myRole() === 'admin' ? 'Administrator' : ROLE_INFO[myRole()].label;
 }
 function openProf() { $('#apProf').classList.add('open'); $('#apProfBtn').setAttribute('aria-expanded', 'true'); setTimeout(() => $('#apProfMenu [role=menuitem]').focus({ preventScroll: true }), 80); }
 function closeProf() { const p = $('#apProf'); if (!p || !p.classList.contains('open')) return; p.classList.remove('open'); $('#apProfBtn').setAttribute('aria-expanded', 'false'); }
@@ -1262,19 +1402,24 @@ async function editMe() {
 }
 async function addAdmin() {
   const v = await modal({
-    title: 'Add a new admin', ok: 'Add admin', wide: true,
-    body: `<p>The new admin logs in at <b>/rg-admin</b> with this email and password, and can edit everything.</p>
+    title: 'Add an account', ok: 'Add account', wide: true,
+    body: `<p>They log in at <b>/rg-admin</b> with this email and password.</p>
       <div class="ap-two"><label class="ap-f"><span>Name</span><input name="name" autocomplete="off"></label>
       <label class="ap-f"><span>Email</span><input name="email" type="email" autocomplete="off"></label></div>
+      <div class="ap-f"><span>Role</span><input type="hidden" name="role" value="editor">
+        <div class="ap-rolepick" role="radiogroup" aria-label="Role">${Object.entries(ROLE_INFO).map(([k, r]) => `<button type="button" class="ap-rp ${k}" role="radio" data-rp="${k}" aria-checked="${k === 'editor'}" tabindex="${k === 'editor' ? 0 : -1}"><i>${ico(k === 'admin' ? 'lock' : k === 'editor' ? 'edit' : 'save')}</i><b>${esc(r.label)}</b><small>${esc(r.note)}</small><em aria-hidden="true"></em></button>`).join('')}</div></div>
       <label class="ap-f"><span>Password <small>at least 10 characters</small></span><span class="ap-pwrow"><input name="password" type="text" autocomplete="new-password" spellcheck="false"><button type="button" class="ap-btn ghost small" data-gen>${ico('key')}Make one</button></span></label>
       <p class="ap-muted small">Send the password to them privately; they can change it under <b>Edit my details</b>.</p>`,
-    onOpen: m => $('[data-gen]', m).addEventListener('click', () => {
+    onOpen: m => {
+      const cards = $$('[data-rp]', m), pick = c => { cards.forEach(x => { const on = x === c; x.setAttribute('aria-checked', on); x.tabIndex = on ? 0 : -1; }); $('[name=role]', m).value = c.dataset.rp; };
+      cards.forEach((c, i) => { c.addEventListener('click', () => pick(c)); c.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const n = cards[(i + d + cards.length) % cards.length]; pick(n); n.focus(); }); });
+      $('[data-gen]', m).addEventListener('click', () => {
       const c = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', a = crypto.getRandomValues(new Uint32Array(14));
       const p = [...a].map(n => c[n % c.length]).join(''); $('[name=password]', m).value = p.slice(0, 4) + '-' + p.slice(4, 9) + '-' + p.slice(9);
-    }),
+    }); },
     form: async x => { if (!x.name.trim()) return 'Give their name.'; try { await api('users', { method: 'POST', body: { action: 'add', ...x } }); return ''; } catch (e) { return e.message; } },
   });
-  if (v) { toast('Admin added: ' + v.email); if (/#\/users/.test(cur())) route(); }
+  if (v) { toast((ROLE_INFO[v.role] || ROLE_INFO.editor).label + ' added: ' + v.email); if (/#\/users/.test(cur())) route(); }
 }
 
 /* =====================================================================
@@ -1288,9 +1433,12 @@ async function addAdmin() {
     return;
   }
   S.boot = b; S.me = b.me;
+  document.body.dataset.role = myRole();
   paintMe(b.me);
   setPending(b.pending);
   $('#apBoot').classList.add('gone'); $('#app').hidden = false;
+  // load the lists in the background once the first screen is up, so the other tabs open at once
+  setTimeout(() => { loadIndex().catch(() => {}); loadBlog().catch(() => {}); loadMedia().catch(() => {}); if (canNav('pages')) loadPages().catch(() => {}); }, 900);
   setTimeout(() => $('#apBoot').remove(), 700);
   $('#apPub').addEventListener('click', publish);
   $('#apProfBtn').addEventListener('click', e => { e.stopPropagation(); $('#apProf').classList.contains('open') ? closeProf() : openProf(); });

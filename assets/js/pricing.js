@@ -674,7 +674,7 @@ var ED={on:false,saved:{},pend:{},gone:{},gp:{},sel:null,ref:null,canSave:false}
   window.addEventListener("scroll",place,true);window.addEventListener("resize",place);
   var ne=document.querySelector(".navedit");
   if(ne)ne.onclick=enter;
-  function showEntry(){if(ne)ne.classList.add("show");var f=$("edfab");f.classList.add("show");f.onclick=enter}
+  function showEntry(){/* the in-page "Edit text" button is retired: text is edited in the admin panel */}
   if(!(window.claude&&claude.use)||/(^|[#&])edit(&|$)/.test(location.hash))showEntry();
   /* capabilities, when published */
   (async function(){

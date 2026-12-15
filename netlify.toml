@@ -669,15 +669,34 @@
   status = 301
   force = true
 
+# The About page is /about-us (about-us.html); the old /about address forwards there.
 [[redirects]]
-  from = "/about.html"
-  to = "/about"
+  from = "/about-us.html"
+  to = "/about-us"
   status = 301
   force = true
 
 [[redirects]]
-  from = "/work.html"
-  to = "/work"
+  from = "/about"
+  to = "/about-us"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/about/"
+  to = "/about-us"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/about.html"
+  to = "/about-us"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/our-work.html"
+  to = "/our-work"
   status = 301
   force = true
 
@@ -687,9 +706,28 @@
   status = 301
   force = true
 
+# The Client reviews page is /review (review.html), the same address as the live site; /reviews forwards there.
+[[redirects]]
+  from = "/review.html"
+  to = "/review"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/reviews"
+  to = "/review"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/reviews/"
+  to = "/review"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/reviews.html"
-  to = "/reviews"
+  to = "/review"
   status = 301
   force = true
 
@@ -1842,18 +1880,37 @@
   status = 301
   force = true
 
-# Case studies live in our-work/ at /our-work/<name>. The folder address goes to the Work page,
-# and the old top-level addresses from the previous site (/case-detail-...) forward here.
+# The Work page is /our-work (our-work.html); its case studies live in the our-work folder at
+# /our-work/<name>. The old /work address and the previous site's top-level /case-detail-...
+# addresses forward here.
 
 [[redirects]]
   from = "/our-work"
-  to = "/work"
-  status = 301
+  to = "/our-work.html"
+  status = 200
   force = true
 
 [[redirects]]
   from = "/our-work/"
-  to = "/work"
+  to = "/our-work"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/work"
+  to = "/our-work"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/work/"
+  to = "/our-work"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/work.html"
+  to = "/our-work"
   status = 301
   force = true
 

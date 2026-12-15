@@ -46,6 +46,11 @@ AddCharset utf-8 .html .css .js
   RewriteRule ^locations$ locations.html [L]
   RewriteRule ^services$ services.html [L]
   RewriteRule ^blog$ blog.html [L]
+  # Case studies: /our-work goes to the Work page; old top-level /case-detail-... addresses forward to /our-work/<name>
+  RewriteCond %{THE_REQUEST} \s(/[^\s?]*/)our-work/?[\s?]
+  RewriteRule ^ %1work [R=301,L]
+  RewriteCond %{THE_REQUEST} \s(/[^\s?]*/)(case-detail-[a-z0-9-]+)[\s?]
+  RewriteRule ^case-detail-[a-z0-9-]+$ %1our-work/%2 [R=301,L]
   # Blog articles are at /blog-post/<name> (as on the old site): /blog/<name> and /blog-post go there.
   RewriteCond %{THE_REQUEST} \s(/[^\s?]*/)blog/([a-z0-9-]+)[\s?]
   RewriteRule ^ %1blog-post/%2 [R=301,L]

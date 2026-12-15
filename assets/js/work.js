@@ -31,7 +31,7 @@ const PROJECTS=[
 {name:'Anatati.com',ini:'AN',who:'Natasha',f:['web'],tags:['Web design'],title:'A site that captures the brand’s vision',
  quote:'Luke and his team took the time to truly understand our brand and what we were looking to achieve, translating our ideas into a beautiful, user-friendly site that perfectly captures our vision.'},
 {name:'WizMoving',ini:'WM',who:'Web design and dashboard',f:['web'],tags:['Web design','Dashboard'],title:'Website and client dashboard',
- quote:'A web design and dashboard project for a moving company. Read the full case study on our site.',url:'https://www.reachgiant.com/case-detail--wizmoving'},
+ quote:'A web design and dashboard project for a moving company. Read the full case study.',url:'our-work/case-detail--wizmoving'},
 {name:'Evolve-Physio.com',ini:'EP',who:'Evolve-Physio.com',f:['multi'],tags:['Multi-channel'],title:'Growing a physiotherapy business',
  quote:'Luke and his marketing team have and continue to help me grow my physiotherapy business. Their expertise have been invaluable and my business growth is now doing fantastic. Highly recommend Reach Giant.'},
 {name:'Mari Telles',ini:'MT',who:'Mari Telles',f:['google'],tags:['Google Ads'],title:'Google Ads set up, bringing good leads',
@@ -39,11 +39,19 @@ const PROJECTS=[
 {name:'Andrew Centea',ini:'AC',who:'Andrew Centea',f:['multi'],tags:['Strategy','Multi-channel'],title:'A tailored plan that reached the right audience',
  quote:'I have had an amazing experience working with ReachGiant! They are incredibly knowledgeable and thoughtful about what they do. From the very beginning, they took the time to understand my business goals and tailored a marketing plan. Their creative ideas and solutions were spot-on, and they helped me effectively reach my target audience. Luke and his team are friendly, responsive, and always willing to go the extra mile.'},
 {name:'ReachGiant',ini:'RG',who:'Our own brand',f:['web'],tags:['Web design','Branding'],title:'Our own website and brand',
- quote:'How we designed and built the ReachGiant brand and website. Read the full case study on our site.',url:'https://www.reachgiant.com/case-detail--reachgiant'},
+ quote:'How we designed and built the ReachGiant brand and website. Read the full case study.',url:'our-work/case-detail--reachgiant'},
 {name:'Mónica',ini:'M',who:'Mónica',f:['multi'],tags:['Multi-channel'],title:'Clear communication, strong results',
  quote:'Working with ReachGiant and the team has been great. Communication is clear and consistent, and they have delivered strong results for my business. Everything has felt straightforward from start to finish, and the team has always been easy to work with and reliable.'},
 {name:'Z Movers',ini:'ZM',who:'Peter Sandman, Owner CEO',f:['multi'],tags:['Multi-channel'],title:'Recommended after trying many agencies',
- quote:'It was a genuinely good experience. Having used many different companies before, we highly recommend ReachGiant!'}
+ quote:'It was a genuinely good experience. Having used many different companies before, we highly recommend ReachGiant!'},
+{name:'Spotify',ini:'SP',who:'Brand direction',f:['web'],tags:['Branding','Art direction'],title:'Brand direction for music streaming',
+ quote:'Design exploration for Spotify’s early brand direction, testing how color, layout and form could capture the energy of music and human connection.',url:'our-work/case-detail---spotify'},
+{name:'Bulgari',ini:'BV',who:'Digital luxury experience',f:['web'],tags:['Web design','Branding'],title:'A digital experience for Italian luxury',
+ quote:'Design work for Bulgari’s digital experience, made to reflect the brand’s heritage of Italian luxury and craftsmanship, with a shopping journey that mirrors the in-store experience.',url:'our-work/case-detail--bulgari'},
+{name:'Porsche',ini:'PO',who:'Configurator design',f:['web'],tags:['UX UI','Web design'],title:'A sleek, user-centered configurator',
+ quote:'Design work for Porsche, focused on a sleek, user-centered configurator that combines precision and simplicity.',url:'our-work/case-detail-porsche'},
+{name:'Wonderpark',ini:'WP',who:'Brand and responsive website',f:['web'],tags:['Branding','Web development'],title:'Brand and website for family adventure',
+ quote:'Brand and responsive website for Wonderpark, helping families explore America’s National Parks through illustrated storybooks and park-inspired gear.',url:'our-work/case-detail-wonderpark'}
 ];
 const FIRST=9;/* cards shown before "Show all" */
 const cover=(p,i)=>`<div class="cov v${i%3+1}" aria-hidden="true"><div class="svc">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div><svg class="mk" viewBox="522 320 184 156"><use href="#rmark"/></svg><span class="ini">${esc(p.ini)}</span></div>`;
@@ -57,7 +65,7 @@ grid.innerHTML=PROJECTS.map((p,i)=>`<li class="pj" data-f="${p.f.join(' ')}">${c
 <h3>${esc(p.title)}</h3>
 <blockquote>${esc(p.quote)}</blockquote>
 <div class="pj-foot">${p.url
-  ?`<a class="lk" href="${esc(p.url)}" target="_blank" rel="noopener">View case study<svg aria-hidden="true"><use href="#arr"/></svg></a><small>Opens reachgiant.com</small>`
+  ?`<a class="lk" href="${esc(p.url)}">View case study<svg aria-hidden="true"><use href="#arr"/></svg></a>`
   :p.quote.length>150?`<button class="lk" type="button" aria-expanded="false">Read the full review<svg aria-hidden="true"><use href="#arr"/></svg></button><small>Client review</small>`:`<span></span><small>Client review</small>`}</div>
 </div></li>`).join('');
 

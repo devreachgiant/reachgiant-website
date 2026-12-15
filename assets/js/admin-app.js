@@ -126,7 +126,7 @@ if (/^#\//.test(location.hash)) history.replaceState(null, '', toUrl(location.ha
 const fixLinks = el => (el.querySelectorAll ? el.querySelectorAll('a[href^="#/"]') : []).forEach(a => { a.setAttribute('href', toUrl(a.getAttribute('href'))); });
 const ROUTES = [
   [/^#?\/?$/, 'dash', dash], [/^#\/blog$/, 'blog', blogList], [/^#\/blog\/new$/, 'blog', () => blogEdit(null)], [/^#\/blog\/edit\/(.+)$/, 'blog', m => blogEdit(decodeURIComponent(m[1]))],
-  [/^#\/pages$/, 'pages', () => pageList('Main pages')], [/^#\/pages\/service$/, 'svc', () => pageList('Service pages')], [/^#\/pages\/industry$/, 'ind', () => pageList('Industry pages')], [/^#\/pages\/location$/, 'loc', () => pageList('Location pages')],
+  [/^#\/pages$/, 'pages', () => pageList('Main pages')], [/^#\/pages\/service$/, 'svc', () => pageList('Service pages')], [/^#\/pages\/industry$/, 'ind', () => pageList('Industry pages')], [/^#\/pages\/location$/, 'loc', () => pageList('Location pages')], [/^#\/pages\/work$/, 'work', () => pageList('Case studies')],
   [/^#\/pages\/edit\/(.+)$/, h => groupOf(decodeURIComponent(h.split('/edit/')[1])).nav, m => pageEdit(decodeURIComponent(m[1]))],
   [/^#\/menu$/, 'menu', menuEdit], [/^#\/redirects$/, 'redirects', redirectsEdit], [/^#\/media$/, 'media', mediaView], [/^#\/users$/, 'users', usersView],
 ];
@@ -632,8 +632,8 @@ function pickAndUpload() {
 /* =====================================================================
    PAGES LIST
    ===================================================================== */
-const GROUPS = { 'Main pages': { nav: 'pages', hash: '#/pages' }, 'Service pages': { nav: 'svc', hash: '#/pages/service' }, 'Industry pages': { nav: 'ind', hash: '#/pages/industry' }, 'Location pages': { nav: 'loc', hash: '#/pages/location' } };
-function groupOf(slug) { const g = /^services\//.test(slug) ? 'Service pages' : /^industries\//.test(slug) ? 'Industry pages' : /^locations\//.test(slug) ? 'Location pages' : 'Main pages'; return { name: g, ...GROUPS[g] }; }
+const GROUPS = { 'Main pages': { nav: 'pages', hash: '#/pages' }, 'Service pages': { nav: 'svc', hash: '#/pages/service' }, 'Industry pages': { nav: 'ind', hash: '#/pages/industry' }, 'Location pages': { nav: 'loc', hash: '#/pages/location' }, 'Case studies': { nav: 'work', hash: '#/pages/work' } };
+function groupOf(slug) { const g = /^services\//.test(slug) ? 'Service pages' : /^industries\//.test(slug) ? 'Industry pages' : /^locations\//.test(slug) ? 'Location pages' : /^our-work\//.test(slug) ? 'Case studies' : 'Main pages'; return { name: g, ...GROUPS[g] }; }
 async function pageList(group) {
   crumbs([[group]]);
   const [, saved] = await Promise.all([loadIndex(), loadPages(true)]);

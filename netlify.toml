@@ -1841,3 +1841,90 @@
   to = "/services/youtube-ads-management"
   status = 301
   force = true
+
+# Case studies live in our-work/ at /our-work/<name>. The folder address goes to the Work page,
+# and the old top-level addresses from the previous site (/case-detail-...) forward here.
+
+[[redirects]]
+  from = "/our-work"
+  to = "/work"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/our-work/"
+  to = "/work"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/our-work/case-detail---spotify.html"
+  to = "/our-work/case-detail---spotify"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/case-detail---spotify"
+  to = "/our-work/case-detail---spotify"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/our-work/case-detail--bulgari.html"
+  to = "/our-work/case-detail--bulgari"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/case-detail--bulgari"
+  to = "/our-work/case-detail--bulgari"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/our-work/case-detail--reachgiant.html"
+  to = "/our-work/case-detail--reachgiant"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/case-detail--reachgiant"
+  to = "/our-work/case-detail--reachgiant"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/our-work/case-detail--wizmoving.html"
+  to = "/our-work/case-detail--wizmoving"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/case-detail--wizmoving"
+  to = "/our-work/case-detail--wizmoving"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/our-work/case-detail-porsche.html"
+  to = "/our-work/case-detail-porsche"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/case-detail-porsche"
+  to = "/our-work/case-detail-porsche"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/our-work/case-detail-wonderpark.html"
+  to = "/our-work/case-detail-wonderpark"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/case-detail-wonderpark"
+  to = "/our-work/case-detail-wonderpark"
+  status = 301
+  force = true

@@ -494,3 +494,11 @@ header.ba-hero .wrap.ba-hgrid{padding-bottom:0!important}
   .ba-by small{flex-direction:column;align-items:flex-start;gap:2px}
   .ba-by small i{display:none}
 }
+
+/* ===== Article banner, v6: the cover sits half on the dark banner, half on the light article =====
+   --ba-ovh is set by blog-post.js to half the cover's height; the fallback below is the same
+   number worked out from the screen width, for the moment before the script runs. */
+.ba-hero,.ba-band{--ba-ov:var(--ba-ovh,calc(min(100vw - 2 * clamp(20px,5vw,60px),1060px) * .28125))}
+@media (max-width:640px){
+  .ba-hero,.ba-band{--ba-ov:var(--ba-ovh,calc((100vw - 2 * clamp(20px,5vw,60px)) * .3125))}
+}

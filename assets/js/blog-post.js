@@ -67,6 +67,16 @@ const cards = [...document.querySelectorAll('.ba-more .bl-card')];
 watch(cards, c => c.classList.add('in'));
 cards.forEach(c => { const a = c.querySelector('a'); a && a.addEventListener('pointermove', e => { const r = a.getBoundingClientRect(); a.style.setProperty('--mx', (e.clientX - r.left) + 'px'); a.style.setProperty('--my', (e.clientY - r.top) + 'px'); }); });
 
+/* the cover straddles the edge between the dark banner and the light article:
+   the overlap is half the cover's height, kept up to date as the screen changes size */
+const ovCover = document.querySelector('.ba-cover');
+if (ovCover) {
+  const setOv = () => document.documentElement.style.setProperty('--ba-ovh', Math.round(ovCover.offsetHeight / 2) + 'px');
+  setOv();
+  if (window.ResizeObserver) new ResizeObserver(setOv).observe(ovCover);
+  addEventListener('load', setOv);
+}
+
 /* cover tilts a little with the pointer */
 const vis = document.querySelector('.ba-hvis');
 if (vis && !reduce && matchMedia('(pointer:fine)').matches) {

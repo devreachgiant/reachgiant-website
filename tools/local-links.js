@@ -8,7 +8,9 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const exists = p => fs.existsSync(path.join(ROOT, p + '.html'));
+let lookup = null;   /* the Netlify function has no project files: it gives the list of pages instead (setPages) */
+const exists = p => lookup ? lookup.has(p) : fs.existsSync(path.join(ROOT, p + '.html'));
+const setPages = list => { lookup = list ? new Set(list) : null; };
 
 /* Old-site addresses whose page has a different name here */
 const ALIAS = {
@@ -57,4 +59,4 @@ function localizeLinks(html, depth) {
   return { html: out, missed };
 }
 
-module.exports = { localizeLinks, mapPath };
+module.exports = { localizeLinks, mapPath, setPages };

@@ -121,26 +121,93 @@ if (location.protocol === 'file:') {
   });
 }
 
+/* ---------- Menu and footer saved in the admin panel show without a new deploy ----------
+   The last published menu/footer is kept in this browser (localStorage), so the next page opens with it at once;
+   a quick request to /api/live/site then checks for a newer one. Without it (offline, XAMPP) the lists above are used. */
+const LIVE_KEY = 'rg_live_site_v1';
+const lk = a => (a || []).filter(l => l && l.text && l.href).map(l => [String(l.text), String(l.href)]);
+function fromAdmin(d) {
+  if (!d || !Array.isArray(d.menu) || !d.menu.length) return null;
+  const f = d.footer || {};
+  return {
+    menu: lk(d.menu),
+    cta: d.cta && d.cta.text && d.cta.href ? [String(d.cta.text), String(d.cta.href)] : SITE.cta,
+    footer: {
+      tagline: f.tagline == null ? SITE.footer.tagline : String(f.tagline),
+      email: f.email == null ? SITE.footer.email : String(f.email),
+      location: f.location == null ? SITE.footer.location : String(f.location),
+      social: (f.social || []).filter(x => x && x.name && x.href).map(x => [String(x.name), String(x.href)]),
+      columns: (f.columns || []).filter(c => c && c.title).map(c => [String(c.title), lk(c.links)]),
+      copyright: f.copyright == null ? SITE.footer.copyright : String(f.copyright),
+      slogan: f.slogan == null ? SITE.footer.slogan : String(f.slogan),
+      legal: lk(f.legal),
+    },
+  };
+}
+let liveSite = null;
+try { liveSite = fromAdmin(JSON.parse(localStorage.getItem(LIVE_KEY) || 'null')); } catch (e) { liveSite = null; }
+const S = () => liveSite || SITE;
+function refreshLive() {
+  if (location.protocol === 'file:' || typeof fetch !== 'function') return;
+  const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = ctl && setTimeout(() => ctl.abort(), 6000);
+  fetch(HOME + 'api/live/site', { headers: { accept: 'application/json' }, signal: ctl ? ctl.signal : undefined })
+    .then(r => r.ok && /json/.test(r.headers.get('content-type') || '') ? r.json() : null)
+    .then(j => {
+      const d = j && j.site, next = fromAdmin(d);
+      if (!next) return;
+      const was = localStorage.getItem(LIVE_KEY);
+      const now = JSON.stringify(d);
+      if (was === now) return;
+      try { localStorage.setItem(LIVE_KEY, now); } catch (e) {}
+      if (JSON.stringify(liveSite || SITE) !== JSON.stringify(next)) { liveSite = next; header(); footer(); }
+    })
+    .catch(() => {})
+    .then(() => { if (timer) clearTimeout(timer); });
+}
+
+/* Show new menu/footer HTML inside an element that is already on the page, changing only what differs, so the element
+   keeps the classes other scripts gave it (scroll reveal, open phone menu) and nothing flashes. */
+function put(el, html) {
+  if (!el.firstElementChild) { el.innerHTML = html; return; }
+  const tmp = document.createElement('div');
+  tmp.innerHTML = html;
+  const same = (a, b) => {
+    [...a.attributes].forEach(x => { if (x.name !== 'class' && x.name !== 'style' && !b.hasAttribute(x.name)) a.removeAttribute(x.name); });
+    [...b.attributes].forEach(x => { if (x.name !== 'class' && x.name !== 'style' && a.getAttribute(x.name) !== x.value) a.setAttribute(x.name, x.value); });
+    const A = [...a.childNodes], B = [...b.childNodes];
+    for (let i = 0; i < B.length; i++) {
+      const x = A[i], y = B[i];
+      if (!x) { const n = y.cloneNode(true); if (n.nodeType === 1) { const sib = [...a.children].reverse().find(c => c.tagName === n.tagName); if (sib && sib.className) n.className = sib.className; } a.appendChild(n); }
+      else if (x.nodeType === 1 && y.nodeType === 1 && x.tagName === y.tagName) same(x, y);
+      else if (x.nodeType === 3 && y.nodeType === 3) { if (x.data !== y.data) x.data = y.data; }
+      else a.replaceChild(y.cloneNode(true), x);
+    }
+    for (let i = A.length - 1; i >= B.length; i--) a.removeChild(A[i]);
+  };
+  same(el, tmp);
+}
+
 function header() {
   const el = document.querySelector('[data-site-header]');
   if (!el) return;
-  const [ctaText, ctaHref] = SITE.cta;
-  el.innerHTML = `<div class="wrap">
+  const [ctaText, ctaHref] = S().cta;
+  put(el, `<div class="wrap">
 ${logo}
-<nav class="nav" aria-label="Main">${SITE.menu.map(link).join('')}</nav>
+<nav class="nav" aria-label="Main">${S().menu.map(link).join('')}</nav>
 <div style="display:flex;gap:10px;align-items:center">
 <a class="btn btn-red top-cta" href="${esc(ctaHref)}" target="_blank" rel="noopener">${esc(ctaText)}</a>
 <details class="menu"><summary aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></summary>
-<ul>${[...SITE.menu, SITE.cta].map(l => `<li>${link(l)}</li>`).join('')}</ul></details>
+<ul>${[...S().menu, S().cta].map(l => `<li>${link(l)}</li>`).join('')}</ul></details>
 </div>
-</div>`;
+</div>`);
 }
 
 function footer() {
   const el = document.querySelector('[data-site-footer]');
   if (!el) return;
-  const f = SITE.footer;
-  el.innerHTML = `<div class="wrap">
+  const f = S().footer;
+  put(el, `<div class="wrap">
 <div class="fcols">
 <div class="fbrand">
 ${logo}
@@ -153,10 +220,13 @@ ${f.social.map(([name, href]) => `<a href="${esc(href)}" aria-label="ReachGiant 
 ${f.columns.map(([title, links]) => `<div><h3>${esc(title)}</h3><ul>${links.map(l => `<li>${link(l)}</li>`).join('')}</ul></div>`).join('\n')}
 </div>
 <div class="fbase"><span>${esc(f.copyright)}</span><span>${esc(f.slogan)}</span><span class="flegal">${(f.legal || []).map(link).join('')}</span></div>
-</div>`;
+</div>`);
 }
 
 window.SiteLayout = { header, footer, icons: ICONS };
+if (document.readyState === 'complete') setTimeout(refreshLive, 0); else addEventListener('load', () => setTimeout(refreshLive, 0));
+/* page text, title and description saved in the admin panel (until the next deploy writes them into the file) */
+if (!/\/rg-admin(\/|$)/.test(location.pathname)) { const s = document.createElement('script'); s.src = ROOT + 'assets/js/live-pages.js'; document.head.appendChild(s); }
 })();
 
 /* FAQs on every page: opening one question closes the others in the same list */

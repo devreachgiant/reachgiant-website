@@ -1,5 +1,18 @@
 /* 404 page: stars in the background and the 4 0 4 that leans toward the pointer. */
 (() => {
+  /* An address from the admin's Redirects screen that the last build does not have yet: this page shows for it,
+     so ask for the published list and go on to the new address. */
+  if (location.protocol !== 'file:' && typeof fetch === 'function') {
+    const here = decodeURIComponent(location.pathname).replace(/\/+$/, '').toLowerCase() || '/';
+    const root = (document.querySelector('base') || {}).href ? new URL(document.querySelector('base').href).pathname : '/';
+    fetch(root + 'api/live/redirects', { headers: { accept: 'application/json' } })
+      .then(r => r.ok && /json/.test(r.headers.get('content-type') || '') ? r.json() : null)
+      .then(j => {
+        const hit = j && (j.rules || []).find(r => r && r.from && r.to && (r.from.replace(/\/+$/, '').toLowerCase() || '/') === here);
+        if (hit && hit.to !== location.pathname) location.replace(hit.to);
+      })
+      .catch(() => {});
+  }
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // stars

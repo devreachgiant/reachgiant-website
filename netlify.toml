@@ -11,7 +11,7 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
   # the panel imports the website content from these files the first time it opens
-  included_files = ["content/**"]
+  included_files = ["content/**", "tools/templates/**", "blog-post/**", "404.html", "netlify.toml"]
 
 # "netlify dev" on your computer: serves this folder with the functions at http://localhost:8888
 [dev]
@@ -41,6 +41,12 @@
   for = "/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
+
+# A picture uploaded in the admin shows straight away: until the next build has the file, it comes from the database.
+[[redirects]]
+  from = "/assets/images/uploads/*"
+  to = "/api/live/media/:splat"
+  status = 200
 
 # Project notes and the local Apache file are not part of the website.
 [[redirects]]

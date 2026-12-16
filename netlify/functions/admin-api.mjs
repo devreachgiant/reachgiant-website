@@ -364,7 +364,9 @@ function checkRedirects(rules) {
 
 function publishMode() {
   if (process.env.NETLIFY_DEV === 'true' || !process.env.AWS_LAMBDA_FUNCTION_NAME) return 'local'; // netlify dev on your computer
-  return process.env.NETLIFY_BUILD_HOOK ? 'netlify' : 'missing-hook';
+  // On Netlify a published change is shown by netlify/functions/live.mjs straight from the database, so no build is needed
+  // (and none is paid for). Set RG_REBUILD_ON_PUBLISH=1 together with NETLIFY_BUILD_HOOK to also start a full deploy on Publish.
+  return process.env.RG_REBUILD_ON_PUBLISH === '1' && process.env.NETLIFY_BUILD_HOOK ? 'netlify' : 'live';
 }
 /* which parts of the site a change needs rebuilt on your computer (on Netlify the whole site is built) */
 function scopeOf(c, slug) {
@@ -384,7 +386,10 @@ async function publish(by, what = '', only = '') {
     await C.logPublish(by, out.ok, note);
     return { ok: out.ok, mode, message: out.ok ? 'The website is updated.' : 'The update failed. ' + note, log: out.text.slice(-3000), pending: await C.pending() };
   }
-  if (mode === 'missing-hook') return { ok: false, mode, message: 'Publishing needs a Netlify build hook: add its address as NETLIFY_BUILD_HOOK in the Netlify environment variables.' };
+  if (mode === 'live') {
+    await C.logPublish(by, true, (what ? what + ' · ' : '') + 'Published, live without a deploy');
+    return { ok: true, mode, message: 'Published. The website shows it within about a minute, no deploy needed.', pending: await C.pending() };
+  }
   const r = await fetch(process.env.NETLIFY_BUILD_HOOK + '?trigger_title=' + encodeURIComponent('Admin panel: published by ' + by), { method: 'POST' });
   await C.logPublish(by, r.ok, (what ? what + ' · ' : '') + (r.ok ? 'Netlify build started' : 'Build hook answered ' + r.status));
   return { ok: r.ok, mode, message: r.ok ? 'Publishing… the website updates in about a minute.' : 'Netlify didn’t accept the build (' + r.status + ').', pending: await C.pending() };

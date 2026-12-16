@@ -390,7 +390,7 @@ async function dash() {
       <h2>${b.pending ? `<b>${b.pending}</b> saved change${b.pending > 1 ? 's' : ''} waiting` : 'Everything is published'}</h2>
       <p>${b.pending ? 'Some saved changes aren’t on the website yet (for example new copies). Press Publish to put them all live.' : 'The website shows everything that has been saved.'}</p>
       <p class="ap-muted">${b.lastPublish ? 'Last published ' + esc(ago(b.lastPublish.at)) + (b.lastPublish.by_user ? ' by ' + esc(b.lastPublish.by_user) : '') : 'Not published from the admin yet.'}
-      · ${b.publishMode === 'local' ? 'On this computer, Publish updates the site straight away.' : b.publishMode === 'netlify' ? 'On Netlify, the website updates about a minute after Publish.' : 'Publishing needs NETLIFY_BUILD_HOOK on Netlify.'}</p>
+      · ${b.publishMode === 'local' ? 'On this computer, Publish updates the site straight away.' : b.publishMode === 'netlify' ? 'On Netlify, Publish also starts a new deploy; the website updates about a minute after.' : 'On Netlify, Publish shows on the website within about a minute (no deploy needed).'}</p>
       <button type="button" class="ap-btn red" data-pub>${ico('up')}Publish now</button>
     </section>
     <section class="ap-card" data-in>
@@ -437,7 +437,7 @@ function savedToast(r, what) {
   const p = r && r.published;
   if (!p) return toast(what + ' saved.');
   if (!p.ok) return toast(what + ' saved, but the website didn’t update: ' + p.message, 'err', 9000);
-  toast(p.mode === 'local' ? what + ' saved and live on the website.' : what + ' saved. The website updates in about a minute.', 'ok', 5000);
+  toast(p.mode === 'local' ? what + ' saved and live on the website.' : what + ' saved and published. It shows on the website within about a minute.', 'ok', 5000);
 }
 
 /* ---------- Edit / Duplicate / Publish / Delete on every row ---------- */

@@ -129,4 +129,19 @@ export async function exportAll() {
   const media = await query('SELECT name, mime, alt, title, data FROM media');
   return { items, media };
 }
+
+/* ---------- for the live website (netlify/functions/live.mjs): only what has been published ---------- */
+export async function liveItems(collection) {
+  return (await query('SELECT slug, live_data FROM content_items WHERE collection = ? AND live_data IS NOT NULL', [collection]))
+    .map(r => ({ slug: r.slug, data: JSON.parse(r.live_data) }));
+}
+export async function liveItem(collection, slug) {
+  const [r] = await query('SELECT live_data FROM content_items WHERE collection = ? AND slug = ? AND live_data IS NOT NULL', [collection, slug]);
+  return r ? JSON.parse(r.live_data) : null;
+}
+export async function liveMediaMeta() {
+  const rows = await query("SELECT name, alt, title FROM media WHERE (alt IS NOT NULL AND alt <> '') OR (title IS NOT NULL AND title <> '')");
+  const m = {}; rows.forEach(r => { m[r.name] = { alt: r.alt || '', title: r.title || '' }; });
+  return m;
+}
 export { dialect };

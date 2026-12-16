@@ -433,3 +433,25 @@
 @media (max-width:380px){.bl-pgn,.bl-pgarr{min-width:34px;height:34px;padding:0 8px}}
 /* Tablets and phones: clear room between the banner button and the topic orbit */
 @media (max-width:900px){.hero .bl-vis{margin-top:28px}}
+
+/* ===== Article banner, v3: headline across the full width, details under it, one wide cover =====
+   A long title no longer gets squeezed into half a column. Order: breadcrumb, headline,
+   then the intro and the author side by side, then the cover picture across the page. */
+.ba-hgrid{display:block}
+.ba-hcopy{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);column-gap:clamp(32px,5vw,80px);align-items:start}
+.ba-hcopy>.ba-crumb,.ba-hcopy>.ba-h1{grid-column:1/-1}
+.ba-hero .ba-h1{max-width:1080px;line-height:1.05;letter-spacing:-.035em}
+.ba-hcopy>.ba-lead{grid-column:1;margin:clamp(22px,2.6vw,34px) 0 0;max-width:660px}
+.ba-hcopy>.ba-by{grid-column:2;margin:clamp(22px,2.6vw,34px) 0 0;padding:4px 0 4px clamp(20px,2.4vw,32px);border-top:0;border-left:1px solid rgba(255,255,255,.14);max-width:none}
+.ba-hcopy:not(:has(>.ba-lead))>.ba-by{grid-column:1;padding-left:0;border-left:0}
+.ba-hvis{margin-top:clamp(34px,4.4vw,60px);max-width:none}
+.ba-cover{aspect-ratio:21/9;max-height:520px}
+@media (max-width:1000px){
+  .ba-hcopy{grid-template-columns:minmax(0,1fr)}
+  .ba-hcopy>.ba-lead,.ba-hcopy>.ba-by{grid-column:1}
+  .ba-hcopy>.ba-by{margin-top:24px;padding:22px 0 0;border-left:0;border-top:1px solid rgba(255,255,255,.12)}
+  .ba-cover{aspect-ratio:16/9}
+}
+@media (max-width:640px){
+  .ba-cover{aspect-ratio:16/10}
+}

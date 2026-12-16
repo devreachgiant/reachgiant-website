@@ -74,7 +74,7 @@ if (vis && !reduce && matchMedia('(pointer:fine)').matches) {
   vis.addEventListener('pointermove', e => {
     const r = vis.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
     cover.style.transition = 'transform .2s ease-out';
-    cover.style.transform = `perspective(1200px) rotateX(${(-y * 4).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg)`;
+    cover.style.transform = `perspective(1200px) rotateX(${(-y * 2).toFixed(2)}deg) rotateY(${(x * 3).toFixed(2)}deg)`;
   });
   vis.addEventListener('pointerleave', () => { cover.style.transition = 'transform .8s cubic-bezier(.2,.8,.2,1)'; cover.style.transform = ''; });
 }

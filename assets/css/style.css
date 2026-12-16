@@ -636,3 +636,21 @@ html:has(#how) .cta{padding-block:56px 72px}
 html:has(#how) header.hero:has(>.marq)>.wrap.hero-grid{padding-bottom:calc(var(--hero-pb) + 40px)!important}
 html:has(#how) .band{--pad:56px}
 }
+
+/* ===== Home and About banner, 1620px and below: less empty space above and below the text =====
+   The turning logo area was 760px tall while the text is far shorter, so the text floated in the
+   middle of it. A shorter logo area plus lighter padding keeps the banner compact. */
+@media (min-width:901px) and (max-width:1620px){
+html:has(#how) .hero .stage{height:min(560px,42vw)}
+html:has(#how) header.hero:has(>.marq)>.wrap.hero-grid{padding-top:clamp(18px,2.2vw,34px)!important;padding-bottom:calc(var(--hero-pb) + 16px)!important}
+html:has(#how) header.hero .copy{padding-top:clamp(8px,1.2vw,18px);padding-bottom:calc(var(--ov) * .45)}
+}
+@media (max-width:900px){
+html:has(#how) header.hero:has(>.marq)>.wrap.hero-grid{padding-top:clamp(10px,2.4vw,22px)!important}
+html:has(#how) header.hero .copy{padding-top:clamp(4px,1.6vw,14px)}
+}
+/* About's text block is taller than Home's, so it gets a little more clearance */
+@media (min-width:901px) and (max-width:1620px){
+html:has(#mission) header.hero:has(>.marq)>.wrap.hero-grid{padding-top:clamp(40px,3.6vw,58px)!important}
+html:has(#mission) header.hero .copy{padding-bottom:calc(var(--ov) * 1.1)}
+}

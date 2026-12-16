@@ -502,3 +502,6 @@ header.ba-hero .wrap.ba-hgrid{padding-bottom:0!important}
 @media (max-width:640px){
   .ba-hero,.ba-band{--ba-ov:var(--ba-ovh,calc((100vw - 2 * clamp(20px,5vw,60px)) * .3125))}
 }
+
+/* article headline: use the whole banner width (no narrow column, no balancing that shortens the lines) */
+.ba-hero .ba-h1{max-width:none;width:100%;text-wrap:wrap}

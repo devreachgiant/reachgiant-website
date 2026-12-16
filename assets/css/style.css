@@ -622,3 +622,17 @@ header.hero.cs-hero .cs-cover{padding-bottom:0!important;margin-top:clamp(40px,5
 #reviews .revs{flex:1 1 100%;order:2;min-width:0}
 #reviews .head .revnav .rb{order:3;margin-top:22px}
 }
+
+/* Home and About on phones: tighter vertical rhythm. The gap under the 3D logo shrinks
+   and every section carries less empty space above and below its content. */
+@media (max-width:600px){
+html:has(#how) header.hero:has(>.marq)>.wrap.hero-grid{padding-bottom:calc(var(--hero-pb) + 14px)!important}
+html:has(#how) .band{--pad:44px}
+html:has(#how) .band .head{margin-bottom:28px}
+html:has(#how) .cta{padding-block:56px 72px}
+}
+/* Tablets: a smaller step of the same idea */
+@media (min-width:601px) and (max-width:900px){
+html:has(#how) header.hero:has(>.marq)>.wrap.hero-grid{padding-bottom:calc(var(--hero-pb) + 40px)!important}
+html:has(#how) .band{--pad:56px}
+}

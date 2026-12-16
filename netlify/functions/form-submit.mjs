@@ -39,7 +39,7 @@ export default async (req, context) => {
   // at most 5 messages in 10 minutes from one connection or one email address
   const since = new Date(now - 10 * 60e3).toISOString();
   const [c] = await query('SELECT COUNT(*) AS n FROM form_submissions WHERE created_at > ? AND (ip = ? OR email = ?)', [since, ip || '-', e.email]);
-  if (+(c && c.n) >= 5) return json({ error: 'You have sent several messages in a short time. Please wait a few minutes, or email team@reachgiant.com.' }, 429);
+  if (+(c && c.n) >= 5) return json({ error: 'You have sent several messages in a short time. Please wait a few minutes, or email big@reachgiant.com.' }, 429);
 
   const id = randomUUID();
   await query(`INSERT INTO form_submissions (id, created_at, form, name, email, company, budget, interests, message, page, ip, user_agent, status, mail_admin, mail_user)

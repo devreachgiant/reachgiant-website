@@ -54,8 +54,8 @@ export async function mailConfig() {
     : { host: process.env.SMTP_HOST || '', port: +(process.env.SMTP_PORT || 465), user: process.env.SMTP_USER || '', pass: process.env.SMTP_PASS || '', source: process.env.SMTP_HOST ? 'environment' : '' };
   const user = c.user;
   c.fromName = sv.fromName || 'ReachGiant';
-  c.fromEmail = sv.fromEmail || (fromAdmin ? '' : (/<([^>]+)>/.exec(process.env.MAIL_FROM || '') || [, ''])[1]) || user || 'team@reachgiant.com';
-  c.to = list(sv.to).length ? list(sv.to) : list(process.env.MAIL_TO).length ? list(process.env.MAIL_TO) : ['team@reachgiant.com'];
+  c.fromEmail = sv.fromEmail || (fromAdmin ? '' : (/<([^>]+)>/.exec(process.env.MAIL_FROM || '') || [, ''])[1]) || user || 'big@reachgiant.com';
+  c.to = list(sv.to).length ? list(sv.to) : list(process.env.MAIL_TO).length ? list(process.env.MAIL_TO) : ['big@reachgiant.com'];
   c.confirm = sv.confirm !== false;
   c.ready = !!(c.host && c.user && c.pass);
   return c;

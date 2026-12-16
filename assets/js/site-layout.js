@@ -29,7 +29,7 @@ const SITE = {
 
   footer: {
     tagline:  'Smart marketing for brands that want to stand out.',
-    email:    'team@reachgiant.com',
+    email:    'big@reachgiant.com',
     location: 'Based in California, United States',
     social: [
       ['YouTube', 'https://www.youtube.com/@ReachGiant'],

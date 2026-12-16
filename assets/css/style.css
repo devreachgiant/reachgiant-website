@@ -612,3 +612,13 @@ header.hero.cs-hero .cs-cover{padding-bottom:0!important;margin-top:clamp(40px,5
 /* Footer: three link columns on tablets, two on phones, and less empty room at the very bottom on phones */
 @media (min-width:601px) and (max-width:900px){.fcols{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media (max-width:600px){.site-foot{padding-bottom:28px!important}}
+
+/* Phones: the review arrows sit under the cards, centred, so they are next to what they move */
+@media (max-width:600px){
+#reviews .wrap{display:flex;flex-wrap:wrap;justify-content:center;column-gap:12px}
+#reviews .head,#reviews .head .revnav{display:contents}
+#reviews .head h2{flex:1 1 100%;margin-bottom:20px}
+#reviews .head .revnav .more{flex:1 1 100%;order:1;margin:0 0 clamp(32px,8vw,44px)}
+#reviews .revs{flex:1 1 100%;order:2;min-width:0}
+#reviews .head .revnav .rb{order:3;margin-top:22px}
+}

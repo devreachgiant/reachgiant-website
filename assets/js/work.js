@@ -16,17 +16,17 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const IMG='assets/images/our-work/';
 const PROJECTS=[
 {name:'Spotify',who:'Music streaming',tags:['Branding','Art direction'],img:'spotify/spotify-1.png',title:'Brand direction for music streaming',
- quote:'Design exploration for Spotify’s early brand direction, testing how color, layout and form could capture the energy of music and human connection.',url:'our-work/case-detail---spotify'},
+ quote:'Design exploration for Spotify’s early brand direction, testing how color, layout and form could capture the energy of music and human connection.',url:'case-detail---spotify'},
 {name:'Bulgari',who:'Luxury jewelry',tags:['Web design','Branding'],img:'bulgari/bulgari-1.png',title:'A digital experience for Italian luxury',
- quote:'Design work for Bulgari’s digital experience, made to reflect the brand’s heritage of Italian luxury and craftsmanship, with a shopping journey that mirrors the in-store experience.',url:'our-work/case-detail--bulgari'},
+ quote:'Design work for Bulgari’s digital experience, made to reflect the brand’s heritage of Italian luxury and craftsmanship, with a shopping journey that mirrors the in-store experience.',url:'case-detail--bulgari'},
 {name:'Porsche',who:'Automotive',tags:['UX UI','Web design'],img:'porsche/porsche-1.png',title:'A sleek, user-centered configurator',
- quote:'Design work for Porsche, focused on a sleek, user-centered configurator that combines precision and simplicity.',url:'our-work/case-detail-porsche'},
+ quote:'Design work for Porsche, focused on a sleek, user-centered configurator that combines precision and simplicity.',url:'case-detail-porsche'},
 {name:'Wonderpark',who:'Outdoor and family adventure',tags:['Branding','Web development'],img:'wonderpark/wonderpark-1.jpg',title:'Brand and website for family adventure',
- quote:'Brand and responsive website for Wonderpark, helping families explore America’s National Parks through illustrated storybooks and park-inspired gear.',url:'our-work/case-detail-wonderpark'},
+ quote:'Brand and responsive website for Wonderpark, helping families explore America’s National Parks through illustrated storybooks and park-inspired gear.',url:'case-detail-wonderpark'},
 {name:'WizMoving',who:'Moving services',tags:['Branding','Web design'],img:'wizmoving/wizmoving-1.png',title:'Logo, brand and website for a moving company',
- quote:'We developed a new logo, branding and website for WizMoving, focused on clarity, trust and modern simplicity.',url:'our-work/case-detail--wizmoving'},
+ quote:'We developed a new logo, branding and website for WizMoving, focused on clarity, trust and modern simplicity.',url:'case-detail--wizmoving'},
 {name:'ReachGiant',who:'Our own brand',tags:['Logo design','Web design'],img:'reachgiant/reachgiant-1.png',title:'How we built our own brand',
- quote:'We built the new ReachGiant brand from the ground up, from concept and logo design to a full website and visual system.',url:'our-work/case-detail--reachgiant'}
+ quote:'We built the new ReachGiant brand from the ground up, from concept and logo design to a full website and visual system.',url:'case-detail--reachgiant'}
 ];
 const FIRST=99;/* cards shown before "Show all" */
 const cover=(p,i)=>`<div class="cov cov-img" aria-hidden="true"><img src="${IMG+p.img}" alt="" loading="lazy" decoding="async"><div class="svc">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div><svg class="mk" viewBox="522 320 184 156"><use href="#rmark"/></svg></div>`;

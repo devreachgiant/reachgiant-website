@@ -901,7 +901,7 @@ async function pickAndUpload() { const r = await pickMedia(); return r ? r.path 
    PAGES LIST
    ===================================================================== */
 const GROUPS = { 'Main pages': { nav: 'pages', hash: '#/pages' }, 'Service pages': { nav: 'svc', hash: '#/pages/service' }, 'Industry pages': { nav: 'ind', hash: '#/pages/industry' }, 'Location pages': { nav: 'loc', hash: '#/pages/location' }, 'Case studies': { nav: 'work', hash: '#/pages/work' } };
-function groupOf(slug) { const g = /^services\//.test(slug) ? 'Service pages' : /^industries\//.test(slug) ? 'Industry pages' : /^locations\//.test(slug) ? 'Location pages' : /^our-work\//.test(slug) ? 'Case studies' : 'Main pages'; return { name: g, ...GROUPS[g] }; }
+function groupOf(slug) { const g = /^services\//.test(slug) ? 'Service pages' : /^industries\//.test(slug) ? 'Industry pages' : /^locations\//.test(slug) ? 'Location pages' : /^case-detail-/.test(slug) ? 'Case studies' : 'Main pages'; return { name: g, ...GROUPS[g] }; }
 async function pageList(group) {
   crumbs([[group]]);
   const [, saved] = await Promise.all([loadIndex(), loadPages()]);

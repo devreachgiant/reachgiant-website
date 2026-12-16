@@ -42,7 +42,7 @@ const SITE = {
         ['Our story', 'about-us'],
         ['Testimonials', 'review'],
         ['Location', 'locations'],
-        ['Industry', 'industries'],
+        ['Industry', 'industry'],
       ]],
       ['Our services', [
         ['SEO and AI search', 'services/seo'],

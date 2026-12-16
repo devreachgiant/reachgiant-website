@@ -55,22 +55,41 @@
   status = 404
   force = true
 
-# Industries: /industries is the hub page; /industries/<name> are the single pages.
+# Industry: /industry is the hub page (industry.html); /industries/<name> are the single pages.
+# The earlier /industries hub address forwards to /industry.
+[[redirects]]
+  from = "/industry.html"
+  to = "/industry"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/industry"
+  to = "/industry.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/industry/"
+  to = "/industry"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/industries.html"
-  to = "/industries"
+  to = "/industry"
   status = 301
   force = true
 
 [[redirects]]
   from = "/industries"
-  to = "/industries.html"
-  status = 200
+  to = "/industry"
+  status = 301
   force = true
 
 [[redirects]]
   from = "/industries/"
-  to = "/industries"
+  to = "/industry"
   status = 301
   force = true
 
@@ -1880,9 +1899,9 @@
   status = 301
   force = true
 
-# The Work page is /our-work (our-work.html); its case studies live in the our-work folder at
-# /our-work/<name>. The old /work address and the previous site's top-level /case-detail-...
-# addresses forward here.
+# The Work page is /our-work (our-work.html). Its case studies are top-level pages
+# (/case-detail-...), as on the previous site; the old /our-work/<name> addresses forward to them.
+# The old /work address forwards to /our-work.
 
 [[redirects]]
   from = "/our-work"
@@ -1915,73 +1934,145 @@
   force = true
 
 [[redirects]]
-  from = "/our-work/case-detail---spotify.html"
-  to = "/our-work/case-detail---spotify"
+  from = "/case-detail---spotify.html"
+  to = "/case-detail---spotify"
   status = 301
   force = true
 
 [[redirects]]
   from = "/case-detail---spotify"
-  to = "/our-work/case-detail---spotify"
+  to = "/case-detail---spotify.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/our-work/case-detail---spotify.html"
+  to = "/case-detail---spotify"
   status = 301
   force = true
 
 [[redirects]]
-  from = "/our-work/case-detail--bulgari.html"
-  to = "/our-work/case-detail--bulgari"
+  from = "/our-work/case-detail---spotify"
+  to = "/case-detail---spotify"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/case-detail--bulgari.html"
+  to = "/case-detail--bulgari"
   status = 301
   force = true
 
 [[redirects]]
   from = "/case-detail--bulgari"
-  to = "/our-work/case-detail--bulgari"
+  to = "/case-detail--bulgari.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/our-work/case-detail--bulgari.html"
+  to = "/case-detail--bulgari"
   status = 301
   force = true
 
 [[redirects]]
-  from = "/our-work/case-detail--reachgiant.html"
-  to = "/our-work/case-detail--reachgiant"
+  from = "/our-work/case-detail--bulgari"
+  to = "/case-detail--bulgari"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/case-detail--reachgiant.html"
+  to = "/case-detail--reachgiant"
   status = 301
   force = true
 
 [[redirects]]
   from = "/case-detail--reachgiant"
-  to = "/our-work/case-detail--reachgiant"
+  to = "/case-detail--reachgiant.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/our-work/case-detail--reachgiant.html"
+  to = "/case-detail--reachgiant"
   status = 301
   force = true
 
 [[redirects]]
-  from = "/our-work/case-detail--wizmoving.html"
-  to = "/our-work/case-detail--wizmoving"
+  from = "/our-work/case-detail--reachgiant"
+  to = "/case-detail--reachgiant"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/case-detail--wizmoving.html"
+  to = "/case-detail--wizmoving"
   status = 301
   force = true
 
 [[redirects]]
   from = "/case-detail--wizmoving"
-  to = "/our-work/case-detail--wizmoving"
+  to = "/case-detail--wizmoving.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/our-work/case-detail--wizmoving.html"
+  to = "/case-detail--wizmoving"
   status = 301
   force = true
 
 [[redirects]]
-  from = "/our-work/case-detail-porsche.html"
-  to = "/our-work/case-detail-porsche"
+  from = "/our-work/case-detail--wizmoving"
+  to = "/case-detail--wizmoving"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/case-detail-porsche.html"
+  to = "/case-detail-porsche"
   status = 301
   force = true
 
 [[redirects]]
   from = "/case-detail-porsche"
-  to = "/our-work/case-detail-porsche"
+  to = "/case-detail-porsche.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/our-work/case-detail-porsche.html"
+  to = "/case-detail-porsche"
   status = 301
   force = true
 
 [[redirects]]
-  from = "/our-work/case-detail-wonderpark.html"
-  to = "/our-work/case-detail-wonderpark"
+  from = "/our-work/case-detail-porsche"
+  to = "/case-detail-porsche"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/case-detail-wonderpark.html"
+  to = "/case-detail-wonderpark"
   status = 301
   force = true
 
 [[redirects]]
   from = "/case-detail-wonderpark"
-  to = "/our-work/case-detail-wonderpark"
+  to = "/case-detail-wonderpark.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/our-work/case-detail-wonderpark.html"
+  to = "/case-detail-wonderpark"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/our-work/case-detail-wonderpark"
+  to = "/case-detail-wonderpark"
   status = 301
   force = true

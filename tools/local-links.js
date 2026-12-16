@@ -23,7 +23,7 @@ const ALIAS = {
   'reviews': 'review',
   'about': 'about-us',
   'work': 'our-work',
-  'industry': 'industries',
+  'industry': 'industry',
   'journal': 'blog'
 };
 

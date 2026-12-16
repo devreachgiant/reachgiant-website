@@ -445,8 +445,8 @@ function buildPageIndex() {
     list.push({ file: f, slug: f.replace(/\.html$/, ''), title: unesc(t), group, ...(MOVED[f] ? { path: MOVED[f].replace(/\.html$/, '') } : {}) });
   };
   const movedTo = new Set(Object.values(MOVED));
-  fs.readdirSync(ROOT).filter(f => f.endsWith('.html') && !f.startsWith('_') && !movedTo.has(f)).sort().forEach(f => add(f, 'Main pages'));
-  const GROUP = { services: 'Service pages', industries: 'Industry pages', locations: 'Location pages', 'our-work': 'Case studies' };
+  fs.readdirSync(ROOT).filter(f => f.endsWith('.html') && !f.startsWith('_') && !movedTo.has(f)).sort().forEach(f => add(f, /^case-detail-/.test(f) ? 'Case studies' : 'Main pages'));
+  const GROUP = { services: 'Service pages', industries: 'Industry pages', locations: 'Location pages' };
   Object.keys(GROUP).forEach(d => {
     if (fs.existsSync(rel(d))) fs.readdirSync(rel(d)).filter(f => f.endsWith('.html') && !movedTo.has(d + '/' + f)).sort().forEach(f => add(d + '/' + f, GROUP[d]));
   });

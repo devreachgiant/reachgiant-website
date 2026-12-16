@@ -1,4 +1,4 @@
-/* Industries (industries.html): tiles that rise as they scroll in, the detail sheet each tile opens, and the typing search card in the hero */
+/* Industries (industry.html): tiles that rise as they scroll in, the detail sheet each tile opens, and the typing search card in the hero */
 (function(){
 var grid=document.getElementById('cgs'),reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var tiles=[].slice.call(grid.querySelectorAll('.ic'));

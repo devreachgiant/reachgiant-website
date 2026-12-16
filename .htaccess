@@ -6,7 +6,7 @@ DirectoryIndex index.html
 # Don't list folder contents (e.g. /assets/) in the browser
 Options -Indexes
 
-# Needed so /industries and /locations (pages) are not redirected to their folders
+# Needed so /industry and /locations (pages) are not redirected to their folders
 DirectorySlash Off
 
 # Correct file types
@@ -38,16 +38,19 @@ AddCharset utf-8 .html .css .js
   RewriteCond %{THE_REQUEST} \s(/[^\s?]*)\.html[\s?]
   RewriteRule ^ %1 [R=301,L,QSA]
 
-  # /industries, /locations and /services are hub pages (industries.html, locations.html, services.html);
-  # /industries/<name>, /locations/<name> and /services/<name> are the single pages in those folders. A trailing / is sent to the hub.
-  RewriteCond %{THE_REQUEST} \s(/[^\s?]*(?:industries|locations|services|blog))/[\s?]
+  # /industry, /locations and /services are hub pages (industry.html, locations.html, services.html);
+  # /industries/<name>, /locations/<name> and /services/<name> are the single pages in those folders.
+  # A trailing / is sent to the hub; the earlier /industries hub address forwards to /industry.
+  RewriteCond %{THE_REQUEST} \s(/[^\s?]*/)industries/?[\s?]
+  RewriteRule ^ %1industry [R=301,L]
+  RewriteCond %{THE_REQUEST} \s(/[^\s?]*(?:industry|locations|services|blog))/[\s?]
   RewriteRule ^ %1 [R=301,L,QSA]
-  RewriteRule ^industries$ industries.html [L]
+  RewriteRule ^industry$ industry.html [L]
   RewriteRule ^locations$ locations.html [L]
   RewriteRule ^services$ services.html [L]
   RewriteRule ^blog$ blog.html [L]
   # The Work page is /our-work (our-work.html); the old /work address forwards there, a trailing / is dropped,
-  # and old top-level /case-detail-... addresses forward to /our-work/<name>
+  # The case studies are top-level pages (/case-detail-...); the old /our-work/<name> addresses forward to them
   RewriteCond %{THE_REQUEST} \s(/[^\s?]*/)(?:work|work\.html|work/|our-work/)[\s?]
   RewriteRule ^ %1our-work [R=301,L]
   RewriteRule ^our-work$ our-work.html [L]
@@ -57,8 +60,8 @@ AddCharset utf-8 .html .css .js
   # The About page is /about-us (about-us.html); the old /about address forwards there
   RewriteCond %{THE_REQUEST} \s(/[^\s?]*/)(?:about|about\.html|about/)[\s?]
   RewriteRule ^ %1about-us [R=301,L]
-  RewriteCond %{THE_REQUEST} \s(/[^\s?]*/)(case-detail-[a-z0-9-]+)[\s?]
-  RewriteRule ^case-detail-[a-z0-9-]+$ %1our-work/%2 [R=301,L]
+  RewriteCond %{THE_REQUEST} \s(/[^\s?]*/)our-work/(case-detail-[a-z0-9-]+)[\s?]
+  RewriteRule ^ %1%2 [R=301,L]
   # Blog articles are at /blog-post/<name> (as on the old site): /blog/<name> and /blog-post go there.
   RewriteCond %{THE_REQUEST} \s(/[^\s?]*/)blog/([a-z0-9-]+)[\s?]
   RewriteRule ^ %1blog-post/%2 [R=301,L]

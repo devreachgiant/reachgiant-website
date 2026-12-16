@@ -478,3 +478,19 @@ header.ba-hero .wrap.ba-hgrid{padding-bottom:0!important}
   .ba-cover{aspect-ratio:16/10}
   .ba-by small{flex-wrap:wrap;white-space:normal}
 }
+
+/* ===== Article banner, v5: cover centred, even frame, equal space above and below ===== */
+.ba-hero{--ba-gap:clamp(44px,5vw,72px)}
+.ba-hvis{padding:0;margin-top:var(--ba-gap);margin-inline:auto;width:100%}
+.ba-hvis::before{inset:-12px;left:-12px;right:-12px;top:-12px;bottom:-12px;border-radius:calc(var(--r2,24px) + 12px)}
+.ba-band{padding-top:calc(var(--ba-gap,clamp(44px,5vw,72px)) + var(--ba-ov))}
+@media (max-width:640px){
+  .ba-hvis::before{inset:-8px;left:-8px;right:-8px;top:-8px;bottom:-8px;border-radius:calc(var(--r2,24px) + 8px)}
+}
+/* keep the glow from adding sideways scroll while the cover can still reach down into the article */
+.ba-hero{overflow-x:clip;overflow-y:visible}
+/* very narrow phones: role above the date, no dangling dot */
+@media (max-width:380px){
+  .ba-by small{flex-direction:column;align-items:flex-start;gap:2px}
+  .ba-by small i{display:none}
+}

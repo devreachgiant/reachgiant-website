@@ -455,3 +455,26 @@
 @media (max-width:640px){
   .ba-cover{aspect-ratio:16/10}
 }
+
+/* ===== Article banner, v4: author card, whole cover picture, cover overlaps the article ===== */
+.ba-hero{--ba-ov:clamp(56px,7vw,104px);overflow:visible;z-index:3;padding-bottom:0}
+.ba-glow{overflow:hidden}
+header.ba-hero .wrap.ba-hgrid{padding-bottom:0!important}
+/* the author as a compact card, never wrapping */
+.ba-hcopy{grid-template-columns:minmax(0,1fr) auto}
+.ba-hcopy>.ba-by{grid-column:2;align-self:center;gap:16px;padding:12px 26px 12px 12px;border:1px solid rgba(255,255,255,.13);border-radius:22px;background:rgba(255,255,255,.05);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.ba-hcopy:not(:has(>.ba-lead))>.ba-by{grid-column:1;padding:12px 26px 12px 12px;border:1px solid rgba(255,255,255,.13)}
+.ba-by .ba-mav{width:54px;height:54px}
+.ba-by small{flex-wrap:nowrap;white-space:nowrap}
+/* the whole picture (no crop), reaching down into the article section */
+.ba-cover{aspect-ratio:16/9;max-height:none}
+.ba-hvis{margin-bottom:calc(-1 * var(--ba-ov))}
+.ba-band{--ba-ov:clamp(56px,7vw,104px);padding-top:calc(clamp(56px,7vw,96px) + var(--ba-ov) - 24px)}
+@media (max-width:1000px){
+  .ba-hcopy{grid-template-columns:minmax(0,1fr)}
+  .ba-hcopy>.ba-by,.ba-hcopy:not(:has(>.ba-lead))>.ba-by{grid-column:1;justify-self:start;margin-top:22px;padding:12px 24px 12px 12px;border:1px solid rgba(255,255,255,.13)}
+}
+@media (max-width:640px){
+  .ba-cover{aspect-ratio:16/10}
+  .ba-by small{flex-wrap:wrap;white-space:normal}
+}

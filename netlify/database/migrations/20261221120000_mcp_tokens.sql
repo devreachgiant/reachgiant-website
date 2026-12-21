@@ -1,0 +1,2 @@
+-- Access tokens for the MCP endpoint (/mcp). Only a SHA-256 hash of each token is stored; the token itself is shown once, when it is created.
+CREATE TABLE IF NOT EXISTS mcp_tokens (id TEXT PRIMARY KEY, name TEXT NOT NULL DEFAULT '', prefix TEXT NOT NULL DEFAULT '', token_hash TEXT NOT NULL UNIQUE, user_email TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT '', created_by TEXT NOT NULL DEFAULT '', last_used TEXT NOT NULL DEFAULT '');

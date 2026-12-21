@@ -11,6 +11,10 @@
    GET    /api/cms/users               accounts              POST { action: add|password|active|role|delete, ... }
    POST   /api/cms/profile             change your own name, email, photo or password
    GET    /api/cms/forms               contact form messages  POST { action: status|delete, ids, status }
+   GET    /api/cms/mcp                 MCP screen: address, access tokens, tools   POST { action: create|revoke, name | id }   (admins, logged in only)
+
+   Besides the login cookie, a request may carry "Authorization: Bearer rgmcp_..." (an MCP access token, see netlify/functions/mcp.mjs).
+   It then acts as the account that made the token, with that account's role. Tokens cannot reach accounts, profile, email settings or tokens.
 
    Roles (checked here on every request, read fresh from the database):
      admin   everything, including accounts, the menu and footer, and redirects
@@ -18,6 +22,8 @@
      author  blog posts and pictures only; saves wait for an admin or editor to publish, no deleting */
 import { readSession, json, hashPassword, checkPassword, makeSession, cookie, HOURS } from '../lib/auth.mjs';
 import { query, yes, dialect } from '../lib/db.mjs';
+import { bearer, checkToken, createToken, listTokens, revokeToken, moveTokens } from '../lib/tokens.mjs';
+import { TOOLS, publicOrigin } from '../lib/mcp-tools.mjs';
 import * as C from '../lib/content.mjs';
 import { mailConfig, readSaved, saveSettings, seal, send, testMail } from '../lib/mail.mjs';
 
@@ -33,16 +39,22 @@ async function roleOf(uid) {
 
 export default async (req) => {
   let s;
-  try { s = readSession(req); } catch (e) { return json({ error: e.message }, 500); }
+  try {
+    s = readSession(req);
+    if (!s && bearer(req)) s = await checkToken(bearer(req)); // an MCP access token: acts as the account that made it
+  } catch (e) { return json({ error: e.message }, 500); }
   if (!s) return json({ error: 'Please log in again.' }, 401);
   const u = new URL(req.url);
   const route = u.pathname.replace(/^\/api\/cms\/?/, '').replace(/\/+$/, '');
   const q = k => (u.searchParams.get(k) || '').trim();
-  const by = s.name || s.email;
+  const viaToken = s.via === 'token';
+  const by = (s.name || s.email) + (viaToken ? ' (MCP: ' + s.tokenName + ')' : '');
   try {
     const role = await roleOf(s.uid);
     if (!role) return json({ error: 'Please log in again.' }, 401);
     const isAdmin = role === 'admin', isAuthor = role === 'author';
+    // accounts, passwords, email settings and tokens need a "full access" MCP token (and an admin account behind it)
+    if (viaToken && s.scope !== 'full' && ['users', 'profile', 'mail-settings', 'mcp'].includes(route)) return deny('This token has content access only. Make a full-access token on the MCP screen to manage accounts, email settings and tokens.');
     /* ---------- start ---------- */
     if (route === 'bootstrap') {
       const [me] = await query('SELECT id, email, name, active, avatar FROM admin_users WHERE id = ?', [s.uid]);
@@ -255,6 +267,25 @@ export default async (req) => {
       return json(await publish(by));
     }
 
+    /* ---------- MCP screen: address, access tokens, tools ---------- */
+    if (route === 'mcp') {
+      if (!isAdmin) return deny('Only admins can manage MCP access.');
+      if (req.method === 'GET') {
+        return json({ url: publicOrigin(req) + '/mcp', tokens: await listTokens(), me: s.email,
+          tools: TOOLS.map(t => ({ name: t.name, description: t.description, write: !!t.write, scope: t.scope || 'content' })) });
+      }
+      const b = await req.json().catch(() => ({}));
+      if (b.action === 'create') {
+        const name = String(b.name || '').trim();
+        if (!name) return json({ error: 'Give the token a name, for example the app that will use it.' }, 400);
+        if ((await listTokens()).length >= 50) return json({ error: 'There are 50 tokens already. Revoke some you no longer use.' }, 400);
+        const t = await createToken(s.email, name, by, b.scope === 'content' ? 'content' : 'full');
+        return json({ ok: true, id: t.id, token: t.token, scope: b.scope === 'content' ? 'content' : 'full' });
+      }
+      if (b.action === 'revoke') { await revokeToken(b.id); return json({ ok: true }); }
+      return json({ error: 'Unknown action' }, 400);
+    }
+
     /* ---------- accounts ---------- */
     /* ---------- your own account ---------- */
     if (route === 'profile' && req.method === 'POST') {
@@ -274,6 +305,7 @@ export default async (req) => {
       if (email !== me.email) { const [x] = await query('SELECT id FROM admin_users WHERE email = ?', [email]); if (x) return json({ error: 'That email already has an account.' }, 409); }
       await query('UPDATE admin_users SET name = ?, email = ?, avatar = ?' + (newPw ? ', password_hash = ?' : '') + ' WHERE id = ?',
         newPw ? [name, email, avatar, hashPassword(newPw), me.id] : [name, email, avatar, me.id]);
+      if (email !== me.email) await moveTokens(me.email, email); // its MCP tokens follow the new email
       // the login cookie carries the name and email, so give a fresh one
       return json({ ok: true, me: { name, email, avatar } }, 200, { 'Set-Cookie': cookie(req, makeSession({ id: me.id, email, name }), HOURS * 3600) });
     }
@@ -308,6 +340,7 @@ export default async (req) => {
         if (!t) return json({ error: 'That account no longer exists.' }, 404);
         if ((t.role || 'admin') === 'admin') { const left = await query("SELECT email FROM admin_users WHERE role = 'admin' AND email <> ?", [email]); if (!left.length) return json({ error: 'Keep at least one admin.' }, 400); }
         await query('DELETE FROM admin_users WHERE email = ?', [email]); // their login stops working on the next click
+        await moveTokens(email, null);
         return json({ ok: true });
       }
       if (b.action === 'active') {

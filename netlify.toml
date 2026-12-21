@@ -13,10 +13,16 @@
   # the panel imports the website content from these files the first time it opens
   included_files = ["content/**", "tools/templates/**", "blog-post/**", "404.html", "netlify.toml"]
 
+# On your computer the functions read these files from the project folder, so they are not copied into the bundle.
+# (Publishing rewrites hundreds of them; with them in the bundle netlify dev rebuilt it mid-request and the panel showed error 500.)
+[context.dev.functions]
+  included_files = []
+
 # "netlify dev" on your computer: serves this folder with the functions at http://localhost:8888
 [dev]
   publish = "."
   port = 8888
+  staticServerPort = 3997
   framework = "#static"
   autoLaunch = false
 

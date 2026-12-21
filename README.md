@@ -30,7 +30,7 @@ Log in at **/rg-admin** with an email and password. On your computer: run `netli
 **Save** stores a change in the database. **Publish** (top right, with the number of waiting changes) puts saved changes on the website:
 
 - on your computer it runs `node tools/build.js` straight away;
-- on Netlify it calls the build hook (`NETLIFY_BUILD_HOOK`), and the site updates about a minute later.
+- on Netlify it does **not** start a build, so it costs no Netlify build credits: the published change is stored in the database and `netlify/functions/live.mjs` serves it (menu and footer, blog list and articles, page text, redirects, pictures), showing on the website within about a minute (short CDN cache). Only a `git push` starts a Netlify build.
 
 ### How it works
 
@@ -55,11 +55,23 @@ On your computer in `.env` (copy `.env.example`); on Netlify under Project confi
 | Name | What |
 |---|---|
 | `ADMIN_SESSION_SECRET` | any random text, 32+ characters; signs the login cookie |
-| `NETLIFY_BUILD_HOOK` | Netlify only: the build hook address (Build & deploy → Build hooks) that Publish calls |
+| `RG_REBUILD_ON_PUBLISH` + `NETLIFY_BUILD_HOOK` | optional, leave both out to keep Publish free of builds. Only if you set `RG_REBUILD_ON_PUBLISH=1` **and** a build hook address, Publish also starts a full Netlify deploy |
 | `NETLIFY_DB_URL` | set by Netlify itself for Netlify Database; leave it out on your computer |
 | `DATABASE_URL` | optional: a Postgres address that the code uses instead (only for tools such as `tools/copy-to-netlify.mjs`) |
 
 Accounts from the command line: `node tools/admin-user.mjs add name@reachgiant.com "Name"` (asks for a password), and `password`, `disable`, `enable`, `list`. Add `--sql` to print the SQL for Netlify Database instead of changing the local database. Accounts can also be managed in the panel under **Accounts**.
+
+## MCP: let an AI app work on the website
+
+The admin panel has an **MCP** screen (admins only). The website answers MCP requests at `/mcp`, so an AI app such as Claude Code or Claude Desktop can read and edit blog posts, pages, the menu and footer, redirects, pictures and form messages, with the same rules, roles and publishing as the admin panel (and no Netlify build credits on Publish).
+
+1. Open **MCP** in the admin panel and create a token. It is shown once; only a hash is stored (table `mcp_tokens`).
+2. Paste it into the app. The screen shows ready-made commands, for example `claude mcp add --transport http reachgiant https://your-domain/mcp --header "Authorization: Bearer <token>"`.
+3. A token acts as the admin who made it. Choose its access when you create it: **Full access** (everything in the admin panel, including accounts and passwords, email settings and other tokens) or **Content only** (no accounts, passwords, email settings or tokens). Revoke a token on the same screen.
+
+The MCP address is taken from the domain the request came on, so it follows a domain change by itself (set `MCP_PUBLIC_URL` only if a proxy hides the real domain). Apps already connected keep the old address in their own settings and need it changed once; tokens stay valid.
+
+Files: `netlify/functions/mcp.mjs` (protocol), `netlify/lib/mcp-tools.mjs` (the tools; they call the admin API, nothing else), `netlify/lib/tokens.mjs`. On Netlify the new table comes from `netlify/database/migrations/20261221120000_mcp_tokens.sql`.
 
 ## Folder structure
 

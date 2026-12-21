@@ -25,7 +25,12 @@ const { orderPosts, listEntry, renderArticle, topicOf, topicName, esc, nice, day
 const depthOf = f => f.replace(/\\/g, '/').split('/').length - 1;
 const rel = (...p) => path.join(ROOT, ...p);
 const read = f => fs.readFileSync(f, 'utf8');
-const write = (f, s) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s); };
+// Only touches a file whose text really changed: a build then leaves unchanged pages alone (fast, and nothing else
+// that watches the folder, like netlify dev or git, sees hundreds of "changed" files).
+const write = (f, s) => {
+  try { if (fs.readFileSync(f, 'utf8') === s) return; } catch (e) {}
+  fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s);
+};
 const warnings = [];
 const warn = m => { warnings.push(m); console.warn('  ! ' + m); };
 
@@ -96,6 +101,11 @@ function buildSite() {
   const L = l => `[${q(l.text)}, ${q(l.href)}]`;
   const list = (a, ind) => (a || []).filter(l => l && l.text && l.href).map(l => ind + L(l) + ',').join('\n');
   const ft = s.footer || {};
+  const js = rel('assets/js/site-layout.js');
+  const src = read(js);
+  // The mega menu panels are written in site-layout.js and are not part of the admin's saved menu settings:
+  // carry them over, so publishing never deletes them.
+  const mega = (/\n  \/\/ Mega menu panels[\s\S]*?\n  mega: \{[\s\S]*?\n  \},\r?\n/.exec(src) || [''])[0];
   const block = `const SITE = {
 
   // Header menu (desktop) and the ☰ phone menu, in this order
@@ -106,6 +116,10 @@ ${list(s.menu, '    ')}
   // Red button in the header (also the last item of the phone menu).
   // Calendly links open the booking popup instead of a new tab.
   cta: ${L(s.cta || { text: 'Book a free strategy call', href: 'https://calendly.com/reach-giant/discovery' })},
+${mega}
+
+  // Custom code from Menu & footer > Custom code: head = meta tags / scripts for <head>, footer = scripts for the end of <body>
+  code: { head: ${q((s.code || {}).head)}, footer: ${q((s.code || {}).footer)} },
 
   footer: {
     tagline:  ${q(ft.tagline)},
@@ -126,8 +140,6 @@ ${list(ft.legal, '      ')}
     ],
   },
 };`;
-  const js = rel('assets/js/site-layout.js');
-  const src = read(js);
   const out = src.replace(/const SITE = \{[\s\S]*?\n\};/, () => block);
   if (out === src) { console.log('Menu and footer: no change'); return; }
   write(js, out); console.log('Menu and footer: updated');
@@ -321,10 +333,10 @@ async function pullFromDatabase() {
   if (!pg) process.env.ADMIN_DB_FILE = local;
   const { pathToFileURL } = require('url');
   const C = await import(pathToFileURL(rel('netlify', 'lib', 'content.mjs')).href);
-  const { items, media } = await C.exportAll();
-  // close the database connection so the build can finish
-  await (await import(pathToFileURL(rel('netlify', 'lib', 'db.mjs')).href)).closeDb();
-  if (!items.length) { console.log('Content: the admin database is empty, using the content/ folder'); return; }
+  const { items, media } = await C.exportAll({ withData: false });
+  // the database connection must be closed before the build can finish
+  const closeDb = async () => (await import(pathToFileURL(rel('netlify', 'lib', 'db.mjs')).href)).closeDb();
+  if (!items.length) { await closeDb(); console.log('Content: the admin database is empty, using the content/ folder'); return; }
   const fileFor = it => it.collection === 'blog' ? rel('content', 'blog', it.slug + '.json')
     : it.collection === 'pages' ? rel('content', 'pages', it.slug.replace(/\//g, '__') + '.json')
     : rel('content', 'settings', it.slug + '.json');
@@ -341,13 +353,19 @@ async function pullFromDatabase() {
   const meta = {}; media.forEach(m => { if (m.alt || m.title) meta[m.name] = { alt: m.alt || '', title: m.title || '' }; });
   const mf = rel('content', 'settings', 'media.json'), ms = JSON.stringify(meta, null, 2) + '\n';
   if (!fs.existsSync(mf) || read(mf) !== ms) { fs.mkdirSync(path.dirname(mf), { recursive: true }); write(mf, ms); }
-  media.forEach(m => {
-    const f = rel('assets', 'images', 'uploads', m.name), buf = Buffer.from(m.data, 'base64');
-    if (!fs.existsSync(f) || fs.statSync(f).size !== buf.length) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, buf); }
-  });
+  // pictures: only the ones missing from the uploads folder, or with another size, are read from the database
+  let wrote = 0;
+  for (const m of media) {
+    const f = rel('assets', 'images', 'uploads', m.name);
+    if (fs.existsSync(f) && Math.abs(fs.statSync(f).size - m.size) <= 2) continue;   // size is stored rounded (base64)
+    const full = await C.getMedia(m.name); if (!full) continue;
+    const buf = Buffer.from(full.data, 'base64');
+    if (!fs.existsSync(f) || fs.statSync(f).size !== buf.length) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, buf); wrote++; }
+  }
   // a picture deleted or renamed in the admin leaves the uploads folder too
   const upDir = rel('assets', 'images', 'uploads'), inDb = new Set(media.map(m => m.name));
   if (media.length && fs.existsSync(upDir)) fs.readdirSync(upDir).forEach(f => { if (!inDb.has(f) && fs.statSync(path.join(upDir, f)).isFile()) fs.unlinkSync(path.join(upDir, f)); });
+  await closeDb();
   console.log(`Content: from the admin database (${items.length} items, ${media.length} pictures)`);
 }
 
@@ -375,13 +393,55 @@ function buildPageIndex() {
 /* BUILD_ONLY=blog,site,redirects,pages (comma list) rebuilds only those parts; the admin sets it so a save
    rebuilds just what it changed. Without it everything is built. "pages" includes the page list. */
 const ONLY = String(process.env.BUILD_ONLY || '').split(',').map(s => s.trim()).filter(Boolean);
+/* =====================================================================
+   2c. CUSTOM CODE (Menu & footer > Custom code)
+   The header code is written into the <head> and the footer code before </body> of every HTML page, between
+   "rg-code" comment lines, so tools that read the raw HTML (Search Console, verification tags, crawlers) see it.
+   Runs after every build and is safe to repeat. site-layout.js adds the same code in the browser only when the
+   page does not already hold this exact version (matching hash), e.g. after a publish that started no build.
+   ===================================================================== */
+function buildCustomCode() {
+  let code = {};
+  try { code = JSON.parse(read(rel('content/settings/site.json'))).code || {}; } catch (e) { return; }
+  const hash = str => { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0; return h.toString(36); };
+  const head = String(code.head || '').trim(), foot = String(code.footer || '').trim();
+  const block = (name, txt) => txt ? `<!-- rg-code:${name}:${hash(txt)} -->\n${txt}\n<!-- /rg-code:${name} -->` : '';
+  const SKIP = new Set(['rg-admin', 'tools', 'mega-menu-versions', 'node_modules', 'netlify', 'content', 'assets']);
+  const files = [];
+  (function walk(dir) {
+    fs.readdirSync(dir, { withFileTypes: true }).forEach(e => {
+      if (e.name.startsWith('.')) return;
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) { if (!SKIP.has(e.name)) walk(full); }
+      else if (e.name.endsWith('.html') && !e.name.startsWith('_')) files.push(full);
+    });
+  })(ROOT);
+  const strip = (h, name) => h.replace(new RegExp(`[ \\t]*<!-- rg-code:${name}:[a-z0-9]+ -->[\\s\\S]*?<!-- /rg-code:${name} -->[ \\t]*\\r?\\n?`, 'g'), '');
+  let changed = 0;
+  files.forEach(f => {
+    const old = fs.readFileSync(f, 'utf8');
+    if (!/<head[\s>]/i.test(old)) return;
+    let h = strip(strip(old, 'head'), 'foot');
+    const nl = h.includes('\r\n') ? '\r\n' : '\n';
+    const hb = block('head', head), fb = block('foot', foot);
+    if (hb) h = h.replace(/<head(\s[^>]*)?>/i, m => m + nl + hb.replace(/\n/g, nl));
+    if (fb) { const i = h.toLowerCase().lastIndexOf('</body>'); if (i >= 0) h = h.slice(0, i) + fb.replace(/\n/g, nl) + nl + h.slice(i); }
+    if (h !== old) { fs.writeFileSync(f, h); changed++; }
+  });
+  console.log(`Custom code: ${changed} page(s) updated of ${files.length}`);
+}
+
 const want = k => !ONLY.length || ONLY.includes(k);
 (async () => {
   console.log('Building the site ...' + (ONLY.length ? ' (' + ONLY.join(', ') + ')' : ''));
+  let t = Date.now();
+  const lap = what => { const n = Date.now(); console.log(`  ${what}: ${n - t} ms`); t = n; };
   try { await pullFromDatabase(); } catch (e) { warn('Could not read the admin database (' + e.message + '); using the content/ folder'); }
-  if (want('blog')) buildBlog();
-  if (want('site')) buildSite();
-  if (want('redirects')) buildRedirects();
-  if (want('pages')) { buildPages(); buildPageIndex(); }
+  lap('database');
+  if (want('blog')) { buildBlog(); lap('blog'); }
+  if (want('site')) { buildSite(); lap('menu and footer'); }
+  if (want('redirects')) { buildRedirects(); lap('redirects'); }
+  if (want('pages')) { buildPages(); lap('pages'); buildPageIndex(); lap('page list'); }
+  buildCustomCode(); lap('custom code');
   console.log(warnings.length ? `Done, with ${warnings.length} warning(s) above.` : 'Done.');
 })();

@@ -9,10 +9,11 @@
 <meta name="theme-color" content="#0F0E0C">
 <!-- This page is shown for any missing address, even deep ones like /a/b/c, so every link
      and file below is read from the site's root folder (local XAMPP folder or the live root). -->
-<script>document.write('<base href="'+(/^\/new-reachgiant\//i.test(location.pathname)?'/new-reachgiant/':'/')+'">')</script>
+<script>document.write('<base href="'+((location.pathname.match(/^\/(new-reachgiant|new%20reachgiant)\//i)||['/'])[0])+'">')</script>
 <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="assets/css/typography.css">
 <link rel="stylesheet" href="assets/css/style.css">
 <!-- styles used only on the 404 page -->

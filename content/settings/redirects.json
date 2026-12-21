@@ -1,3 +1,9 @@
 {
-  "rules": []
+  "rules": [
+    {
+      "from": "/industries",
+      "to": "/industry",
+      "code": 301
+    }
+  ]
 }

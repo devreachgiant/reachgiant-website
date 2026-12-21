@@ -31,6 +31,8 @@ AddCharset utf-8 .html .css .js
   RewriteEngine On
 
   # BEGIN admin redirects (made by tools/build.js from the admin panel; do not edit by hand)
+  RewriteCond %{REQUEST_URI} ^(.*/)industries/?$ [NC]
+  RewriteRule ^industries/?$ %1industry [R=301,L,NE,NC]
   # END admin redirects
 
   # Only act on what the browser asked for (THE_REQUEST), so the internal rewrite below

@@ -67,7 +67,8 @@ CREATE TABLE IF NOT EXISTS form_submissions (
   mail_user TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS form_submissions_created ON form_submissions (created_at);
-CREATE TABLE IF NOT EXISTS admin_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT '', updated_by TEXT NOT NULL DEFAULT '');`;
+CREATE TABLE IF NOT EXISTS admin_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT '', updated_by TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS mcp_tokens (id TEXT PRIMARY KEY, name TEXT NOT NULL DEFAULT '', prefix TEXT NOT NULL DEFAULT '', token_hash TEXT NOT NULL UNIQUE, user_email TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT '', created_by TEXT NOT NULL DEFAULT '', last_used TEXT NOT NULL DEFAULT '');`;
 
 /* The same tables for Postgres (Netlify DB). They are created on first use, and are also in
    tools/admin-schema.sql if you prefer to run the SQL yourself. */
@@ -84,6 +85,8 @@ export const PG_SCHEMA = [
   `ALTER TABLE media ADD COLUMN IF NOT EXISTS title TEXT NOT NULL DEFAULT ''`,
   `CREATE TABLE IF NOT EXISTS form_submissions (id TEXT PRIMARY KEY, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), form TEXT NOT NULL DEFAULT 'contact', name TEXT NOT NULL DEFAULT '', email TEXT NOT NULL DEFAULT '', company TEXT NOT NULL DEFAULT '', budget TEXT NOT NULL DEFAULT '', interests TEXT NOT NULL DEFAULT '', message TEXT NOT NULL DEFAULT '', page TEXT NOT NULL DEFAULT '', ip TEXT NOT NULL DEFAULT '', user_agent TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'new', mail_admin TEXT NOT NULL DEFAULT '', mail_user TEXT NOT NULL DEFAULT '')`,
   `CREATE INDEX IF NOT EXISTS form_submissions_created ON form_submissions (created_at)`,
+  `CREATE TABLE IF NOT EXISTS mcp_tokens (id TEXT PRIMARY KEY, name TEXT NOT NULL DEFAULT '', prefix TEXT NOT NULL DEFAULT '', token_hash TEXT NOT NULL UNIQUE, user_email TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT '', created_by TEXT NOT NULL DEFAULT '', last_used TEXT NOT NULL DEFAULT '', scope TEXT NOT NULL DEFAULT 'content')`,
+  `ALTER TABLE mcp_tokens ADD COLUMN IF NOT EXISTS scope TEXT NOT NULL DEFAULT 'content'`,
   `CREATE TABLE IF NOT EXISTS admin_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT '', updated_by TEXT NOT NULL DEFAULT '')`,
   `CREATE TABLE IF NOT EXISTS publish_log (id BIGSERIAL PRIMARY KEY, at TIMESTAMPTZ NOT NULL DEFAULT now(), by_user TEXT NOT NULL DEFAULT '', ok BOOLEAN NOT NULL, note TEXT NOT NULL DEFAULT '')`,
 ];
@@ -105,6 +108,8 @@ async function sqlite() {
   local = new DatabaseSync(file);
   local.exec(SQLITE_SCHEMA);
   try { local.exec("ALTER TABLE admin_users ADD COLUMN avatar TEXT NOT NULL DEFAULT ''"); } catch (e) { /* already there */ }
+  // MCP tokens: 'content' (content only) or 'full' (also accounts, email settings and tokens)
+  try { local.exec("ALTER TABLE mcp_tokens ADD COLUMN scope TEXT NOT NULL DEFAULT 'content'"); } catch (e) { /* already there */ }
   // account roles: admin, editor, author (existing accounts stay admins)
   try { local.exec("ALTER TABLE admin_users ADD COLUMN role TEXT NOT NULL DEFAULT 'admin'"); } catch (e) { /* already there */ }
   // picture details: alt text and title, edited on the Pictures screen

@@ -120,7 +120,17 @@ async function article(p) {
     MM: await cached('mediameta', 30000, () => C.liveMediaMeta()),
     exists: f => known.includes(f),
   };
-  return html(blog.renderArticle(post, ctx));
+  let page = blog.renderArticle(post, ctx);
+  // Custom code from Menu & footer (same markers as tools/build.js, so site-layout.js does not add it twice)
+  try {
+    const code = ((await cached('sitecode', 30000, () => C.liveItem('settings', 'site'))) || {}).code || {};
+    const hash = str => { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0; return h.toString(36); };
+    const hd = String(code.head || '').trim(), ft = String(code.footer || '').trim();
+    page = page.replace(/<!-- rg-code:(head|foot):[a-z0-9]+ -->[\s\S]*?<!-- \/rg-code:\1 -->\r?\n?/g, '');
+    if (hd) page = page.replace(/<head(\s[^>]*)?>/i, m => m + '\n<!-- rg-code:head:' + hash(hd) + ' -->\n' + hd + '\n<!-- /rg-code:head -->');
+    if (ft) { const i = page.toLowerCase().lastIndexOf('</body>'); if (i >= 0) page = page.slice(0, i) + '<!-- rg-code:foot:' + hash(ft) + ' -->\n' + ft + '\n<!-- /rg-code:foot -->\n' + page.slice(i); }
+  } catch (e) { /* the page still works without it */ }
+  return html(page);
 }
 
 function notFound() {

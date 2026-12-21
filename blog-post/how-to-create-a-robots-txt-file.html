@@ -17,6 +17,7 @@
 <!-- Fonts: set once for the whole site in assets/css/typography.css -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="../assets/css/typography.css">
 <link rel="stylesheet" href="../assets/css/style.css">
 <!-- styles used only on the Blog page -->
@@ -46,7 +47,7 @@
 <div class="ba-by up" style="--d:520ms"><span class="ba-mav"><img src="../assets/images/team/luke.jpg" alt="" width="48" height="48"></span><div><b>Luke Griffin</b><small>Founder &amp; CEO<i aria-hidden="true"></i><time datetime="2026-12-09">December 9, 2026</time></small></div></div>
 </div>
 <div class="ba-hvis">
-<figure class="ba-cover"><img src="../assets/images/uploads/blog-how-to-create-a-robots-txt-file.webp" alt="" decoding="async" fetchpriority="high"></figure>
+<figure class="ba-cover"><img src="../assets/images/uploads/blog-how-to-create-a-robots-txt-file.webp" alt="How to Create a Robots.txt File That Helps Google, Not Hurts It | ReachGiant" decoding="async" fetchpriority="high"></figure>
 </div>
 </div>
 </header>
@@ -105,7 +106,7 @@
 <div class="ba-table"><table><thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead><tbody><tr><td>A site-wide Disallow on the live site</td><td>Nothing gets crawled</td><td>Remove the line</td></tr><tr><td>Blocking a noindexed page</td><td>The noindex tag never gets read</td><td>Unblock the page</td></tr><tr><td>Rules in the wrong case</td><td>Paths are case sensitive, so the rule misses</td><td>Match the real path</td></tr><tr><td>Wildcards that reach too far</td><td>A pattern blocks more than intended</td><td>Test each pattern</td></tr><tr><td>No sitemap line</td><td>New pages take longer to be found</td><td>Add it</td></tr></tbody></table></div>
 <p>If your site has vanished from results, this file is the first thing to check. Our post on <a href="website-not-showing-up-on-google">why a website is not showing up on Google</a> lists the other suspects.</p>
 <h2>Robots.txt During a Redesign</h2>
-<p>Staging sites usually block all crawlers, and that rule sometimes ships with the new site. Add a robots.txt check to launch day, and our <a href="../blog">website migration SEO checklist</a> has it on the list.</p>
+<p>Staging sites usually block all crawlers, and that rule sometimes ships with the new site. Add a robots.txt check to launch day, and our <a href="website-migration-seo-checklist">website migration SEO checklist</a> has it on the list.</p>
 <p>Blocked URLs that used to rank should be unblocked and, if they moved, redirected. Ongoing <a href="../services/seo">SEO</a> maintenance should include a quarterly glance at this file.</p>
 <h2>Crawl Budget and Larger Sites</h2>
 <p>On a site with a few hundred pages, crawl budget is rarely a concern, and a short file is enough. Online stores with thousands of filter and sort combinations are different, because crawlers can spend hours on pages that never deserve a ranking.</p>

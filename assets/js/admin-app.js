@@ -71,7 +71,7 @@ function modal({ title, body = '', ok = 'OK', cancel = 'Cancel', danger = false,
     const close = v => { m.classList.remove('in'); setTimeout(() => m.remove(), 300); document.removeEventListener('keydown', key); res(v); };
     const done = async () => {
       if (!form) return close(true);
-      const vals = Object.fromEntries($$('input,select,textarea', m).map(i => [i.name, i.type === 'checkbox' ? i.checked : i.value]));
+      const vals = Object.fromEntries($$('input,select,textarea', m).filter(i => i.type !== 'radio' || i.checked).map(i => [i.name, i.type === 'checkbox' ? i.checked : i.value]));
       const err = typeof form === 'function' ? await form(vals) : '';
       if (err) { $('.ap-merr', m).textContent = err; return; }
       close(vals);
@@ -160,7 +160,7 @@ const ROUTES = [
   [/^#?\/?$/, 'dash', dash], [/^#\/blog$/, 'blog', blogList], [/^#\/blog\/new$/, 'blog', () => blogEdit(null)], [/^#\/blog\/edit\/(.+)$/, 'blog', m => blogEdit(decodeURIComponent(m[1]))],
   [/^#\/pages$/, 'pages', () => pageList('Main pages')], [/^#\/pages\/service$/, 'svc', () => pageList('Service pages')], [/^#\/pages\/industry$/, 'ind', () => pageList('Industry pages')], [/^#\/pages\/location$/, 'loc', () => pageList('Location pages')], [/^#\/pages\/work$/, 'work', () => pageList('Case studies')],
   [/^#\/pages\/edit\/(.+)$/, h => groupOf(decodeURIComponent(h.split('/edit/')[1])).nav, m => pageEdit(decodeURIComponent(m[1]))],
-  [/^#\/menu$/, 'menu', menuEdit], [/^#\/redirects$/, 'redirects', redirectsEdit], [/^#\/media$/, 'media', mediaView], [/^#\/forms$/, 'forms', formsView], [/^#\/users$/, 'users', usersView],
+  [/^#\/menu$/, 'menu', menuEdit], [/^#\/redirects$/, 'redirects', redirectsEdit], [/^#\/media$/, 'media', mediaView], [/^#\/forms$/, 'forms', formsView], [/^#\/users$/, 'users', usersView], [/^#\/mcp$/, 'mcp', mcpView],
 ];
 let lastHash = cur();
 async function route() {
@@ -1274,12 +1274,18 @@ async function menuEdit() {
       <section class="ap-card" data-in><h3>Footer details</h3>
         ${[['tagline', 'Tagline'], ['email', 'Email'], ['location', 'Location'], ['copyright', 'Copyright line'], ['slogan', 'Slogan']].map(([k, t]) => `<label class="ap-f"><span>${t}</span><input data-ft="${k}" value="${esc(s.footer[k] || '')}"></label>`).join('')}
       </section>
-      ${listBlock('social', 'Social links', s.footer.social || [], [['name'], ['href', 'https://', 1.4]], 'Add network')}
+      <section class="ap-card" data-in><h3>Custom code</h3>
+        <p class="ap-muted" style="margin:-4px 0 14px">Paste meta tags, verification tags, analytics or other scripts here. They are added to every page of the website, so nobody has to edit the code.</p>
+        <label class="ap-f"><span>Header code <small>goes inside &lt;head&gt;</small></span><textarea data-code="head" class="ap-codebox" rows="6" spellcheck="false" autocomplete="off" placeholder="&lt;meta name=&quot;google-site-verification&quot; content=&quot;...&quot;&gt;&#10;&lt;script async src=&quot;https://www.googletagmanager.com/gtag/js?id=G-XXXX&quot;&gt;&lt;/script&gt;">${esc((s.code || {}).head || '')}</textarea></label>
+        <label class="ap-f"><span>Footer code <small>goes at the end of &lt;body&gt;</small></span><textarea data-code="footer" class="ap-codebox" rows="6" spellcheck="false" autocomplete="off" placeholder="&lt;script&gt;...&lt;/script&gt;">${esc((s.code || {}).footer || '')}</textarea></label>
+        <p class="ap-muted" style="margin:0;font-size:12.5px">Only add code you trust: it runs for every visitor. A change reaches visitors on their next page load.</p>
+      </section>
     </div>
     <div class="ap-col">
       <section class="ap-card" data-in data-cols><div class="ap-cardh"><h3>Footer link columns</h3><button type="button" class="ap-btn ghost small" data-addcol>${ico('plus')}Add column</button></div>
         <div class="ap-colsw">${(s.footer.columns || []).map(c => colBlock(c)).join('')}</div></section>
       ${listBlock('legal', 'Small bottom links', s.footer.legal || [], LINK, 'Add link')}
+      ${listBlock('social', 'Social links', s.footer.social || [], [['name'], ['href', 'https://', 1.4]], 'Add network')}
     </div>
   </div>`;
   function colBlock(c) { return `<div class="ap-fcol" data-col><div class="ap-row"><input data-ct value="${esc(c.title)}" placeholder="Column title"><span class="ap-rowact"><button type="button" data-mvc="-1" title="Move up">${ico('up')}</button><button type="button" data-mvc="1" title="Move down">${ico('down')}</button><button type="button" data-rmc title="Remove column">${ico('trash')}</button></span></div><div class="ap-rows">${(c.links || []).map(l => row(l, LINK)).join('')}</div><button type="button" class="ap-btn ghost small" data-addl>${ico('plus')}Add link</button></div>`; }
@@ -1315,6 +1321,7 @@ async function menuEdit() {
     const btn = $('[data-save]', view); if (btn.classList.contains('busy')) return;
     const L = id => readRows($(`[data-list="${id}"]`, view));
     const out = {
+      code: { head: $('[data-code="head"]', view).value.trim(), footer: $('[data-code="footer"]', view).value.trim() },
       menu: L('menu'), cta: { text: $('[data-cta="text"]', view).value.trim(), href: $('[data-cta="href"]', view).value.trim() },
       footer: {
         ...Object.fromEntries($$('[data-ft]', view).map(i => [i.dataset.ft, i.value.trim()])),
@@ -1366,9 +1373,13 @@ async function mediaView() {
     const cp = e.target.closest('[data-cp]'), rm = e.target.closest('[data-rmm]');
     const open = !cp && !rm && e.target.closest('.ap-mc[data-name]');
     if (open) {
-      const m = items.find(x => x.name === open.dataset.name); if (!m) return;
-      const r = await pictureDetails(m);
-      if (r) { Object.assign(m, r); draw(); }
+      let at = items.findIndex(x => x.name === open.dataset.name); if (at < 0) return;
+      for (;;) {   // the arrows in the window open the previous / next picture
+        const m = items[at], r = await pictureDetails(m, { i: at, n: items.length });
+        if (r && r.go) { at = Math.max(0, Math.min(items.length - 1, at + r.go)); continue; }
+        if (r) { Object.assign(m, r); draw(); }
+        break;
+      }
       return;
     }
     if (cp) { try { await navigator.clipboard.writeText(cp.dataset.cp); toast('Address copied: ' + cp.dataset.cp, 'info'); } catch (x) { toast(cp.dataset.cp, 'info'); } }
@@ -1380,12 +1391,147 @@ async function mediaView() {
   });
 }
 
+/* Edit picture: rotate, flip, crop, resize, brightness / contrast / colour. Done in the browser; the result is used
+   like "Replace picture" and goes live when the picture is saved. Returns { type, data } or null. */
+async function editImage(srcUrl, mime) {
+  const loadImg = u => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('The picture could not be opened for editing.')); i.src = u; });
+  let image; try { image = await loadImg(srcUrl); } catch (e) { toast(e.message, 'err'); return null; }
+  const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+  const clone = c => { const n = mk(c.width, c.height); n.getContext('2d').drawImage(c, 0, 0); return n; };
+  let cv = mk(image.naturalWidth, image.naturalHeight); cv.getContext('2d').drawImage(image, 0, 0);
+  const orig = clone(cv), hist = [], adj = { b: 100, c: 100, s: 100 };
+  let crop = null, ratio = 0, result = null;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const tool = (k, label, d) => `<button type="button" class="ap-btn ghost small" data-t="${k}" title="${label}">${svg(d)}<span>${label}</span></button>`;
+  const rng = (k, label) => `<label class="ap-ied-rng"><span>${label} <b data-v="${k}">100%</b></span><input type="range" min="40" max="160" value="100" data-adj="${k}"></label>`;
+  const ok = await modal({
+    title: 'Edit picture', ok: 'Apply to picture', wide: true,
+    body: `<div class="ap-ied">
+      <div class="ap-ied-stage"><div class="ap-ied-wrap"><canvas data-dc></canvas><div class="ap-ied-box" data-box hidden><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div></div>
+      <div class="ap-ied-side">
+        <section><h4>Rotate and flip</h4><div class="ap-ied-row">
+          ${tool('rl', 'Rotate left', 'M4 4v6h6M4.5 14a8 8 0 1 0 2-7.5L4 10')}${tool('rr', 'Rotate right', 'M20 4v6h-6M19.5 14a8 8 0 1 1-2-7.5L20 10')}
+          ${tool('fh', 'Flip left–right', 'M12 3v18M8 7l-5 5 5 5V7zM16 7l5 5-5 5V7z')}${tool('fv', 'Flip up–down', 'M3 12h18M7 8l5-5 5 5H7zM7 16l5 5 5-5H7z')}</div></section>
+        <section><h4>Crop</h4><div class="ap-ied-row">
+          <select data-asp aria-label="Crop shape"><option value="free">Free shape</option><option value="orig">Same as picture</option><option value="1">Square 1:1</option><option value="1.7778">Wide 16:9</option><option value="1.3333">Landscape 4:3</option><option value="1.5">Landscape 3:2</option><option value="0.75">Portrait 3:4</option></select>
+          <button type="button" class="ap-btn ghost small" data-crop>Start crop</button>
+          <button type="button" class="ap-btn red small" data-cropok hidden>Apply crop</button><button type="button" class="ap-btn ghost small" data-cropx hidden>Cancel crop</button></div>
+          <p class="ap-muted small" data-croptip hidden>Drag the corners or the box, then press Apply crop.</p></section>
+        <section><h4>Resize <small data-dims></small></h4><div class="ap-ied-row">
+          <input type="number" min="16" max="8000" data-rw aria-label="Width in pixels"><span>×</span><input type="number" min="16" max="8000" data-rh aria-label="Height in pixels"><span>px</span>
+          <button type="button" class="ap-btn ghost small" data-rsz>Resize</button></div></section>
+        <section><h4>Adjust</h4>${rng('b', 'Brightness')}${rng('c', 'Contrast')}${rng('s', 'Colour')}</section>
+        <section class="ap-ied-foot"><button type="button" class="ap-btn ghost small" data-t="undo">Undo</button><button type="button" class="ap-btn ghost small" data-t="reset">Back to original</button></section>
+      </div></div>`,
+    onOpen: box => {
+      const dc = $('[data-dc]', box), cbox = $('[data-box]', box), rw = $('[data-rw]', box), rh = $('[data-rh]', box), dims = $('[data-dims]', box);
+      const canFilter = 'filter' in dc.getContext('2d');
+      if (!canFilter) $$('.ap-ied-rng', box).forEach(x => x.style.display = 'none');
+      const filt = () => `brightness(${adj.b}%) contrast(${adj.c}%) saturate(${adj.s}%)`;
+      const scale = () => dc.clientWidth / cv.width || 1;
+      const place = () => {
+        if (!crop) return;
+        const k = scale();
+        Object.assign(cbox.style, { left: crop.x * k + 'px', top: crop.y * k + 'px', width: crop.w * k + 'px', height: crop.h * k + 'px' });
+      };
+      const draw = () => {
+        dc.width = cv.width; dc.height = cv.height;
+        const x = dc.getContext('2d'); if (canFilter) x.filter = filt(); x.drawImage(cv, 0, 0);
+        dims.textContent = cv.width + ' × ' + cv.height + ' px'; rw.value = cv.width; rh.value = cv.height; place();
+      };
+      const push = () => { hist.push(clone(cv)); if (hist.length > 15) hist.shift(); };
+      const set = c => { cv = c; draw(); };
+      const crops = on => { $('[data-crop]', box).hidden = on; $('[data-cropok]', box).hidden = !on; $('[data-cropx]', box).hidden = !on; $('[data-croptip]', box).hidden = !on; cbox.hidden = !on; if (!on) crop = null; };
+      const fit = () => {   // the biggest centred box of the chosen shape
+        let w = cv.width, h = cv.height;
+        if (ratio) { if (w / h > ratio) w = h * ratio; else h = w / ratio; }
+        else { w *= .8; h *= .8; }
+        crop = { x: (cv.width - w) / 2, y: (cv.height - h) / 2, w, h }; place();
+      };
+      const applyCrop = () => {
+        if (!crop) return; push();
+        const n = mk(crop.w, crop.h); n.getContext('2d').drawImage(cv, crop.x, crop.y, crop.w, crop.h, 0, 0, n.width, n.height);
+        crops(false); set(n);
+      };
+      box.addEventListener('click', e => {
+        const t = e.target.closest('[data-t]'); 
+        if (t) {
+          const k = t.dataset.t;
+          if (k === 'undo') { if (hist.length) { crops(false); set(hist.pop()); } return; }
+          if (k === 'reset') { crops(false); hist.length = 0; adj.b = adj.c = adj.s = 100; $$('[data-adj]', box).forEach(r => { r.value = 100; $('[data-v=' + r.dataset.adj + ']', box).textContent = '100%'; }); set(clone(orig)); return; }
+          crops(false); push();
+          const w = cv.width, h = cv.height, n = (k === 'rl' || k === 'rr') ? mk(h, w) : mk(w, h), x = n.getContext('2d');
+          if (k === 'rl') { x.translate(0, w); x.rotate(-Math.PI / 2); }
+          if (k === 'rr') { x.translate(h, 0); x.rotate(Math.PI / 2); }
+          if (k === 'fh') { x.translate(w, 0); x.scale(-1, 1); }
+          if (k === 'fv') { x.translate(0, h); x.scale(1, -1); }
+          x.drawImage(cv, 0, 0); set(n); return;
+        }
+        if (e.target.closest('[data-crop]')) { crops(true); fit(); }
+        if (e.target.closest('[data-cropok]')) applyCrop();
+        if (e.target.closest('[data-cropx]')) crops(false);
+        if (e.target.closest('[data-rsz]')) {
+          const w = clamp(+rw.value || cv.width, 16, 8000), h = clamp(+rh.value || cv.height, 16, 8000);
+          if (w === cv.width && h === cv.height) return;
+          crops(false); push();
+          const n = mk(w, h), x = n.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(cv, 0, 0, n.width, n.height); set(n);
+        }
+      });
+      rw.addEventListener('input', () => { if (+rw.value) rh.value = Math.round(+rw.value * cv.height / cv.width); });   // keeps the shape
+      rh.addEventListener('input', () => { if (+rh.value) rw.value = Math.round(+rh.value * cv.width / cv.height); });
+      $('[data-asp]', box).addEventListener('change', e => { const v = e.target.value; ratio = v === 'free' ? 0 : v === 'orig' ? cv.width / cv.height : +v; if (crop) fit(); });
+      box.addEventListener('input', e => { const r = e.target.closest('[data-adj]'); if (!r) return; adj[r.dataset.adj] = +r.value; $('[data-v=' + r.dataset.adj + ']', box).textContent = r.value + '%'; draw(); });
+      cbox.addEventListener('pointerdown', e => {
+        const h = e.target.dataset.h || 'move'; e.preventDefault(); cbox.setPointerCapture(e.pointerId);
+        const sx = e.clientX, sy = e.clientY, c0 = { ...crop }, k = scale();
+        const mv = ev => {
+          const dx = (ev.clientX - sx) / k, dy = (ev.clientY - sy) / k;
+          if (h === 'move') { crop.x = clamp(c0.x + dx, 0, cv.width - c0.w); crop.y = clamp(c0.y + dy, 0, cv.height - c0.h); place(); return; }
+          let nw = c0.w + (h.includes('e') ? dx : -dx), nh = c0.h + (h.includes('s') ? dy : -dy);
+          if (ratio) { if (Math.abs(nw / c0.w - 1) >= Math.abs(nh / c0.h - 1)) nh = nw / ratio; else nw = nh * ratio; }
+          if (nw < 24 || nh < 24) return;
+          const nx = h.includes('w') ? c0.x + c0.w - nw : c0.x, ny = h.includes('n') ? c0.y + c0.h - nh : c0.y;
+          if (nx < -.5 || ny < -.5 || nx + nw > cv.width + .5 || ny + nh > cv.height + .5) return;   // stops at the edge
+          Object.assign(crop, { x: nx, y: ny, w: nw, h: nh }); place();
+        };
+        const up = () => { cbox.removeEventListener('pointermove', mv); cbox.removeEventListener('pointerup', up); cbox.removeEventListener('pointercancel', up); };
+        cbox.addEventListener('pointermove', mv); cbox.addEventListener('pointerup', up); cbox.addEventListener('pointercancel', up);
+      });
+      window.addEventListener('resize', place);
+      /* Escape closes only this window, not the one behind it */
+      const esc = e => { if (!document.body.contains(box)) return window.removeEventListener('keydown', esc, true); if (e.key === 'Escape') { e.stopPropagation(); $('[data-x]', box).click(); } };
+      window.addEventListener('keydown', esc, true);
+      /* Apply: runs before the window closes. A crop that is still open is applied first. */
+      box.addEventListener('click', e => {
+        if (!e.target.closest('[data-ok]')) return;
+        if (crop) applyCrop();
+        const out = mk(cv.width, cv.height), x = out.getContext('2d');
+        if (mime === 'image/jpeg') { x.fillStyle = '#fff'; x.fillRect(0, 0, out.width, out.height); }
+        if (canFilter) x.filter = filt(); x.drawImage(cv, 0, 0);
+        const lossy = mime === 'image/jpeg' || mime === 'image/webp';
+        let q = .92, c = out, data = c.toDataURL(mime, q);
+        const bytes = d => d.length * 3 / 4;
+        for (let i = 0; bytes(data) > 2.9 * 1048576 && i < 12; i++) {   // the server accepts 3 MB at most
+          if (lossy && q > .55) q -= .1;
+          else { const n = mk(c.width * .85, c.height * .85); n.getContext('2d').drawImage(c, 0, 0, n.width, n.height); c = n; }
+          data = c.toDataURL(mime, q);
+        }
+        if (!data.startsWith('data:' + mime)) { toast('This browser can’t save a ' + mime.replace('image/', '').toUpperCase() + ' picture. Try Chrome or Edge.', 'err', 6000); return; }
+        result = { type: mime, data, w: c.width, h: c.height };
+      });
+      draw();
+    }
+  });
+  return ok ? result : null;
+}
+
 /* Picture details: alt text, title, file name, replace the picture, and where it is used.
    Saving publishes, so posts that use a renamed picture keep showing it. */
-async function pictureDetails(m) {
+async function pictureDetails(m, nav) {
   const ext = m.name.split('.').pop(), base = m.name.slice(0, -(ext.length + 1));
   const path = 'assets/images/uploads/' + m.name;
-  let repl = null, result = null;
+  let repl = null, result = null, go = 0;
   const ok = await modal({
     title: 'Picture details', ok: 'Save & publish', wide: true, form: async v => {
       const body = { name: m.name, alt: v.alt.trim(), title: v.title.trim(), newName: v.newName.trim() || base };
@@ -1400,7 +1546,7 @@ async function pictureDetails(m) {
     },
     body: `<div class="ap-pic">
       <div class="ap-pic-prev"><span class="ap-pic-img"><img src="${esc(imgSrc(path))}" alt="" data-pv></span>
-        <button type="button" class="ap-btn ghost small" data-repl>${ico('up')}Replace picture</button>
+        <div class="ap-pic-btns"><button type="button" class="ap-btn ghost small" data-repl>${ico('up')}Replace picture</button>${/^image\/(jpeg|png|webp)$/.test(m.mime) ? `<button type="button" class="ap-btn ghost small" data-edit>${ico('edit')}Edit picture</button>` : ''}</div>
         <dl class="ap-pic-meta"><div><dt>Size</dt><dd data-sz>${Math.round(m.size / 1024)} KB</dd></div><div><dt>Dimensions</dt><dd data-dim>…</dd></div>
           <div><dt>Type</dt><dd>${esc(ext.toUpperCase())}</dd></div><div><dt>Uploaded</dt><dd>${esc(ago(m.created_at))}${m.created_by ? ' by ' + esc(m.created_by) : ''}</dd></div></dl></div>
       <div class="ap-pic-f">
@@ -1413,6 +1559,24 @@ async function pictureDetails(m) {
       </div></div>`,
     onOpen: box => {
       const img = $('[data-pv]', box), dim = $('[data-dim]', box), alt = $('[name=alt]', box), altn = $('[data-altn]', box);
+      if (nav && nav.n > 1) {   // previous / next picture
+        const h = $('h3', box); h.insertAdjacentHTML('beforeend', ` <small class="ap-pic-count">${nav.i + 1} of ${nav.n}</small>`);
+        const arrow = (d, label, path) => `<button type="button" class="ap-pic-nav ${d < 0 ? 'prev' : 'next'}" data-nav="${d}" aria-label="${label}" title="${label}"${(d < 0 ? nav.i === 0 : nav.i === nav.n - 1) ? ' disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></button>`;
+        box.insertAdjacentHTML('beforeend', arrow(-1, 'Previous picture', 'M15 5l-7 7 7 7') + arrow(1, 'Next picture', 'M9 5l7 7-7 7'));
+        const dirty = () => repl || alt.value !== (m.alt || '') || $('[name=title]', box).value !== (m.title || '') || $('[name=newName]', box).value !== base;
+        const step = async d => {
+          if (d < 0 ? nav.i === 0 : nav.i === nav.n - 1) return;
+          if (dirty() && !(await confirmBox('Discard your changes?', 'You changed this picture but did not save. Go to the next one anyway?', 'Discard'))) return;
+          go = d; $('[data-x]', box).click();
+        };
+        box.addEventListener('click', e => { const b = e.target.closest('[data-nav]'); if (b) step(+b.dataset.nav); });
+        const keys = e => {
+          if (!document.body.contains(box)) return document.removeEventListener('keydown', keys);
+          if (document.querySelectorAll('.ap-modal').length > 1 || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.altKey || e.ctrlKey || e.metaKey) return;
+          if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1);
+        };
+        document.addEventListener('keydown', keys);
+      }
       const sizeIt = () => { dim.textContent = img.naturalWidth ? img.naturalWidth + ' × ' + img.naturalHeight + ' px' : '–'; };
       img.complete ? sizeIt() : img.addEventListener('load', sizeIt);
       const cnt = () => { altn.textContent = alt.value.length + ' / 300'; }; cnt(); alt.addEventListener('input', cnt);
@@ -1425,12 +1589,20 @@ async function pictureDetails(m) {
           if (fl.type !== m.mime) return toast('Choose a ' + ext.toUpperCase() + ' picture, the same type as this one.', 'err');
           if (fl.size > 3 * 1024 * 1024) return toast('That picture is too large (3 MB at most).', 'err');
           const data = await readAsDataURL(fl);
-          repl = { type: fl.type, data };
-          img.src = data; img.onload = sizeIt; $('[data-sz]', box).textContent = Math.round(fl.size / 1024) + ' KB';
-          box.querySelector('.ap-pic-img').classList.add('new');
-          toast('New picture ready. Press Save & publish to use it.', 'info');
+          useNew(fl.type, data, fl.size);
         };
         i.click();
+      });
+      const useNew = (type, data, bytes) => {   // a replacement picture, or the edited one
+        repl = { type, data };
+        img.src = data; img.onload = sizeIt; $('[data-sz]', box).textContent = Math.round(bytes / 1024) + ' KB';
+        box.querySelector('.ap-pic-img').classList.add('new');
+        toast('New picture ready. Press Save & publish to use it.', 'info');
+      };
+      const editBtn = $('[data-edit]', box);
+      if (editBtn) editBtn.addEventListener('click', async () => {
+        const r = await editImage(img.src, m.mime);
+        if (r) useNew(r.type, r.data, Math.floor(r.data.replace(/^data:[^,]+,/, '').length * 3 / 4));
       });
       api('media-usage?name=' + encodeURIComponent(m.name)).then(r => {
         const u = $('[data-use]', box);
@@ -1442,6 +1614,7 @@ async function pictureDetails(m) {
       }).catch(() => { $('[data-use]', box).innerHTML = '<li class="ap-muted small">Couldn’t check.</li>'; });
     }
   });
+  if (go) return { go };
   return ok ? result : null;
 }
 
@@ -1508,6 +1681,65 @@ async function redirectsEdit() {
 /* =====================================================================
    ACCOUNTS
    ===================================================================== */
+/* =====================================================================
+   MCP: let an AI app (Claude and others) work on the website through netlify/functions/mcp.mjs
+   ===================================================================== */
+let mcpFresh = '';  // a token made on this screen, shown inside the setup snippets until the page is reloaded
+async function mcpView() {
+  crumbs([['MCP']]);
+  const d = await api('mcp');
+  const copyText = async t => { try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e2) {} a.remove(); } toast('Copied.'); };
+  const url = d.url, tk = mcpFresh || 'YOUR_TOKEN';
+  const snip = {
+    code: `claude mcp add --transport http reachgiant ${url} --header "Authorization: Bearer ${tk}"`,
+    desktop: JSON.stringify({ mcpServers: { reachgiant: { command: 'npx', args: ['-y', 'mcp-remote', url, '--header', 'Authorization:${RG_AUTH}'], env: { RG_AUTH: 'Bearer ' + tk } } } }, null, 2),
+    curl: `curl -X POST ${url} \\\n  -H "Authorization: Bearer ${tk}" -H "Content-Type: application/json" \\\n  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`,
+  };
+  const block = (title, note, key) => `<div class="ap-snip"><div class="ap-snip-h"><b>${title}</b><button type="button" class="ap-btn ghost small" data-copy="${key}">${ico('copy')}Copy</button></div>${note ? `<p class="ap-muted">${note}</p>` : ''}<pre class="ap-code"><code>${esc(snip[key])}</code></pre></div>`;
+  const local = /^(localhost|127\.|\[::1\])/.test(location.hostname);
+  view.innerHTML = `
+  <div class="ap-head" data-in><div><h1>MCP</h1><p class="ap-muted">Connect an AI app such as Claude to this website. It can read and edit blog posts, page text and SEO titles and descriptions, the menu and footer, redirects, pictures and their alt text, and form messages, and publish them, with the same rules as this admin panel.</p></div></div>
+  <section class="ap-card mcp-s" data-in><div class="ap-cardh"><h3>Connection address</h3><span class="ap-pill ok">Running</span></div>
+    <div class="ap-mcp-url"><code data-url>${esc(url)}</code><button type="button" class="ap-btn ghost small" data-copy="url">${ico('copy')}Copy address</button></div>
+    <p class="ap-muted" style="margin:10px 0 0">The app sends an access token with every request. This address is worked out from the domain you opened the admin on, so it changes by itself when the website moves to another domain: open the admin on the new domain and it shows the new address. Apps you already set up keep the old address, so change it there once (the tokens stay valid).${local ? ' You opened the admin on your own computer, so this address only works from this computer. On the live website it is <b>https://your-domain/mcp</b>.' : ''}</p></section>
+  <section class="ap-card flush mcp-s" data-in><div class="ap-cardh" style="padding:18px 20px 0"><h3>Access tokens</h3><button type="button" class="ap-btn red small" data-new>${ico('plus')}Create token</button></div>
+    ${d.tokens.length ? `<table class="ap-table"><thead><tr><th>Name</th><th>Token</th><th>Access</th><th>Acts as</th><th>Created</th><th>Last used</th><th></th></tr></thead><tbody>
+    ${d.tokens.map(t => `<tr data-id="${esc(t.id)}" data-n="${esc(t.name)}"><td><b>${esc(t.name)}</b></td><td><code>${esc(t.prefix)}…</code></td><td>${t.scope === 'full' ? '<span class="ap-pill warn">Full access</span>' : '<span class="ap-pill ok">Content</span>'}</td><td>${esc(t.user_email)}</td><td>${esc(ago(t.created_at))}</td><td>${t.last_used ? esc(ago(t.last_used)) : 'Never'}</td><td class="r"><button type="button" class="ap-btn ghost small danger-t" data-revoke>${ico('x')}Revoke</button></td></tr>`).join('')}</tbody></table>`
+    : `<p class="ap-muted" style="padding:6px 20px 20px">No tokens yet. Create one, then paste it into your AI app.</p>`}
+    <p class="ap-muted" style="padding:0 20px 18px;margin:0;font-size:12.5px">A token has the same access as the admin who made it. Only the first characters are kept here; the full token is shown once. Revoke a token and it stops working at once. Give each app its own token.</p></section>
+  <section class="ap-card mcp-s" data-in><h3>Connect your AI app</h3>
+    ${mcpFresh ? `<p class="ap-mcp-fresh">${ico('key')}Your new token is filled in below. It disappears when you leave this page.</p>` : '<p class="ap-muted">Create a token first, then use one of these. Replace <code>YOUR_TOKEN</code> with it.</p>'}
+    ${block('Claude Code', 'Run this in a terminal.', 'code')}
+    ${block('Claude Desktop and other apps that start local tools', 'Add this to the app’s MCP settings file (it uses the free <code>mcp-remote</code> helper, which needs Node.js).', 'desktop')}
+    ${block('Test with curl', 'Lists the tools, to check that the address and token work.', 'curl')}
+    <p class="ap-muted" style="margin:8px 0 0;font-size:12.5px">Apps that only let you type an address and sign in with a login page (for example the web version of claude.ai connectors) can’t send an access token yet. Use Claude Code, Claude Desktop or any app that allows a header.</p></section>
+  <section class="ap-card mcp-s" data-in><h3>What the AI app can do</h3>
+    <div class="ap-tools">${d.tools.map(t => `<div class="ap-tool"><div><code>${esc(t.name)}</code><span class="ap-pill ${t.write ? 'warn' : 'ok'}">${t.write ? (t.scope === 'full' ? 'Changes settings' : 'Changes content') : 'Read only'}</span></div>${t.scope === 'full' ? '<p class="ap-tool-full">Full-access tokens only</p>' : ''}<p>${esc(t.description)}</p></div>`).join('')}</div>
+    <p class="ap-muted" style="margin:14px 0 0;font-size:12.5px"><b>Content</b> tokens use the tools for posts, pages, SEO, the menu and footer, redirects, pictures and form messages. <b>Full access</b> tokens also get the tools marked above: accounts and passwords, email settings and other tokens. Only give full access to apps you completely trust.</p></section>`;
+  onView('click', async e => {
+    const cp = e.target.closest('[data-copy]');
+    if (cp) { copyText(cp.dataset.copy === 'url' ? url : snip[cp.dataset.copy]); return; }
+    if (e.target.closest('[data-new]')) {
+      const v = await modal({ title: 'Create an access token', ok: 'Create token', body: `<label class="ap-f"><span>Name <small>the app or person that will use it</small></span><input name="name" maxlength="60" placeholder="Claude Code on my laptop" autocomplete="off"></label>
+          <div class="ap-f"><span>Access</span><label class="ap-scope"><input type="radio" name="scope" value="full" checked><span><b>Full access</b> Everything in this admin panel: content and SEO, pictures, menu and footer, redirects, form messages, <b>and</b> accounts and passwords, email settings and other tokens.</span></label>
+          <label class="ap-scope"><input type="radio" name="scope" value="content"><span><b>Content only</b> The same, but no accounts, passwords, email settings or tokens. Safer for most apps.</span></label></div>
+          <p class="ap-muted" style="margin:0">It will act as <b>${esc(d.me)}</b>.</p>`,
+        form: async x => { if (!x.name.trim()) return 'Give the token a name.'; try { const r = await api('mcp', { method: 'POST', body: { action: 'create', name: x.name.trim(), scope: x.scope === 'content' ? 'content' : 'full' } }); mcpFresh = r.token; return ''; } catch (err) { return err.message; } } });
+      if (!v) return;
+      await modal({ title: 'Copy your token now', ok: 'Done', cancel: 'Close', body: `<p>This is the only time the full token is shown.</p><div class="ap-mcp-url"><code style="word-break:break-all">${esc(mcpFresh)}</code></div><button type="button" class="ap-btn ghost small" data-copytk style="margin-top:10px">${ico('copy')}Copy token</button>`,
+        onOpen: m => m.querySelector('[data-copytk]').addEventListener('click', () => copyText(mcpFresh)) });
+      route();
+      return;
+    }
+    const rv = e.target.closest('[data-revoke]');
+    if (rv) {
+      const tr = rv.closest('tr');
+      if (!(await confirmBox('Revoke “' + tr.dataset.n + '”?', 'Any app using this token loses access right away. This can’t be undone.', 'Revoke'))) return;
+      try { await api('mcp', { method: 'POST', body: { action: 'revoke', id: tr.dataset.id } }); toast('Token revoked.'); route(); } catch (err) { toast(err.message, 'err'); }
+    }
+  });
+}
+
 async function usersView() {
   crumbs([['Accounts']]);
   const items = (await api('users')).items;

@@ -70,3 +70,7 @@ CREATE INDEX IF NOT EXISTS form_submissions_created ON form_submissions (created
 
 -- Admin panel settings (email settings for the contact form; the password is stored encrypted)
 CREATE TABLE IF NOT EXISTS admin_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT '', updated_by TEXT NOT NULL DEFAULT '');
+
+-- MCP access tokens (hash only)
+CREATE TABLE IF NOT EXISTS mcp_tokens (id TEXT PRIMARY KEY, name TEXT NOT NULL DEFAULT '', prefix TEXT NOT NULL DEFAULT '', token_hash TEXT NOT NULL UNIQUE, user_email TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT '', created_by TEXT NOT NULL DEFAULT '', last_used TEXT NOT NULL DEFAULT '');
+ALTER TABLE mcp_tokens ADD COLUMN IF NOT EXISTS scope TEXT NOT NULL DEFAULT 'content';

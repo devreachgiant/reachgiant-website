@@ -80,6 +80,10 @@ const SITE = {
     },
   },
 
+
+  // Custom code from Menu & footer > Custom code: head = meta tags / scripts for <head>, footer = scripts for the end of <body>
+  code: { head: '', footer: '' },
+
   footer: {
     tagline:  'Smart marketing for brands that want to stand out.',
     email:    'big@reachgiant.com',
@@ -185,6 +189,7 @@ function fromAdmin(d) {
   return {
     menu: lk(d.menu),
     cta: d.cta && d.cta.text && d.cta.href ? [String(d.cta.text), String(d.cta.href)] : SITE.cta,
+    code: { head: d.code && d.code.head ? String(d.code.head) : '', footer: d.code && d.code.footer ? String(d.code.footer) : '' },
     footer: {
       tagline: f.tagline == null ? SITE.footer.tagline : String(f.tagline),
       email: f.email == null ? SITE.footer.email : String(f.email),
@@ -213,7 +218,7 @@ function refreshLive() {
       const now = JSON.stringify(d);
       if (was === now) return;
       try { localStorage.setItem(LIVE_KEY, now); } catch (e) {}
-      if (JSON.stringify(liveSite || SITE) !== JSON.stringify(next)) { liveSite = next; header(); footer(); }
+      if (JSON.stringify(liveSite || SITE) !== JSON.stringify(next)) { liveSite = next; header(); footer(); runCode(); }
     })
     .catch(() => {})
     .then(() => { if (timer) clearTimeout(timer); });
@@ -457,6 +462,34 @@ ${f.columns.map(([title, links]) => `<div><h3>${esc(title)}</h3><ul>${links.map(
 <div class="fbase"><span>${esc(f.copyright)}</span><span>${esc(f.slogan)}</span><span class="flegal">${(f.legal || []).map(link).join('')}</span></div>
 </div>`);
 }
+
+/* Custom code saved in the admin (Menu & footer > Custom code). Runs once per page load, never in the admin panel.
+   If it was changed since this visitor's last visit, the new code runs from their next page load. */
+let codeDone = false;
+function addCode(html, into) {
+  const t = document.createElement('template');
+  t.innerHTML = html;
+  [...t.content.childNodes].forEach(n => {
+    if (n.nodeType !== 1) return;
+    let el = n;
+    if (n.tagName === 'SCRIPT') { el = document.createElement('script'); [...n.attributes].forEach(a => el.setAttribute(a.name, a.value)); el.text = n.textContent; }
+    into.appendChild(el);
+  });
+}
+function runCode() {
+  if (codeDone || /\/rg-admin(\/|$)/.test(location.pathname)) return;
+  const c = S().code;
+  if (!c || (!c.head && !c.footer)) return;
+  codeDone = true;
+  // already written into this page's HTML by the build (same version)? then do nothing
+  const hash = str => { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0; return h.toString(36); };
+  const has = (root, tag) => { const w = document.createTreeWalker(root, NodeFilter.SHOW_COMMENT); while (w.nextNode()) if (w.currentNode.data.trim() === tag) return true; return false; };
+  const hd = (c.head || '').trim(), ft = (c.footer || '').trim();
+  try { if (hd && !has(document.head, 'rg-code:head:' + hash(hd))) addCode(hd, document.head); } catch (e) {}
+  const foot = () => { try { if (ft && !has(document.body, 'rg-code:foot:' + hash(ft))) addCode(ft, document.body); } catch (e) {} };
+  if (document.body) foot(); else document.addEventListener('DOMContentLoaded', foot);
+}
+runCode();
 
 window.SiteLayout = { header, footer, icons: ICONS };
 if (document.readyState === 'complete') setTimeout(refreshLive, 0); else addEventListener('load', () => setTimeout(refreshLive, 0));

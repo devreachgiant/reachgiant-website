@@ -123,10 +123,12 @@ export async function seedIfEmpty() {
 }
 
 /* ---------- for tools/build.js ---------- */
-export async function exportAll() {
+/* withData: false leaves the picture files out (name, type, size, alt, title only): the build then asks for the
+   few it really needs with getMedia, instead of reading every picture (30 MB and more) on every publish. */
+export async function exportAll({ withData = true } = {}) {
   // only what has been published goes on the website
   const items = (await query('SELECT collection, slug, live_data FROM content_items WHERE live_data IS NOT NULL')).map(r => ({ collection: r.collection, slug: r.slug, data: JSON.parse(r.live_data) }));
-  const media = await query('SELECT name, mime, alt, title, data FROM media');
+  const media = await query(withData ? 'SELECT name, mime, size, alt, title, data FROM media' : 'SELECT name, mime, size, alt, title FROM media');
   return { items, media };
 }
 

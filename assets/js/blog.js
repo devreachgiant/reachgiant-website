@@ -143,6 +143,34 @@ chips.addEventListener('click', e => {
 });
 addEventListener('resize', moveInd);
 
+/* The row of topics scrolls sideways when it is wider than the bar: the mouse wheel and dragging move it
+   (touch already does), and a soft fade at an edge shows there is more. */
+const fades = () => {
+  const max = chips.scrollWidth - chips.clientWidth;
+  chips.style.setProperty('--fl', max > 2 && chips.scrollLeft > 2 ? '36px' : '0px');
+  chips.style.setProperty('--fr', max > 2 && chips.scrollLeft < max - 2 ? '36px' : '0px');
+};
+chips.addEventListener('scroll', fades, { passive: true });
+addEventListener('resize', fades);
+chips.addEventListener('wheel', e => {
+  const max = chips.scrollWidth - chips.clientWidth;
+  if (max <= 2 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  const next = Math.max(0, Math.min(max, chips.scrollLeft + e.deltaY));
+  if (next === chips.scrollLeft) return;      // at an end: let the page scroll on
+  e.preventDefault(); chips.scrollLeft = next; fades();
+}, { passive: false });
+let drag = null, moved = false;
+chips.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) { drag = { x: e.clientX, s: chips.scrollLeft }; moved = false; } });
+addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x;
+  if (Math.abs(dx) > 4) { moved = true; chips.classList.add('drag'); }
+  if (moved) { chips.scrollLeft = drag.s - dx; fades(); }
+});
+addEventListener('pointerup', () => { drag = null; chips.classList.remove('drag'); });
+chips.addEventListener('click', e => { if (moved) { e.stopImmediatePropagation(); e.preventDefault(); moved = false; } }, true);
+fades(); setTimeout(fades, 300);
+
 /* ---------- search ---------- */
 let qt;
 q.addEventListener('input', () => {

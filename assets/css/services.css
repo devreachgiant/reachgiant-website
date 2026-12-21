@@ -9,7 +9,7 @@ body{letter-spacing:-.006em}
 .btn-line{border-color:var(--edge);color:var(--ink);background:transparent}
 .btn-ghost{border-color:rgba(var(--white-rgb),.75);color:var(--white);background:transparent}
 .btn-ghost:hover{background:var(--white);color:#111}
-@media (max-width:1100px){.nav{display:none}.menu{display:block}}
+@media (max-width:1000px){.nav{display:none}.menu{display:block}}
 @media (max-width:1000px){.top-cta{display:none}}
 /* hero */
 .hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,3vw,48px);align-items:center}

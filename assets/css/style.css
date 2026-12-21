@@ -17,7 +17,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:16px;z-index:50;background:#fff;color:#000;padding:10px 14px;border-radius:8px}
 /* Header */
 .top{position:relative;z-index:6}
-.top .wrap{height:88px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:20px}
+.top .wrap{height:88px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:20px}
 .top .wrap>.logo{justify-self:start}.top .wrap>.nav{grid-column:2}.top .wrap>:last-child{grid-column:3;justify-self:end}
 .logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font:700 24px/1 var(--font-display);letter-spacing:-.03em}
 .logo .wm{height:30px;width:177px;color:#fff;display:block}
@@ -34,9 +34,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .btn-white:hover{transform:translateY(-2px)}
 .top .btn{min-height:48px;padding:0 22px;font-size:15px}
 .menu{display:none;position:relative}
-.menu summary{list-style:none;cursor:pointer;width:48px;height:48px;border-radius:50%;background:#1E1E1E;display:grid;place-items:center}
-.menu summary::-webkit-details-marker{display:none}
-.menu summary svg{width:20px;height:20px}
+.menu>summary{list-style:none;cursor:pointer;width:48px;height:48px;border-radius:50%;background:#1E1E1E;display:grid;place-items:center}
+.menu>summary::-webkit-details-marker{display:none}
+.menu>summary svg{width:20px;height:20px}
 .menu ul{position:absolute;right:0;top:58px;background:#161616;border:1px solid var(--line);border-radius:18px;padding:10px;min-width:230px;display:grid;box-shadow:0 30px 60px -20px #000}
 .menu a{display:block;padding:12px 14px;border-radius:10px;text-decoration:none;font-weight:500}
 .menu a:hover{background:#222}
@@ -44,15 +44,15 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 /* ===== Phone menu: a full-width panel under the header, links slide in one by one, the burger turns into a cross ===== */
 @media (max-width:1000px){
 .menu{position:static}
-.menu summary{position:relative;z-index:3;transition:background .25s,transform .25s}
-.menu summary:active{transform:scale(.94)}
-.menu summary svg{display:none}
-.menu summary::before,.menu summary::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:2px;margin:-1px 0 0 -10px;border-radius:2px;background:#fff;transition:transform .35s var(--ease),background .25s}
-.menu summary::before{transform:translateY(-4px)}
-.menu summary::after{transform:translateY(4px)}
-.menu[open] summary{background:var(--red)}
-.menu[open] summary::before{transform:rotate(45deg)}
-.menu[open] summary::after{transform:rotate(-45deg)}
+.menu>summary{position:relative;z-index:3;transition:background .25s,transform .25s}
+.menu>summary:active{transform:scale(.94)}
+.menu>summary svg{display:none}
+.menu>summary::before,.menu>summary::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:2px;margin:-1px 0 0 -10px;border-radius:2px;background:#fff;transition:transform .35s var(--ease),background .25s}
+.menu>summary::before{transform:translateY(-4px)}
+.menu>summary::after{transform:translateY(4px)}
+.menu[open]>summary{background:var(--red)}
+.menu[open]>summary::before{transform:rotate(45deg)}
+.menu[open]>summary::after{transform:rotate(-45deg)}
 .menu ul{left:14px;right:14px;top:84px;min-width:0;z-index:2;margin:0;padding:10px;gap:2px;list-style:none;border-radius:22px;background:rgba(20,20,20,.96);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.1);box-shadow:0 40px 80px -24px #000;transform-origin:top right;animation:mnPanel .4s var(--ease) both}
 .menu[open]::after{content:"";position:fixed;left:0;right:0;top:88px;bottom:0;z-index:1;background:rgba(0,0,0,.55);animation:mnFade .3s ease both}
 .menu li{animation:mnItem .45s var(--ease) both}
@@ -67,7 +67,167 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 @keyframes mnPanel{from{opacity:0;transform:translateY(-10px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes mnItem{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
 @keyframes mnFade{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.menu ul,.menu li,.menu[open]::after{animation:none}.menu summary::before,.menu summary::after{transition:none}}
+@media (prefers-reduced-motion:reduce){.menu ul,.menu li,.menu[open]::after{animation:none}.menu>summary::before,.menu>summary::after{transition:none}}
+/* ===== Mega menu (desktop): a dark panel drops under the header; categories on the left, links on the right ===== */
+.nav{align-items:center}
+.nav>a,.nav .nav-t{padding-block:30px}
+.nav-i{display:flex;align-items:center}
+.nav .nav-t{display:inline-flex;align-items:center;gap:6px;position:relative}
+.nav .nav-t::after{content:"";position:absolute;left:0;right:0;bottom:22px;height:2px;border-radius:2px;background:var(--redt);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
+.nav-i.open .nav-t,.nav .nav-t:hover{color:var(--redt)}
+.nav-i.open .nav-t::after{transform:scaleX(1)}
+.nav .chev{width:10px;height:10px;transition:transform .35s var(--ease)}
+.nav-i.open .chev{transform:rotate(180deg)}
+.mega{position:absolute;left:50%;top:calc(100% - 14px);width:min(1060px,calc(100vw - 2*var(--g)));z-index:8;padding-top:14px;visibility:hidden;opacity:0;transform:translate(-50%,-12px) scale(.985);transform-origin:50% 0;pointer-events:none;transition:opacity .25s ease,transform .45s var(--ease),visibility 0s linear .45s}
+.nav-i.open .mega{visibility:visible;opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto;transition:opacity .25s ease,transform .45s var(--ease),visibility 0s}
+.mg-in{position:relative;display:grid;grid-template-columns:290px 1fr;border-radius:24px;overflow:hidden;background:#141311;color:#fff;text-transform:none;letter-spacing:0;border:1px solid rgba(255,255,255,.1);box-shadow:0 60px 110px -30px #000,0 0 0 1px rgba(0,0,0,.5);max-height:calc(100vh - 130px);grid-template-rows:minmax(0,1fr) auto}
+.mg-rail{overflow:auto;scrollbar-width:none}
+.mg-in::before{content:"";position:absolute;right:-120px;top:-160px;width:420px;height:420px;border-radius:50%;background:radial-gradient(closest-side,rgba(217,31,15,.28),transparent);pointer-events:none;opacity:0;transition:opacity .7s ease}
+.nav-i.open .mg-in::before{opacity:1}
+.mg-rail{position:relative;display:flex;flex-direction:column;gap:3px;padding:26px 14px 18px;background:#1B1A17;border-right:1px solid rgba(255,255,255,.07)}
+.mg-k{padding:0 12px;font:800 26px/1 var(--font-display);letter-spacing:-.03em;color:#fff}
+.mg-sub{padding:8px 12px 16px;font-size:13.5px;line-height:1.45;color:var(--soft)}
+.mg-tab{display:flex;align-items:center;gap:11px;width:100%;padding:9px 12px 9px 9px;border:0;border-radius:13px;background:transparent;font:600 14.5px/1.2 var(--font-body);color:#CFCBC4;text-align:left;cursor:pointer;transition:background .25s,color .25s,transform .35s var(--ease),box-shadow .25s}
+.mg-tab span{flex:1}
+.mg-tab .ic{width:34px;height:34px;padding:8px;border-radius:10px;background:rgba(255,255,255,.06);color:#A39F98;flex:none;transition:background .25s,color .25s}
+.mg-tab em{font:600 11.5px/1 var(--font-body);font-style:normal;padding:4px 8px;border-radius:99px;background:rgba(255,255,255,.08);color:#A39F98;transition:background .25s,color .25s}
+.mg-tab:hover{background:rgba(255,255,255,.05);color:#fff}
+.mg-tab.on{background:#26231F;color:#fff;transform:translateX(5px);box-shadow:0 10px 24px -12px #000,inset 0 0 0 1px rgba(255,255,255,.08)}
+.mg-tab.on .ic{background:var(--red);color:#fff}
+.mg-tab.on em{background:rgba(239,59,42,.2);color:#FF8A7C}
+.mg-main{position:relative;display:flex;flex-direction:column;min-height:0}
+.mg-panes{flex:1;overflow:auto;padding:28px 32px 18px;scrollbar-width:thin;scrollbar-color:#3A3835 transparent}
+.mg-pane{display:none}.mg-pane.on{display:block}
+.mg-pane header{display:flex;align-items:center;gap:16px}
+.mg-pane header .ic{width:54px;height:54px;padding:14px;border-radius:16px;flex:none;color:#fff;background:linear-gradient(145deg,var(--redt),var(--red2));box-shadow:0 14px 30px -12px rgba(217,31,15,.8)}
+.mg-pane header h3{font:800 26px/1.05 var(--font-display);letter-spacing:-.03em;color:#fff}
+.mg-pane header p{margin-top:6px;font-size:14.5px;color:var(--soft)}
+.mg-links{display:grid;grid-template-columns:1fr 1fr;gap:2px 22px;margin-top:20px}
+.mg-links li{opacity:0}
+.nav .mg-links a{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:12px;font:500 15px/1.3 var(--font-body);text-transform:none;letter-spacing:0;color:#E6E6E1;transition:background .2s,color .2s,transform .35s var(--ease)}
+.mg-links a span{flex:1}
+.mg-links a .ic{width:34px;height:34px;padding:8px;border-radius:10px;flex:none;background:rgba(255,255,255,.06);color:var(--redt);transition:background .25s,color .25s,transform .35s var(--ease)}
+.mg-links a>svg:last-child{width:14px;height:14px;flex:none;opacity:0;transform:translateX(-8px);transition:opacity .2s,transform .35s var(--ease)}
+.nav .mg-links a:hover,.nav .mg-links a:focus-visible{background:rgba(255,255,255,.06);color:#fff;transform:translateX(3px)}
+.mg-links a:hover .ic,.mg-links a:focus-visible .ic{background:var(--red);color:#fff;transform:scale(1.08) rotate(-4deg)}
+.mg-links a:hover>svg:last-child,.mg-links a:focus-visible>svg:last-child{opacity:1;transform:none;color:var(--redt)}
+.nav-i.open .mg-pane.on header{animation:mgIn .45s var(--ease) both}
+.nav-i.open .mg-pane.on .mg-links li{animation:mgIn .45s var(--ease) both;animation-delay:calc(.05s + var(--i)*.03s)}
+.mg-book{position:relative;overflow:hidden;isolation:isolate;flex:1;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:24px;min-height:210px;margin:8px 0 0;padding:26px 22px 24px;border-radius:20px;background:linear-gradient(160deg,#C81414,#BB1010 55%,#A90D0D);box-shadow:0 24px 50px -22px rgba(217,31,15,.9),inset 0 1px 0 rgba(255,255,255,.18)}
+.mg-book .mg-mark{position:absolute;z-index:-1;right:-34px;bottom:-24px;width:210px;height:208px;color:#fff;opacity:.13;transform:rotate(-6deg);transition:transform .6s var(--ease),opacity .4s}
+.mg-in.solo{grid-template-columns:1fr 300px}
+.mg-in.solo .mg-main{grid-column:1;grid-row:1}
+.mg-rail.solo{grid-column:2;grid-row:1;padding:18px;background:transparent;border-right:0;border-left:1px solid rgba(255,255,255,.07)}
+.mg-rail.solo .mg-book{margin:0}
+.mg-rail.mg-tabs{padding-top:18px}
+.mg-rail.mg-tabs .mg-tab:last-of-type{margin-bottom:12px}
+.mg-banner{grid-column:1/-1;position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:22px 32px;background:linear-gradient(100deg,#CF1616,#B90F0F 55%,#9F0C0C);border-top:1px solid rgba(255,255,255,.14)}
+.mg-banner::after{content:"";position:absolute;top:0;bottom:0;left:-30%;width:22%;z-index:-1;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-20deg);animation:mgShine 4s ease-in-out infinite}
+.mg-banner .mg-mark{position:absolute;z-index:-1;left:42%;top:50%;width:230px;height:228px;margin-top:-114px;color:#fff;opacity:.12}
+.mg-bt h3{font:800 clamp(24px,2.2vw,30px)/1.05 var(--font-display);letter-spacing:-.03em;color:#F6F6F3}
+.mg-banner p{margin-top:6px;font-size:14.5px;color:rgba(255,255,255,.86)}
+.nav .mg-banner .mg-pill{margin:0;flex:none;min-height:48px;padding:0 28px;font-size:13px;animation:mgPulseW 2.4s ease-out infinite}
+.nav .mg-banner .mg-pill:hover{animation-play-state:paused}
+@keyframes mgPulseW{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55),0 10px 24px -12px rgba(0,0,0,.5)}70%,100%{box-shadow:0 0 0 14px rgba(255,255,255,0),0 10px 24px -12px rgba(0,0,0,.5)}}
+.mg-book p{font-size:13.5px;line-height:1.45;color:rgba(255,255,255,.82);max-width:24ch;margin-top:-10px}
+.mg-book:hover .mg-mark{transform:rotate(0) scale(1.06);opacity:.22}
+.mg-book h3{font:800 clamp(26px,2.3vw,32px)/1.05 var(--font-display);letter-spacing:-.03em;color:#F1F1EE;max-width:9ch}
+.nav .mg-pill{display:inline-flex;align-items:center;gap:12px;margin-top:0;min-height:42px;padding:0 20px;border-radius:999px;background:#EFEFEC;color:#C41010;font:700 12px/1 var(--font-body);letter-spacing:.06em;text-transform:uppercase;box-shadow:0 10px 24px -12px rgba(0,0,0,.5);transition:transform .3s var(--ease),background .2s,box-shadow .3s}
+.mg-pill i{width:10px;height:10px;border-radius:50%;background:#C41010;transition:transform .3s var(--ease)}
+.nav .mg-pill:hover{background:#fff;color:#C41010;transform:translateY(-2px);box-shadow:0 16px 30px -12px rgba(0,0,0,.6)}
+.mg-pill:hover i{transform:scale(1.5)}
+.mg-ai{margin-top:6px;padding:16px;border-radius:16px;background:linear-gradient(160deg,rgba(217,31,15,.18),rgba(255,255,255,.03) 70%);border:1px solid rgba(239,59,42,.25)}
+.mg-ai-k{display:flex;align-items:center;gap:8px;font:700 12px/1.2 var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:#FF8A7C}
+.mg-ai-k .ic{width:18px;height:18px;flex:none;animation:mgSpark 2.4s ease-in-out infinite}
+.mg-ai ul{display:grid;gap:12px;margin-top:14px}
+.mg-ai li{display:flex;gap:11px;align-items:center;font-size:13.5px;line-height:1.4;color:#DAD6CF}
+.mg-ai li .ic{width:32px;height:32px;padding:7px;border-radius:9px;flex:none;background:rgba(255,255,255,.07);color:var(--redt)}
+@keyframes mgSpark{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.2) rotate(15deg)}}
+.nav-i.open .mg-rail>*{animation:mgIn .45s var(--ease) both}
+.nav-i.open .mg-tab:nth-of-type(2){animation-delay:.03s}.nav-i.open .mg-tab:nth-of-type(3){animation-delay:.06s}.nav-i.open .mg-tab:nth-of-type(4){animation-delay:.09s}.nav-i.open .mg-tab:nth-of-type(5){animation-delay:.12s}.nav-i.open .mg-tab:nth-of-type(6){animation-delay:.15s}.nav-i.open .mg-tab:nth-of-type(7){animation-delay:.18s}
+.mg-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 32px;background:#0E0D0C;border-top:1px solid rgba(255,255,255,.07)}
+.nav .mg-all{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 20px;border-radius:999px;border:1.5px solid rgba(255,255,255,.28);font:600 14px/1 var(--font-body);text-transform:none;letter-spacing:0;color:#fff;transition:color .2s,border-color .2s,background .2s}
+.mg-all svg{width:14px;height:14px;transition:transform .3s var(--ease)}
+.nav .mg-all:hover{color:#fff;border-color:#fff;background:rgba(255,255,255,.08)}.mg-all:hover svg{transform:translateX(5px)}
+.nav .mg-foot .btn{min-height:42px;padding:0 20px;font-size:14px;text-transform:none;letter-spacing:0;color:#fff}
+.nav .mg-foot .btn-red{position:relative;overflow:hidden;isolation:isolate;min-height:46px;padding:0 26px;font-weight:700;background:linear-gradient(135deg,#F2402F,#D91F0F 55%,#B0180B);box-shadow:0 0 0 0 rgba(239,59,42,.55),0 16px 36px -12px rgba(217,31,15,.95),inset 0 1px 0 rgba(255,255,255,.28);animation:mgPulse 2.4s ease-out infinite;transition:transform .3s var(--ease),filter .2s}
+.nav .mg-foot .btn-red::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;z-index:-1;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-20deg);animation:mgShine 3.4s ease-in-out infinite}
+.nav .mg-foot .btn-red:hover{transform:translateY(-2px) scale(1.03);filter:brightness(1.08);animation-play-state:paused}
+@keyframes mgPulse{0%{box-shadow:0 0 0 0 rgba(239,59,42,.55),0 16px 36px -12px rgba(217,31,15,.95),inset 0 1px 0 rgba(255,255,255,.28)}70%,100%{box-shadow:0 0 0 14px rgba(239,59,42,0),0 16px 36px -12px rgba(217,31,15,.95),inset 0 1px 0 rgba(255,255,255,.28)}}
+@keyframes mgShine{0%,55%{left:-60%}100%{left:140%}}
+.top.mega-on::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(0,0,0,.5);animation:mnFade .3s ease both;pointer-events:none}
+@keyframes mgIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (max-width:1180px){.mg-in{grid-template-columns:240px 1fr}.mg-panes{padding:24px}.mg-foot{padding:14px 24px}}
+@media (max-width:1000px){.mega,.nav-i.open .mega{display:none}}
+@media (prefers-reduced-motion:reduce){.mega,.mg-banner::after,.nav .mg-banner .mg-pill,.mg-ai-k .ic,.nav .mg-foot .btn-red,.nav .mg-foot .btn-red::after{animation:none}.mg-in::before,.nav .nav-t::after,.nav .chev,.mg-tab,.mg-links a,.mg-links a .ic,.mg-links a>svg:last-child{transition:none!important}.mg-links li{opacity:1}.nav-i.open .mg-pane.on header,.nav-i.open .mg-pane.on .mg-links li,.nav-i.open .mg-rail>*,.top.mega-on::after{animation:none}}
+/* Phone header: a white LET'S TALK pill beside the menu button (the long red button is hidden on phones) */
+.top .top-talk{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 22px;border-radius:999px;background:#EFEFEC;color:#C41010;font:700 12.5px/1 var(--font-body);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;white-space:nowrap;box-shadow:0 10px 24px -12px rgba(0,0,0,.6);transition:transform .3s var(--ease),background .2s,box-shadow .3s}
+.top-talk i{width:9px;height:9px;border-radius:50%;background:#C41010;animation:mgDot 1.8s ease-in-out infinite}
+.top .top-talk:hover{background:#fff;transform:translateY(-2px);box-shadow:0 16px 30px -12px rgba(0,0,0,.7)}
+.top .top-talk:active{transform:scale(.96)}
+/* phone header: logo on the left, pill + menu button on the right; each takes what it needs, and both shrink on narrow screens */
+@media (max-width:1000px){
+.top .wrap{grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:10px}
+.top .wrap>.logo{grid-column:1}
+.top .wrap>:last-child{grid-column:2;justify-self:end}
+}
+@media (max-width:480px){
+.logo .wm{width:146px;height:25px}
+.top .top-talk{padding:0 15px;min-height:40px;font-size:11px;gap:8px}
+.menu>summary{width:44px;height:44px}
+}
+@media (max-width:380px){
+.logo .wm{width:118px;height:20px}
+.top .wrap>:last-child{gap:6px!important}
+.top .top-talk{padding:0 11px;font-size:10.5px;letter-spacing:.04em;gap:6px}
+.top-talk i{width:7px;height:7px}
+.menu>summary{width:42px;height:42px}
+}
+@keyframes mgDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.6}}
+@media (prefers-reduced-motion:reduce){.top-talk i{animation:none}}
+/* ===== Phone menu dropdowns: Services and Work open in place; Services opens its categories, then pages ===== */
+.menu ul{max-height:calc(100vh - 110px);max-height:calc(100dvh - 110px);overflow:auto;overscroll-behavior:contain}
+.m-sub summary,.m-grp summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;border-radius:10px;transition:background .2s,color .2s}
+.m-sub summary::-webkit-details-marker{display:none}.m-grp summary::-webkit-details-marker{display:none}
+.m-sub>details>summary{justify-content:space-between;padding:15px 16px;font-size:17px;font-weight:500}
+.m-sub>details>summary:hover{background:#222}
+.m-sub>details[open]>summary{color:var(--redt);background:rgba(217,31,15,.1)}
+.menu .chev{width:14px;height:14px;flex:none;transition:transform .35s var(--ease)}
+.m-sub details[open]>summary>.chev{transform:rotate(180deg)}
+.m-list{display:grid;gap:2px;padding:6px 0 8px 12px;border-left:2px solid rgba(255,255,255,.08);margin:4px 0 6px 16px;animation:mgIn .4s var(--ease) both}
+.menu .m-list a{display:flex;align-items:center;gap:12px;padding:10px 12px;font-size:15.5px;color:#DAD6CF}
+.menu .m-list a:hover,.menu .m-list a:active{padding-left:16px;color:#fff}
+.menu .m-list .m-all{color:var(--redt);font-weight:600;justify-content:space-between}
+.m-all svg{width:14px;height:14px}
+.m-list .ic{width:30px;height:30px;padding:7px;border-radius:9px;flex:none;background:rgba(255,255,255,.07);color:var(--redt)}
+.m-grp summary{padding:9px 12px;font-size:15.5px;font-weight:600;color:#DAD6CF}
+.m-grp summary>span{flex:1}
+.m-grp summary em{font:600 11.5px/1 var(--font-body);font-style:normal;padding:4px 8px;border-radius:99px;background:rgba(255,255,255,.08);color:#A39F98}
+.m-grp summary:hover{background:#222}
+.m-grp[open]>summary{background:rgba(255,255,255,.06);color:#fff}
+.m-grp[open]>summary .ic{background:var(--red);color:#fff}
+.m-grp>div{display:grid;gap:1px;padding:4px 0 6px 10px;animation:mgIn .35s var(--ease) both}
+.menu .m-grp a{font-size:15px;padding:8px 12px}
+.menu .m-grp a .ic{width:26px;height:26px;padding:6px}
+
+/* ☰ menu on small laptops and tablets (above 1000px it is a small popover): wide enough for the category names */
+/* Stacking: while a menu or mega panel is open, the header block sits above the sections that overlap it, and the phone panel is fixed to the screen so the hero can never clip it */
+:is(.hero,header,.ba-hero):has(>.top .menu[open]),:is(.hero,header,.ba-hero):has(>.top .nav-i.open){z-index:60}
+.top:has(.menu[open]),.top:has(.nav-i.open){z-index:60}
+@media (max-width:1000px){
+.menu ul{position:fixed;left:14px;right:14px;top:84px;max-height:calc(100vh - 100px);max-height:calc(100dvh - 100px);z-index:61}
+.menu[open]::after{z-index:60}
+}
+/* Small laptops and tablets in landscape (1001-1180px): the full desktop menu, a little tighter so everything fits on one line */
+@media (min-width:1001px) and (max-width:1180px){
+.logo .wm{width:150px;height:25px}
+.top .wrap{gap:12px}
+.nav{gap:15px}
+.nav a{font-size:13px;letter-spacing:.01em}
+.top .top-talk{padding:0 18px;font-size:12px}
+.mg-in{grid-template-columns:240px 1fr}
+}
+@media (prefers-reduced-motion:reduce){.m-list,.m-grp>div{animation:none}.menu .chev{transition:none}}
 /* Hero */
 .hero{position:relative;overflow:hidden;isolation:isolate;--ov:clamp(70px,9vw,150px)}
 .hero::before{content:"";position:absolute;z-index:-1;right:-14vw;top:-8vw;width:72vw;height:72vw;border-radius:50%;background:radial-gradient(closest-side,rgba(217,31,15,.30),rgba(217,31,15,0))}

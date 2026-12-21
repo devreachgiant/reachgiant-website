@@ -70,6 +70,9 @@
 .bl-qx svg{position:static;width:14px;height:14px;stroke:currentColor}
 .bl-topics{position:relative;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:2px}
 .bl-topics::-webkit-scrollbar{display:none}
+.bl-topics{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl,0px),#000 calc(100% - var(--fr,0px)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl,0px),#000 calc(100% - var(--fr,0px)),transparent 100%);overscroll-behavior-x:contain}
+.bl-topics.drag{cursor:grabbing;user-select:none}
+.bl-topics.drag button{pointer-events:none}
 .bl-topics button{position:relative;z-index:1;flex:none;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:0;border-radius:99px;background:none;color:#55534e;font:600 14.5px/1 var(--font-body);cursor:pointer;transition:color .3s}
 .bl-topics button span{min-width:24px;padding:4px 7px;border-radius:99px;background:#ece9e2;color:#77746d;font-size:12px;font-variant-numeric:tabular-nums;transition:background .3s,color .3s}
 .bl-topics button:hover{color:var(--ink)}
@@ -115,7 +118,7 @@
 .bl-card a:hover .bl-title{background-size:100% 2px}
 .bl-title mark,.bl-ex mark{background:rgba(217,31,15,.14);color:inherit;border-radius:4px;padding:0 2px}
 .bl-ex{font-size:15.5px;line-height:1.55;color:var(--soft);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.bl-meta{align-self:end;font-size:14px;color:#77746d}
+.bl-meta{align-self:end;font-size:14px;color:var(--inkc);padding-top:22px}
 .bl-go{display:flex;align-items:center;justify-content:space-between;padding-top:14px;border-top:1px solid var(--line);font:600 14.5px/1 var(--font-body)}
 .bl-go i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#f1efeb;transition:background .3s,transform .5s cubic-bezier(.2,.8,.2,1)}
 .bl-go svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transform:rotate(-45deg);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
@@ -505,3 +508,7 @@ header.ba-hero .wrap.ba-hgrid{padding-bottom:0!important}
 
 /* article headline: use the whole banner width (no narrow column, no balancing that shortens the lines) */
 .ba-hero .ba-h1{max-width:none;width:100%;text-wrap:wrap}
+
+/* The topic map's last label hangs below its circle: leave room under it, like the other page banners */
+header.hero.bl-hero>.wrap.hero-grid{padding-bottom:calc(var(--hero-pb) + 48px)!important}
+@media (max-width:900px){header.hero.bl-hero>.wrap.hero-grid{padding-bottom:calc(var(--hero-pb) + 8px)!important}}

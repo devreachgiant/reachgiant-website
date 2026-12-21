@@ -125,5 +125,5 @@ async function article(p) {
 
 function notFound() {
   const s = readFile('404.html');
-  return s ? html(s.replace('<head>', '<head><meta name="robots" content="noindex">'), 404) : new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain' } });
+  return s ? html(s.replace('<head>', '<head><meta name="robots" content="noindex, nofollow">'), 404) : new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain' } });
 }

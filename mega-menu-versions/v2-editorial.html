@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mega menu, version 2: Editorial</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* VERSION 2 · EDITORIAL
+   A light cream panel against the dark page. Numbered categories on the left, clean text links with thin dividers
+   in the middle, and a dark "Book a Meeting" card with a red glow on the right so it is the one thing that pops. */
+.mega{width:min(1100px,calc(100vw - 2*var(--g)))}
+.e{display:grid;grid-template-columns:250px 1fr 310px;border-radius:28px;overflow:hidden;background:#F6F3ED;color:#14120F;text-transform:none;letter-spacing:0;box-shadow:0 60px 120px -30px #000,0 0 0 1px rgba(255,255,255,.5);max-height:calc(100vh - 130px)}
+.e-rail{padding:26px 14px;background:#ECE7DE;display:flex;flex-direction:column;gap:2px;overflow:auto;scrollbar-width:none}
+.e-k{padding:0 12px 14px;font:700 11.5px/1 var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:#8A857C}
+.e-tab{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border:0;border-radius:12px;background:transparent;font:600 14.5px/1.2 var(--font-body);color:#3A3731;text-align:left;cursor:pointer;position:relative;transition:background .25s,color .25s,padding .3s var(--ease)}
+.e-tab b{font:700 11px/1 var(--font-body);color:#A39E94;letter-spacing:.06em;width:20px;transition:color .25s}
+.e-tab span{flex:1}
+.e-tab:hover{background:rgba(255,255,255,.55)}
+.e-tab.on{background:#fff;color:#14120F;padding-left:16px;box-shadow:0 8px 18px -12px rgba(0,0,0,.35)}
+.e-tab.on b{color:var(--red)}
+.e-tab::before{content:"";position:absolute;left:0;top:30%;bottom:30%;width:3px;border-radius:3px;background:var(--red);transform:scaleY(0);transition:transform .3s var(--ease)}
+.e-tab.on::before{transform:scaleY(1)}
+.e-main{padding:28px 32px 26px;overflow:auto;scrollbar-width:thin;min-height:0}
+.e-pane{display:none}.e-pane.on{display:block}
+.e-head h3{font:800 30px/1.02 var(--font-display);letter-spacing:-.035em}
+.e-head p{margin-top:8px;font-size:14.5px;color:#6D685F}
+.e-list{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin-top:20px}
+.e-list a{display:flex;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid rgba(20,18,15,.1);font:500 15px/1.3 var(--font-body);color:#1E1B17;transition:color .2s,padding .3s var(--ease),border-color .25s}
+.e-list a .ic{width:22px;height:22px;flex:none;color:#9A958B;transition:color .25s,transform .35s var(--ease)}
+.e-list a span{flex:1}
+.e-list a>svg:last-child{width:13px;height:13px;flex:none;opacity:0;transform:translateX(-8px);color:var(--red);transition:opacity .2s,transform .35s var(--ease)}
+.e-list a:hover{color:var(--red);padding-left:12px;border-color:var(--red)}
+.e-list a:hover .ic{color:var(--red);transform:scale(1.12)}
+.e-list a:hover>svg:last-child{opacity:1;transform:none}
+.nav-i.open .e-pane.on .e-head,.nav-i.open .e-pane.on .e-list a{animation:rise .45s var(--ease) both;animation-delay:calc(var(--i,0)*.025s)}
+.nav-i.open .e-tab{animation:rise .4s var(--ease) both}
+/* the highlighted booking card */
+.e-side{padding:14px 14px 14px 0;display:flex}
+.e-book{position:relative;overflow:hidden;isolation:isolate;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:26px 24px 24px;border-radius:22px;color:#fff;background:radial-gradient(260px 220px at 100% 0,rgba(239,59,42,.65),transparent 70%),radial-gradient(240px 200px at 0 100%,rgba(217,31,15,.4),transparent 70%),#15110F;box-shadow:0 30px 60px -24px rgba(217,31,15,.8),inset 0 0 0 1px rgba(239,59,42,.45)}
+.e-book::before{content:"";position:absolute;inset:-60%;z-index:-1;background:conic-gradient(from 0deg,transparent 0 70%,rgba(239,59,42,.5) 85%,transparent);animation:spin 5s linear infinite;opacity:.55}
+.e-book::after{content:"";position:absolute;inset:2px;z-index:-1;border-radius:20px;background:radial-gradient(260px 220px at 100% 0,rgba(239,59,42,.55),transparent 70%),#15110F}
+@keyframes spin{to{transform:rotate(360deg)}}
+.e-book>div,.e-book>.e-pill{position:relative;z-index:1}
+.e-book .mark{position:absolute;z-index:0;right:-34px;bottom:-26px;width:200px;height:198px;color:#fff;opacity:.08;transition:transform .6s var(--ease)}
+.e-book:hover .mark{transform:scale(1.08) rotate(-5deg)}
+.e-tag{display:inline-flex;align-items:center;gap:8px;font:700 11.5px/1 var(--font-body);letter-spacing:.12em;text-transform:uppercase;color:#FF9A8D}
+.e-tag i{width:7px;height:7px;border-radius:50%;background:#FF5A47;animation:dot 1.6s ease-in-out infinite}
+.e-book h3{margin-top:16px;font:800 38px/.98 var(--font-display);letter-spacing:-.04em}
+.e-book p{margin-top:12px;font-size:14.5px;line-height:1.5;color:rgba(255,255,255,.78);max-width:22ch}
+.e-pill{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:52px;padding:0 24px;border-radius:999px;background:linear-gradient(135deg,#F2402F,#D91F0F 60%,#B0180B);color:#fff;font:700 13px/1 var(--font-body);letter-spacing:.07em;text-transform:uppercase;box-shadow:0 16px 34px -12px rgba(217,31,15,.95),inset 0 1px 0 rgba(255,255,255,.3);animation:pulse 2.4s ease-out infinite;transition:transform .3s var(--ease)}
+.e-pill svg{width:14px;height:14px;transition:transform .3s var(--ease)}
+.e-pill:hover{transform:translateY(-2px) scale(1.02)}.e-pill:hover svg{transform:translateX(4px)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(239,59,42,.6),0 16px 34px -12px rgba(217,31,15,.95),inset 0 1px 0 rgba(255,255,255,.3)}70%,100%{box-shadow:0 0 0 16px rgba(239,59,42,0),0 16px 34px -12px rgba(217,31,15,.95),inset 0 1px 0 rgba(255,255,255,.3)}}
+.e-rev{display:inline-flex;align-items:center;gap:10px;margin-top:22px;min-height:44px;padding:0 20px;border-radius:999px;border:1.5px solid #14120F;font:600 14px/1 var(--font-body);color:#14120F;transition:background .25s,color .25s}
+.e-rev svg{width:13px;height:13px;transition:transform .3s var(--ease)}.e-rev:hover{background:#14120F;color:#fff}.e-rev:hover svg{transform:translateX(4px)}
+.e.solo{grid-template-columns:1fr 310px}
+.e.solo .e-main{grid-column:1;grid-row:1}
+@media (max-width:1180px){.e{grid-template-columns:220px 1fr 270px}.e-list{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top" id="top"></header>
+<main class="demo"><div class="wrap"><h1>Every channel. <em>One plan.</em></h1><p>Hover Services or Work in the menu above. Version 2: Editorial.</p></div></main>
+<div class="chip">Version 2 · Editorial <a href="index.html">All versions</a></div>
+<script src="data.js"></script>
+<script src="logo.js"></script>
+<script>
+window.RENDER = {
+  services: m => {
+    const tabs = m.groups.map(([n], g) => `<button type="button" class="e-tab${g ? '' : ' on'}" data-tab="${g}" style="animation-delay:${g * .03}s"><b>${String(g + 1).padStart(2, '0')}</b><span>${esc(n)}</span></button>`).join('');
+    const panes = m.groups.map(([n, d, ls], g) => pane(n, d, ls, g)).join('');
+    return `<div class="e"><div class="e-rail"><span class="e-k">Services</span>${tabs}</div><div class="e-main">${panes}</div><div class="e-side">${book(m)}</div></div>`;
+  },
+  'our-work': m => `<div class="e solo"><div class="e-main">${pane(m.groups[0][0], m.groups[0][1], m.groups[0][2], 0, true)}<a class="e-rev" href="${U(m.foot[1])}">${esc(m.foot[0])}${ARR}</a></div><div class="e-side">${book(m)}</div></div>`,
+};
+function pane(n, d, ls, g, on) {
+  return `<div class="e-pane${g && !on ? '' : ' on'}" data-pane="${g}"><div class="e-head"><h3>${esc(n)}</h3><p>${esc(d)}</p></div><div class="e-list">${ls.map(([t, h], k) => `<a href="${U(h)}" style="--i:${k}">${linkIco(h, n)}<span>${esc(t)}</span>${ARR}</a>`).join('')}</div></div>`;
+}
+function book(m) {
+  const c = m.card;
+  return `<aside class="e-book">${MARK}<div><span class="e-tag"><i></i>Slots open this week</span><h3>${esc(c[0])}</h3><p>${esc(c[3] || 'Tell us your goals and we will map the first 90 days.')}</p></div><a class="e-pill" href="${U(c[2])}"${T(c[2])}>${esc(c[1])}${ARR}</a></aside>`;
+}
+</script>
+<script src="demo.js"></script>
+<script src="booking.js"></script>
+</body>
+</html>

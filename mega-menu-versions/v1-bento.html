@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mega menu, version 1: Bento</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* VERSION 1 · BENTO
+   Dark glass panel. Category chips run along the top, the links sit in a grid of icon tiles below them,
+   and a tall glowing "Book a Meeting" card stands on the right. */
+.mega{width:min(1120px,calc(100vw - 2*var(--g)))}
+.b{position:relative;display:grid;grid-template-columns:1fr 300px;gap:14px;padding:14px;border-radius:30px;background:rgba(18,17,15,.94);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border:1px solid rgba(255,255,255,.1);box-shadow:0 60px 120px -30px #000;text-transform:none;letter-spacing:0;max-height:calc(100vh - 130px)}
+.b-main{display:flex;flex-direction:column;min-height:0;border-radius:22px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);overflow:hidden}
+.b-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:16px 16px 14px;border-bottom:1px solid rgba(255,255,255,.06)}
+.b-tab{display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border:1px solid rgba(255,255,255,.1);border-radius:999px;background:transparent;font:600 13.5px/1 var(--font-body);color:#CFCBC4;cursor:pointer;transition:background .25s,color .25s,border-color .25s,transform .3s var(--ease)}
+.b-tab .ic{width:26px;height:26px;padding:6px;border-radius:50%;background:rgba(255,255,255,.08);color:#A39F98;transition:background .25s,color .25s}
+.b-tab:hover{border-color:rgba(255,255,255,.28);color:#fff}
+.b-tab.on{background:#fff;color:#111;border-color:#fff;transform:translateY(-1px)}
+.b-tab.on .ic{background:var(--red);color:#fff}
+.b-panes{flex:1;overflow:auto;padding:20px 20px 22px;scrollbar-width:thin;scrollbar-color:#3A3835 transparent}
+.b-pane{display:none}.b-pane.on{display:block}
+.b-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:16px}
+.b-head h3{font:800 24px/1.05 var(--font-display);letter-spacing:-.03em}
+.b-head p{font-size:14px;color:var(--soft)}
+.b-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.b-card{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);font:600 14.5px/1.25 var(--font-body);color:#EDEBE6;transition:background .25s,transform .35s var(--ease),border-color .25s,box-shadow .3s}
+.b-card .ic{width:38px;height:38px;padding:9px;border-radius:12px;flex:none;color:var(--redt);background:rgba(217,31,15,.14);transition:background .25s,color .25s,transform .35s var(--ease)}
+.b-card:hover{background:rgba(255,255,255,.08);border-color:rgba(239,59,42,.5);transform:translateY(-3px);box-shadow:0 18px 30px -18px rgba(217,31,15,.7)}
+.b-card:hover .ic{background:var(--red);color:#fff;transform:rotate(-6deg) scale(1.06)}
+.nav-i.open .b-pane.on .b-card,.nav-i.open .b-pane.on .b-head{animation:rise .45s var(--ease) both;animation-delay:calc(var(--i,0)*.025s)}
+.nav-i.open .b-tab{animation:rise .4s var(--ease) both}
+/* the highlighted booking card */
+.b-book{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;gap:22px;padding:26px 24px 24px;border-radius:22px;color:#fff;background:radial-gradient(300px 260px at 100% 0,rgba(239,59,42,.5),transparent 70%),radial-gradient(240px 200px at 0 100%,rgba(217,31,15,.22),transparent 70%),linear-gradient(165deg,#241210,#150C0A 55%,#0C0807);box-shadow:0 0 0 1px rgba(239,59,42,.55) inset,0 30px 60px -26px rgba(217,31,15,.8),0 0 50px -14px rgba(239,59,42,.5);animation:glow 3.2s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 1px rgba(239,59,42,.45) inset,0 30px 60px -26px rgba(217,31,15,.8),0 0 40px -14px rgba(239,59,42,.35)}50%{box-shadow:0 0 0 1px rgba(255,120,100,.85) inset,0 30px 60px -26px rgba(217,31,15,.9),0 0 80px -8px rgba(239,59,42,.75)}}
+.b-book::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;z-index:-1;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-20deg);animation:shine 3.6s ease-in-out infinite}
+.b-book .mark{position:absolute;z-index:-1;right:-40px;bottom:-30px;width:230px;height:228px;color:#fff;opacity:.07;transform:rotate(-6deg);transition:transform .6s var(--ease)}
+.b-book:hover .mark{transform:rotate(0) scale(1.08)}
+.b-live{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.28);font:600 12px/1 var(--font-body);letter-spacing:.04em}
+.b-live i{width:8px;height:8px;border-radius:50%;background:#5CFF9A;box-shadow:0 0 0 0 rgba(92,255,154,.7);animation:ping 1.8s ease-out infinite}
+@keyframes ping{to{box-shadow:0 0 0 9px rgba(92,255,154,0)}}
+.b-book h3{font:800 34px/1 var(--font-display);letter-spacing:-.035em;margin-top:18px}
+.b-book p{margin-top:10px;font-size:14.5px;line-height:1.5;color:rgba(255,255,255,.88);max-width:24ch}
+.b-pill{display:inline-flex;align-items:center;justify-content:space-between;gap:12px;align-self:stretch;min-height:50px;padding:0 20px;border-radius:999px;background:linear-gradient(135deg,#F2402F,#D91F0F 60%,#B0180B);color:#fff;font:700 13px/1 var(--font-body);letter-spacing:.06em;text-transform:uppercase;box-shadow:0 16px 32px -12px rgba(217,31,15,.95),inset 0 1px 0 rgba(255,255,255,.3);animation:pulse 2.4s ease-out infinite;transition:transform .3s var(--ease)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(239,59,42,.6),0 16px 32px -12px rgba(217,31,15,.95),inset 0 1px 0 rgba(255,255,255,.3)}70%,100%{box-shadow:0 0 0 14px rgba(239,59,42,0),0 16px 32px -12px rgba(217,31,15,.95),inset 0 1px 0 rgba(255,255,255,.3)}}
+.b-pill i{width:26px;height:26px;border-radius:50%;background:#fff;color:#C41010;display:grid;place-items:center;transition:transform .3s var(--ease)}
+.b-pill i svg{width:12px;height:12px}
+.b-pill:hover{transform:translateY(-2px)}.b-pill:hover i{transform:translateX(3px)}
+.b-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px;padding:12px 14px 12px 18px;border-radius:16px;border:1px dashed rgba(255,255,255,.16);font-size:14px;color:var(--soft)}
+.b-link{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 18px;border-radius:999px;border:1.5px solid rgba(255,255,255,.3);color:#fff;font:600 14px/1 var(--font-body);transition:border-color .2s,background .2s}
+.b-link svg{width:13px;height:13px;transition:transform .3s var(--ease)}.b-link:hover{border-color:#fff;background:rgba(255,255,255,.08)}.b-link:hover svg{transform:translateX(4px)}
+@media (max-width:1180px){.b{grid-template-columns:1fr 260px}.b-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header class="top" id="top"></header>
+<main class="demo"><div class="wrap"><h1>Every channel. <em>One plan.</em></h1><p>Hover Services or Work in the menu above. Version 1: Bento.</p></div></main>
+<div class="chip">Version 1 · Bento <a href="index.html">All versions</a></div>
+<script src="data.js"></script>
+<script src="logo.js"></script>
+<script>
+window.RENDER = {
+  services: m => {
+    const tabs = m.groups.map(([n], g) => `<button type="button" class="b-tab${g ? '' : ' on'}" data-tab="${g}" style="animation-delay:${g * .03}s">${ico(GROUP_ICON[n])}${esc(n)}</button>`).join('');
+    const panes = m.groups.map(([n, d, ls], g) => `<div class="b-pane${g ? '' : ' on'}" data-pane="${g}"><div class="b-head"><h3>${esc(n)}</h3><p>${esc(d)}</p></div><div class="b-grid">${ls.map(([t, h], k) => `<a class="b-card" href="${U(h)}" style="--i:${k}">${linkIco(h, n)}<span>${esc(t)}</span></a>`).join('')}</div></div>`).join('');
+    return `<div class="b"><div class="b-main"><div class="b-tabs">${tabs}</div><div class="b-panes">${panes}</div></div>${book(m)}</div>`;
+  },
+  'our-work': m => {
+    const [n, d, ls] = m.groups[0];
+    return `<div class="b"><div class="b-main"><div class="b-panes"><div class="b-pane on"><div class="b-head"><h3>${esc(n)}</h3><p>${esc(d)}</p></div><div class="b-grid">${ls.map(([t, h], k) => `<a class="b-card" href="${U(h)}" style="--i:${k}">${linkIco(h, n)}<span>${esc(t)}</span></a>`).join('')}</div><div class="b-foot"><span>Read what our clients say about working with us</span><a class="b-link" href="${U(m.foot[1])}">${esc(m.foot[0])}${ARR}</a></div></div></div></div>${book(m)}</div>`;
+  },
+};
+function book(m) {
+  const c = m.card;
+  return `<aside class="b-book">${MARK}<div><span class="b-live"><i></i>Booking this week</span><h3>${esc(c[0])}</h3><p>${esc(c[3] || 'Tell us your goals and we will map the first 90 days.')}</p></div><a class="b-pill" href="${U(c[2])}"${T(c[2])}>${esc(c[1])}<i>${ARR}</i></a></aside>`;
+}
+</script>
+<script src="demo.js"></script>
+<script src="booking.js"></script>
+</body>
+</html>

@@ -16,6 +16,8 @@ AddCharset utf-8 .html .css .js
 # Make the browser fetch fresh CSS/JS while you edit locally.
 # For the live server you can raise these to a week or more.
 <IfModule mod_headers.c>
+  # Keep every page and file out of search engines (same as netlify.toml)
+  Header set X-Robots-Tag "noindex, nofollow"
   <FilesMatch "\.(html|css|js)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>

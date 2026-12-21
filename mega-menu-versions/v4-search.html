@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mega menu, version 4: Search</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* VERSION 4 · SEARCH
+   With 58 services, the quickest way to a page is to type. A search box and category filters sit on top of the list,
+   and the results filter as you type. On the right, a "Book a Meeting" ticket card with a red stripe and perforated edge. */
+.mega{width:min(1140px,calc(100vw - 2*var(--g)))}
+.s{display:grid;grid-template-columns:1fr 300px;border-radius:28px;overflow:hidden;background:#141311;border:1px solid rgba(255,255,255,.1);box-shadow:0 60px 120px -30px #000;text-transform:none;letter-spacing:0}
+.s-main{display:flex;flex-direction:column;min-height:0}
+.s-top{padding:20px 24px 14px;border-bottom:1px solid rgba(255,255,255,.07)}
+.s-field{display:flex;align-items:center;gap:12px;height:52px;padding:0 16px;border-radius:16px;background:#1D1B18;border:1.5px solid rgba(255,255,255,.1);transition:border-color .25s,box-shadow .25s}
+.s-field:focus-within{border-color:var(--redt);box-shadow:0 0 0 4px rgba(239,59,42,.18)}
+.s-field .ic{width:20px;height:20px;color:var(--soft);flex:none}
+.s-in{flex:1;height:100%;border:0;outline:0;background:transparent;color:#fff;font:500 16px var(--font-body)}
+.s-in::placeholder{color:#7E7A73}
+.s-field kbd{font:600 11px var(--font-body);padding:5px 8px;border-radius:7px;background:rgba(255,255,255,.08);color:var(--soft)}
+.s-pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.s-pill{padding:8px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:transparent;font:600 13px/1 var(--font-body);color:#CFCBC4;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.s-pill:hover{border-color:rgba(255,255,255,.35);color:#fff}
+.s-pill.on{background:var(--red);border-color:var(--red);color:#fff}
+.s-body{height:316px;overflow:auto;padding:6px 24px 18px;scrollbar-width:thin;scrollbar-color:#3A3835 transparent}
+.s-label{padding:14px 10px 8px;font:700 12px/1 var(--font-body);letter-spacing:.12em;text-transform:uppercase;color:var(--redt)}
+.s-l small{display:none;margin-left:auto;font:500 11.5px/1 var(--font-body);color:#7E7A73;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42%}
+.s.q .s-l small{display:block}
+.s-l{animation:rise .35s var(--ease) both;animation-delay:calc(var(--i,0)*.02s)}
+.s-sec{padding-top:16px}
+.s-sec h4{display:flex;align-items:center;gap:10px;margin:0 0 6px;font:700 12px/1 var(--font-body);letter-spacing:.12em;text-transform:uppercase;color:var(--redt)}
+.s-sec h4 .ic{width:18px;height:18px}
+.s-sec h4 em{margin-left:auto;font:600 11.5px/1 var(--font-body);letter-spacing:0;text-transform:none;color:#7E7A73;font-style:normal}
+.s-links{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 14px}
+.s-l{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:11px;font:500 14.5px/1.3 var(--font-body);color:#DAD6CF;transition:background .2s,color .2s,transform .3s var(--ease)}
+.s-l .ic{width:30px;height:30px;padding:7px;border-radius:9px;background:rgba(255,255,255,.06);color:var(--redt);flex:none;transition:background .25s,color .25s}
+.s-l:hover{background:rgba(255,255,255,.06);color:#fff;transform:translateX(3px)}
+.s-l:hover .ic{background:var(--red);color:#fff}
+.s-l mark{background:rgba(239,59,42,.35);color:#fff;border-radius:3px;padding:0 1px}
+.s-empty{display:none;padding:34px 0;text-align:center;color:var(--soft)}
+.s-empty.show{display:block}
+.s-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 24px;border-top:1px solid rgba(255,255,255,.07);background:#0F0E0C;font-size:14px;color:var(--soft)}
+.s-link{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 18px;border-radius:999px;border:1.5px solid rgba(255,255,255,.3);color:#fff;font:600 14px/1 var(--font-body);transition:border-color .2s,background .2s}
+.s-link svg{width:13px;height:13px;transition:transform .3s var(--ease)}.s-link:hover{border-color:#fff;background:rgba(255,255,255,.08)}.s-link:hover svg{transform:translateX(4px)}
+/* the highlighted booking ticket */
+.s-side{padding:16px 16px 16px 0;display:flex}
+.s-tix{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;border-radius:22px;overflow:hidden;color:#fff;background:#1A100E;box-shadow:0 0 0 1px rgba(239,59,42,.5),0 30px 60px -26px rgba(217,31,15,.85),0 0 60px -16px rgba(239,59,42,.6);animation:tixglow 3s ease-in-out infinite}
+@keyframes tixglow{0%,100%{box-shadow:0 0 0 1px rgba(239,59,42,.4),0 30px 60px -26px rgba(217,31,15,.8),0 0 40px -18px rgba(239,59,42,.4)}50%{box-shadow:0 0 0 1px rgba(255,120,100,.9),0 30px 60px -26px rgba(217,31,15,.9),0 0 80px -10px rgba(239,59,42,.8)}}
+.s-tix-top{position:relative;isolation:isolate;overflow:hidden;padding:22px 22px 24px;background:linear-gradient(135deg,#F2402F,#D91F0F 55%,#A80E0E)}
+.s-tix-top::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.3),transparent);transform:skewX(-20deg);animation:shine 3.6s ease-in-out infinite}
+.s-tix .mark{position:absolute;z-index:-1;right:-26px;top:-18px;width:150px;height:148px;color:#fff;opacity:.16}
+.s-tix h3{font:800 32px/1 var(--font-display);letter-spacing:-.04em}
+.s-tix-top p{margin-top:8px;font-size:13.5px;color:rgba(255,255,255,.9)}
+/* perforated edge */
+.s-perf{position:relative;height:0;border-top:2px dashed rgba(255,255,255,.22);margin:0 14px}
+.s-perf::before,.s-perf::after{content:"";position:absolute;top:-13px;width:24px;height:24px;border-radius:50%;background:#141311}
+.s-perf::before{left:-26px}.s-perf::after{right:-26px}
+.s-tix-bot{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:18px;padding:22px}
+.s-chips{display:flex;flex-direction:column;gap:10px}
+.s-chips li{display:flex;align-items:center;gap:10px;font-size:14px;color:#E4E0D9}
+.s-chips li .ic{width:28px;height:28px;padding:6px;border-radius:50%;background:rgba(239,59,42,.18);color:#FF8A7C;flex:none}
+.s-go{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:999px;background:#fff;color:#C41010;font:700 13px/1 var(--font-body);letter-spacing:.07em;text-transform:uppercase;animation:pulsew 2.4s ease-out infinite;transition:transform .3s var(--ease)}
+.s-go i{width:9px;height:9px;border-radius:50%;background:#C41010}
+.s-go:hover{transform:translateY(-2px)}
+@keyframes pulsew{0%{box-shadow:0 0 0 0 rgba(255,255,255,.5)}70%,100%{box-shadow:0 0 0 14px rgba(255,255,255,0)}}
+.s.work .s-body{height:auto;display:flex;align-items:center;padding:22px 24px}
+.s.work .s-sec{width:100%}
+.s.work .s-links{grid-template-columns:repeat(3,1fr);gap:12px}
+.s.work .s-l{flex-direction:column;align-items:flex-start;gap:14px;padding:20px 18px;border-radius:18px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);font:600 16px/1.2 var(--font-body)}
+.s.work .s-l .ic{width:44px;height:44px;padding:11px;border-radius:13px}
+.s.work .s-l:hover{border-color:rgba(239,59,42,.55);transform:translateY(-3px);background:rgba(255,255,255,.06)}
+@media (max-width:1180px){.s{grid-template-columns:1fr 260px}.s-links{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header class="top" id="top"></header>
+<main class="demo"><div class="wrap"><h1>Every channel. <em>One plan.</em></h1><p>Hover Services or Work in the menu above. Version 4: Search. Try typing "shopify" or "local".</p></div></main>
+<div class="chip">Version 4 · Search <a href="index.html">All versions</a></div>
+<script src="data.js"></script>
+<script src="logo.js"></script>
+<script>
+const POPULAR = ['services/seo','services/ai-seo','services/local-seo','services/google-ads-management','services/meta-ads','services/instagram-ads','services/web-design','services/web-development','services/shopify-web-design','services/social-media-management','services/ai-automation-agency','services/conversion-rate-optimization'];
+window.RENDER = {
+  services: m => {
+    const flat = []; m.groups.forEach(([n, , ls], g) => ls.forEach(([tx, h]) => flat.push([tx, h, n, g])));
+    const pills = `<button type="button" class="s-pill on" data-f="pop">Popular</button>` + m.groups.map(([n], g) => `<button type="button" class="s-pill" data-f="${g}">${esc(n)}</button>`).join('');
+    const links = flat.map(([tx, h, n, g], i) => `<a class="s-l" href="${U(h)}" data-g="${g}" data-pop="${POPULAR.includes(h) ? 1 : 0}" data-t="${esc((tx + ' ' + n).toLowerCase())}" data-n="${esc(tx)}" style="--i:${i % 12}">${linkIco(h, n)}<span>${esc(tx)}</span><small>${esc(n)}</small></a>`).join('');
+    return `<div class="s"><div class="s-main"><div class="s-top"><label class="s-field">${ico('search')}<input class="s-in" type="search" placeholder="Search ${flat.length} services, e.g. shopify, local, google..." autocomplete="off" aria-label="Search services"><kbd>Esc</kbd></label><div class="s-pills">${pills}</div></div><div class="s-body"><div class="s-label">Popular services</div><div class="s-links">${links}</div><div class="s-empty">No service matches that. Try another word, or book a meeting and we will point you right.</div></div><div class="s-foot"><span>${flat.length} services in ${m.groups.length} categories</span><a class="s-link" href="${U(m.page)}">${esc(m.all)}${ARR}</a></div></div><div class="s-side">${ticket(m)}</div></div>`;
+  },
+  'our-work': m => {
+    const [n, d, ls] = m.groups[0];
+    return `<div class="s work"><div class="s-main"><div class="s-top"><h3 style="font:800 24px/1.05 var(--font-display);letter-spacing:-.03em">${esc(n)}</h3><p style="margin:6px 0 0;font-size:14px;color:var(--soft)">${esc(d)}</p></div><div class="s-body"><div class="s-sec"><div class="s-links">${ls.map(([t, h]) => `<a class="s-l" href="${U(h)}">${linkIco(h, n)}<span>${esc(t)}</span></a>`).join('')}</div></div></div><div class="s-foot"><span>Read what our clients say about working with us</span><a class="s-link" href="${U(m.foot[1])}">${esc(m.foot[0])}${ARR}</a></div></div><div class="s-side">${ticket(m)}</div></div>`;
+  },
+};
+function ticket(m) {
+  const c = m.card;
+  return `<aside class="s-tix"><div class="s-tix-top">${MARK}<h3>${esc(c[0])}</h3><p>${esc(c[3] || 'A free strategy call.')}</p></div><div class="s-perf"></div><div class="s-tix-bot"><ul class="s-chips"><li>${ico('flag')}Free, no obligation</li><li>${ico('target')}A plan for your first 90 days</li><li>${ico('users')}Talk to a real strategist</li></ul><a class="s-go" href="${U(c[2])}"${T(c[2])}><i></i>${esc(c[1])}</a></div></aside>`;
+}
+</script>
+<script src="demo.js"></script>
+<script src="booking.js"></script>
+<script>
+/* live filter: Popular by default; pick a category; or type to search every service */
+(function () {
+  const apply = root => {
+    const q = (root.querySelector('.s-in').value || '').trim().toLowerCase();
+    const pill = root.querySelector('.s-pill.on'), f = pill.dataset.f;
+    let n = 0;
+    root.classList.toggle('q', !!q);
+    root.querySelectorAll('.s-l').forEach(a => {
+      const ok = q ? a.dataset.t.includes(q) : f === 'pop' ? a.dataset.pop === '1' : a.dataset.g === f;
+      a.style.display = ok ? '' : 'none'; if (ok) { a.style.setProperty('--i', n % 12); n++; }
+      const s = a.querySelector('span'), tx = a.dataset.n;
+      s.innerHTML = ok && q ? esc(tx).replace(new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'i'), '<mark>$1</mark>') : esc(tx);
+    });
+    root.querySelector('.s-label').textContent = q ? n + (n === 1 ? ' result' : ' results') + ' for "' + q + '"' : f === 'pop' ? 'Popular services' : pill.textContent;
+    root.querySelector('.s-empty').classList.toggle('show', !n);
+    root.querySelector('.s-body').scrollTop = 0;
+  };
+  document.addEventListener('input', e => { const r = e.target.closest && e.target.closest('.s'); if (r && e.target.classList.contains('s-in')) apply(r); });
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('.s-pill'); if (!b) return;
+    const r = b.closest('.s'); r.querySelectorAll('.s-pill').forEach(x => x.classList.toggle('on', x === b)); r.querySelector('.s-in').value = ''; apply(r);
+  });
+  // start on the Popular view
+  document.querySelectorAll('.s').forEach(r => { if (r.querySelector('.s-in')) apply(r); });
+})();
+</script>
+</body>
+</html>

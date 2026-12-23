@@ -600,7 +600,7 @@ main .btn-line:hover{background:var(--ink);color:var(--bg);border-color:var(--in
 .site-foot{border-top:1px solid #2A2826}
 .cta-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(32px,4vw,56px);align-items:center}
 .cta-copy{display:grid;gap:22px;justify-items:start}
-.cta .cta-eye{display:inline-flex;align-items:center;gap:12px;font:600 clamp(17px,1.6vw,22px)/1.2 var(--font-body);letter-spacing:-.015em;color:var(--redt)}
+.cta .cta-eye{display:inline-flex;align-items:center;gap:12px;font:600 18px/1.2 var(--font-body);letter-spacing:-.015em;color:var(--redt)}
 .cta-eye::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 0 5px rgba(217,31,15,.25)}
 .cta h2{font-size:clamp(36px,4.6vw,62px);max-width:none}
 .cta h2>span{display:block}
@@ -797,10 +797,10 @@ html:has(#how) header.hero:has(>.marq)>.wrap.hero-grid{padding-bottom:calc(var(-
 html:has(#how) .band{--pad:56px}
 }
 
-/* ===== Home and About banner, 1620px and below: less empty space above and below the text =====
+/* ===== Home and About banner, all desktop widths: less empty space above and below the text =====
    The turning logo area was 760px tall while the text is far shorter, so the text floated in the
    middle of it. A shorter logo area plus lighter padding keeps the banner compact. */
-@media (min-width:901px) and (max-width:1620px){
+@media (min-width:901px){
 html:has(#how) .hero .stage{height:min(560px,42vw)}
 html:has(#how) header.hero:has(>.marq)>.wrap.hero-grid{padding-top:clamp(18px,2.2vw,34px)!important;padding-bottom:calc(var(--hero-pb) + 16px)!important}
 html:has(#how) header.hero .copy{padding-top:clamp(8px,1.2vw,18px);padding-bottom:calc(var(--ov) * .45)}

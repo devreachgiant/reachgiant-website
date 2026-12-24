@@ -67,6 +67,13 @@ export default async (req, context = {}) => {
 
     if (what === 'site') return reply({ site: await C.liveItem('settings', 'site') });
 
+    /* alt text and titles from the Media screen, applied by every page (assets/js/site-layout.js) */
+    if (what === 'alts') {
+      const ia = await C.liveItem('settings', 'image-alts').catch(() => null);
+      const site = {}; ((ia && ia.alts) || []).forEach(a => { if (a && a.src && a.alt) site[a.src] = a.alt; });
+      return reply({ media: await cached('mediameta', 30000, () => C.liveMediaMeta()), site });
+    }
+
     if (what === 'blog') {
       const posts = await livePosts();
       return reply({ posts: posts.length ? posts.map(blog.listEntry) : null });

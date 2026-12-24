@@ -1108,3 +1108,11 @@ button.ap-rolesel.pop{animation:apRolePop .45s cubic-bezier(.3,1.6,.5,1)}
 .ap-pic-f .ap-note{margin:0 0 14px;padding:10px 12px;border-radius:12px;background:#F6F3EE;color:#5d564d;font-size:13px;line-height:1.5}
 .ap-pic-name.ap-locked{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:#F6F3EE;border:1px solid var(--line,#e6e1d8)}.ap-pic-name.ap-locked svg{width:16px;height:16px;flex:none;opacity:.6}.ap-pic-name.ap-locked code{background:none;padding:0;word-break:break-all}
 .ap-pic-name.ap-locked{justify-content:flex-start}.ap-pic-name.ap-locked code{margin:0;text-align:left;flex:1}
+
+/* picture details: long file names and addresses stay inside the window */
+.ap-modal .ap-mbox{overflow-x:hidden}
+.ap-pic,.ap-pic-f,.ap-pic-prev{min-width:0}
+.ap-pic .ap-f>.ap-pic-addr{display:flex!important;flex-wrap:nowrap;align-items:center;gap:8px;width:100%;min-width:0;justify-content:flex-start}
+.ap-pic .ap-pic-addr code{display:block;flex:1 1 auto;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ap-pic .ap-pic-addr .ap-act{flex:none}
+.ap-pic .ap-pic-name.ap-locked code{overflow-wrap:anywhere;word-break:normal}

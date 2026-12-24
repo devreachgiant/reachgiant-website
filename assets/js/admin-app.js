@@ -1797,7 +1797,7 @@ async function pictureDetails(m, nav) {
   const ext = m.name.split('.').pop(), base = m.name.slice(0, -(ext.length + 1));
   const path = 'assets/images/uploads/' + m.name, kind = mediaKind(m);
   const word = { image: 'picture', video: 'video', audio: 'audio file', doc: 'document' }[kind];
-  const prev = kind === 'image' ? `<img src="${esc(imgSrc(path))}" alt="" data-pv>`
+  const prev = kind === 'image' ? `<img src="${esc(imgSrc(path))}" data-fb="${esc('/' + path)}" alt="" data-pv>`
     : kind === 'video' ? `<video src="${esc(imgSrc(path))}" controls playsinline preload="metadata" data-pv></video>`
     : kind === 'audio' ? `<span class="ap-pic-file">${ico('img')}<b>${esc(ext.toUpperCase())}</b><audio src="${esc(imgSrc(path))}" controls preload="metadata" data-pv></audio></span>`
     : `<span class="ap-pic-file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><b>${esc(ext.toUpperCase())}</b><a class="ap-btn ghost small" href="${esc(imgSrc(path))}" target="_blank" rel="noopener">Open file</a></span>`;

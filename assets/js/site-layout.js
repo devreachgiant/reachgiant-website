@@ -534,6 +534,32 @@ window.rgMediaFallback = el => {
   if (!m || el.dataset.rgTried || (location.port === '' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) return false;
   el.dataset.rgTried = '1'; el.src = '/api/live/media/' + m[1]; return true;
 };
+/* Alt text from the admin's Media screen, applied live: a picture with no alt text of its own (or one this script or the
+   build filled in, marked data-rg-alt) gets the text saved for it in Media. Change it there and every page follows,
+   without a rebuild. Pictures with alt text written by hand are left alone. */
+(() => {
+  if (/\/rg-admin(\/|$)/.test(location.pathname) || (location.port === '' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) return;
+  let A = null;
+  const key = src => { const s = String(src || '').split(/[?#]/)[0]; const up = /assets\/images\/uploads\/([^/]+)$/.exec(s); if (up) return { up: decodeURIComponent(up[1]) }; const site = /(assets\/images\/.+)$/.exec(s); return site ? { site: decodeURIComponent(site[1]) } : null; };
+  const fix = img => {
+    if (!A || img.closest('[data-no-alt]')) return;
+    const k = key(img.getAttribute('src')); if (!k) return;
+    const d = k.up ? A.media[k.up] : { alt: A.site[k.site] };
+    const auto = img.hasAttribute('data-rg-alt'), own = (img.getAttribute('alt') || '').trim() !== '' && !auto;
+    if (own) return;
+    const alt = d && d.alt ? d.alt : '';
+    if (alt) { if (img.alt !== alt) img.alt = alt; img.setAttribute('data-rg-alt', '1'); if (d.title && !img.title) img.title = d.title; }
+    else if (auto) { img.alt = ''; img.removeAttribute('data-rg-alt'); }
+  };
+  const all = root => (root.tagName === 'IMG' ? [root] : root.querySelectorAll ? root.querySelectorAll('img') : []).forEach(fix);
+  const start = d => { A = { media: d.media || {}, site: d.site || {} }; all(document); new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && all(n)))).observe(document.documentElement, { childList: true, subtree: true }); };
+  let c = null; try { c = JSON.parse(sessionStorage.getItem('rg-alts') || 'null'); } catch (e) { /* private mode */ }
+  if (c && Date.now() - c.at < 60e3) { const go = () => start(c.d); document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', go) : go(); return; }
+  fetch('/api/live/alts', { credentials: 'omit' }).then(r => r.ok ? r.json() : null).then(d => {
+    if (!d) return; try { sessionStorage.setItem('rg-alts', JSON.stringify({ at: Date.now(), d })); } catch (e) { /* full */ }
+    document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', () => start(d)) : start(d);
+  }).catch(() => {});
+})();
 if (!/\/rg-admin(\/|$)/.test(location.pathname)) document.addEventListener('error', e => {
   const el = e.target;
   if (el && /^(IMG|VIDEO|AUDIO|SOURCE)$/.test(el.tagName) && !el.hasAttribute('data-full')) window.rgMediaFallback(el);

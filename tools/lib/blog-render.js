@@ -42,7 +42,7 @@ function renderArticle(p, ctx) {
       .replace(/href="https:\/\/www\.reachgiant\.com\/services\/([a-z0-9-]+)\/?"/g, (m, s) => ctx.exists('services/' + s) ? `href="../services/${s}"` : m)
       .replace(/href="https:\/\/www\.reachgiant\.com\/services\/?"/g, 'href="../services"')
       // a picture with no alt text in the article takes the one from the Pictures screen
-      .replace(/<img src="([^"]+)" alt=""/g, (m, src) => { const d = MM[upName(src)]; return d ? `<img src="${src}" alt="${esc(d.alt)}"${d.title ? ` title="${esc(d.title)}"` : ''}` : m; });
+      .replace(/<img src="([^"]+)" alt=""/g, (m, src) => { const d = MM[upName(src)]; return d ? `<img src="${src}" alt="${esc(d.alt)}"${d.title ? ` title="${esc(d.title)}"` : ''} data-rg-alt="1"` : m; });
     const words = String(p.body).split(/\s+/).filter(Boolean).length;
     const mins = Math.max(1, Math.round(words / 220));
     const who = TEAM.find(m => m.re.test(p.author || ''));
@@ -51,7 +51,7 @@ function renderArticle(p, ctx) {
     const byline = p.author || p.date ? `<div class="ba-by up" style="--d:520ms">${p.author ? `<span class="ba-mav">${av}</span>` : ''}<div>${p.author ? `<b>${esc(p.author)}</b>` : ''}<small>${sub}</small></div></div>` : '';
     const metaTitle = p.seo_title ? p.seo_title : p.title + ' | ReachGiant Blog';
     const desc = p.seo_description || p.excerpt || String(p.body).replace(/[#>*_`\[\]()!-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 155);
-    const cover = p.image ? `<figure class="ba-cover"><img src="${esc(fixImg(p.image))}" alt="${esc(p.image_alt || (MM[upName(p.image)] || {}).alt || '')}" decoding="async" fetchpriority="high"></figure>`
+    const cover = p.image ? `<figure class="ba-cover"><img src="${esc(fixImg(p.image))}" alt="${esc(p.image_alt || (MM[upName(p.image)] || {}).alt || '')}"${p.image_alt ? '' : ' data-rg-alt="1"'} decoding="async" fetchpriority="high"></figure>`
       : '<div class="ba-cover ba-nocov" aria-hidden="true"><svg viewBox="522 320 184 156"><use href="#rmark"/></svg></div>';
     const authorHtml = p.author ? `<aside class="ba-author" aria-label="About the author"><span class="ba-av">${who ? `<img src="../assets/images/team/${who.img}" alt="${esc(p.author)}" loading="lazy">` : '<svg viewBox="522 320 184 156" aria-hidden="true"><use href="#rmark"/></svg>'}</span><div><small>Written by</small><b>${esc(p.author)}</b><p>${who ? esc(who.role) + ' at ReachGiant. ' : 'The ReachGiant team. '}<a href="../blog">More articles</a></p></div></aside>` : '';
     // three more articles: same topic first, then the newest

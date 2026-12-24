@@ -22,12 +22,33 @@
      author  blog posts and pictures only; saves wait for an admin or editor to publish, no deleting */
 import { readSession, json, hashPassword, checkPassword, makeSession, cookie, HOURS } from '../lib/auth.mjs';
 import { query, yes, dialect } from '../lib/db.mjs';
-import { bearer, checkToken, createToken, listTokens, revokeToken, moveTokens } from '../lib/tokens.mjs';
+import { bearer, checkToken, createToken, listTokens, revokeToken, revealToken, moveTokens } from '../lib/tokens.mjs';
 import { TOOLS, publicOrigin } from '../lib/mcp-tools.mjs';
 import * as C from '../lib/content.mjs';
 import { mailConfig, readSaved, saveSettings, seal, send, testMail } from '../lib/mail.mjs';
 
-const IMG = /^image\/(jpeg|png|webp|gif|svg\+xml|avif)$/;
+/* every kind of file the media library takes, by type -> file extension. No web pages or scripts. */
+const MEDIA_TYPES = {
+  'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/svg+xml': 'svg', 'image/avif': 'avif', 'image/x-icon': 'ico', 'image/vnd.microsoft.icon': 'ico', 'image/bmp': 'bmp', 'image/tiff': 'tiff', 'image/heic': 'heic',
+  'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov', 'video/ogg': 'ogv', 'video/x-m4v': 'm4v', 'video/mpeg': 'mpeg', 'video/x-msvideo': 'avi',
+  'audio/mpeg': 'mp3', 'audio/mp3': 'mp3', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/ogg': 'ogg', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/aac': 'aac', 'audio/webm': 'weba', 'audio/flac': 'flac',
+  'application/pdf': 'pdf', 'application/msword': 'doc', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+  'application/vnd.ms-excel': 'xls', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
+  'application/vnd.ms-powerpoint': 'ppt', 'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx',
+  'application/vnd.oasis.opendocument.text': 'odt', 'application/vnd.oasis.opendocument.spreadsheet': 'ods', 'application/vnd.oasis.opendocument.presentation': 'odp',
+  'application/rtf': 'rtf', 'text/plain': 'txt', 'text/csv': 'csv', 'application/json': 'json', 'application/zip': 'zip', 'application/x-zip-compressed': 'zip', 'application/epub+zip': 'epub',
+  'font/woff2': 'woff2', 'font/woff': 'woff', 'font/ttf': 'ttf', 'font/otf': 'otf',
+};
+const EXT_TYPES = Object.fromEntries(Object.entries(MEDIA_TYPES).reverse().map(([t, e]) => [e, t]));
+const MEDIA_MAX = 50 * 1024 * 1024;           // one file, after joining its parts
+const PART_MAX = 4.5 * 1024 * 1024;           // one request, as base64 (Netlify takes 6 MB a request)
+/* the file's real type: from what the browser said, or from its extension when the browser said nothing useful */
+const mediaType = (type, name) => {
+  type = String(type || '').toLowerCase();
+  if (MEDIA_TYPES[type]) return type;
+  const ext = String(name || '').toLowerCase().split('.').pop();
+  return EXT_TYPES[ext] || '';
+};
 const ROLES = ['admin', 'editor', 'author'];
 // 400, not 403: Netlify replaces a function's 403 answer with its own 'Not found', which would hide the reason
 const deny = msg => json({ error: msg || 'Your account doesn’t have access to this. Ask an admin.', denied: true }, 400);
@@ -208,14 +229,28 @@ export default async (req) => {
 
     /* ---------- pictures ---------- */
     if (route === 'media') {
-      if (req.method === 'GET') return json({ items: await C.listMedia() });
+      if (req.method === 'GET') { await C.fillMediaMetaFromFile().catch(() => 0); return json({ items: await C.listMedia() }); }
       if (req.method === 'POST') {
         const b = await req.json();
-        const type = String(b.type || ''), data = String(b.data || '').replace(/^data:[^,]+,/, '');
-        if (!IMG.test(type)) return json({ error: 'Only pictures can be uploaded (JPG, PNG, WebP, GIF, SVG, AVIF).' }, 400);
-        if (data.length > 4.5 * 1024 * 1024) return json({ error: 'That picture is too large (3 MB at most).' }, 413);
-        const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/svg+xml': 'svg', 'image/avif': 'avif' }[type];
-        const base = String(b.name || 'picture').toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'picture';
+        const type = mediaType(b.type, b.name), data = String(b.data || '').replace(/^data:[^,]+,/, '');
+        if (!type) return json({ error: 'That kind of file can’t be uploaded. Pictures, videos, audio, PDFs, Office documents, text files, ZIPs and fonts can.' }, 400);
+        if (data.length > PART_MAX) return json({ error: 'That part of the file is too large. Reload the admin and try again.' }, 413);
+        const ext = MEDIA_TYPES[type];
+        const base = String(b.name || 'file').toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'file';
+        const parts = Math.max(1, Math.min(20, Number(b.parts) || 1));
+        if (parts > 1) {   // a big file, sent in parts: keep each part, join them when the last one arrives
+          const id = String(b.upload || '').replace(/[^a-z0-9]/gi, '').slice(0, 24), i = Number(b.part);
+          if (!id || !(i >= 0 && i < parts)) return json({ error: 'Upload part is missing its number.' }, 400);
+          if (i === 0) await C.dropStaleParts().catch(() => 0);
+          await C.putMediaPart(id, i, data, by);
+          if (i < parts - 1) return json({ ok: true, part: i });
+          let name = base + '.' + ext, n = 1;
+          while (await C.getMedia(name)) name = `${base}-${++n}.${ext}`;
+          const size = await C.joinMediaParts(id, parts, name, type, by);
+          if (!size) return json({ error: 'Some parts of the file went missing. Please upload it again.' }, 400);
+          if (size > MEDIA_MAX) { await C.removeMedia(name); return json({ error: 'That file is too large (50 MB at most).' }, 413); }
+          return json({ ok: true, name, path: 'assets/images/uploads/' + name });
+        }
         let name = base + '.' + ext, n = 1;
         while (await C.getMedia(name)) name = `${base}-${++n}.${ext}`;
         await C.putMedia(name, type, data, by);
@@ -230,9 +265,9 @@ export default async (req) => {
         if (!m) return json({ error: 'That picture no longer exists.' }, 404);
         let cur = name, changedFiles = false;
         if (b.data) {
-          const type = String(b.type || ''), data = String(b.data).replace(/^data:[^,]+,/, '');
-          if (type !== m.mime) return json({ error: 'The new picture must be the same file type (' + m.mime.replace('image/', '').toUpperCase() + ').' }, 400);
-          if (data.length > 4.5 * 1024 * 1024) return json({ error: 'That picture is too large (3 MB at most).' }, 413);
+          const type = mediaType(b.type, name), data = String(b.data).replace(/^data:[^,]+,/, '');
+          if (type !== m.mime) return json({ error: 'The new file must be the same type (' + (MEDIA_TYPES[m.mime] || m.mime).toUpperCase() + ').' }, 400);
+          if (data.length > PART_MAX) return json({ error: 'That file is too large to replace here (3 MB at most). Upload it as a new file instead.' }, 413);
           await C.putMedia(name, type, data, by); changedFiles = true;
         }
         const ext = name.split('.').pop();
@@ -283,6 +318,11 @@ export default async (req) => {
         return json({ ok: true, id: t.id, token: t.token, scope: b.scope === 'content' ? 'content' : 'full' });
       }
       if (b.action === 'revoke') { await revokeToken(b.id); return json({ ok: true }); }
+      if (b.action === 'reveal') {   // the Copy button in the token list
+        if (s.via === 'token') return deny('Tokens can’t be copied through MCP.');
+        const t = await revealToken(b.id);
+        return t ? json({ ok: true, token: t }) : json({ error: 'This token was made before tokens could be copied again. Create a new one and revoke this one.' }, 400);
+      }
       return json({ error: 'Unknown action' }, 400);
     }
 
@@ -357,6 +397,13 @@ export default async (req) => {
 };
 
 /* keep only the fields each kind of content uses */
+/* a picture's address as kept in the alt-text list (same rule as tools/lib/image-alts.js): "assets/..." without domain, ../ or ?query */
+const altSrc = s => {
+  let v = String(s == null ? '' : s).trim().split(/[?#]/)[0];
+  v = v.replace(/^https?:\/\/[^/]+/i, '').replace(/^(?:\.{1,2}\/)+/, '').replace(/^\/+/, '');
+  try { v = decodeURIComponent(v); } catch (e) { /* keep it as written */ }
+  return /^assets\/[A-Za-z0-9._~\/ +%()\-]+$/.test(v) && !/\.\./.test(v) ? v : '';
+};
 function clean(c, d) {
   const str = (v, max = 400) => String(v == null ? '' : v).slice(0, max);
   if (c === 'blog') return {
@@ -364,6 +411,7 @@ function clean(c, d) {
     author: str(d.author, 80), image: str(d.image, 600), ...(d.image_alt ? { image_alt: str(d.image_alt, 200) } : {}), excerpt: str(d.excerpt, 400),
     topic: ['', 'ai', 'seo', 'google-ads', 'meta-ads', 'web', 'strategy'].includes(d.topic) ? d.topic : '',
     link: str(d.link, 600), published: d.published !== false, body: str(d.body, 200000),
+    ...(d.published !== false && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?Z$/.test(d.publish_at || '') ? { publish_at: d.publish_at } : {}),
     ...(String(d.seo_title || '').trim() ? { seo_title: str(d.seo_title, 120).trim() } : {}),
     ...(String(d.seo_description || '').trim() ? { seo_description: str(d.seo_description, 300).trim() } : {}),
   };
@@ -371,10 +419,15 @@ function clean(c, d) {
     name: str(d.name, 120), ...(d.order ? { order: +d.order } : {}), file: str(d.file, 200),
     ...(/^(?:[a-z0-9-]+\/)?[a-z0-9-]+\.html$/.test(d.copyOf || '') ? { copyOf: d.copyOf } : {}), title: str(d.title, 200), description: str(d.description, 400),
     ...(/^(?:[a-z0-9-]+\/)?[a-z0-9-]+$/.test(d.path || '') ? { path: d.path } : {}),
+    ...(d.hidden ? { hidden: true } : {}), ...(d.hidden && d.removed ? { removed: true } : {}),   // draft / deleted: off the website ("Page not found")
     changes: (Array.isArray(d.changes) ? d.changes : []).filter(x => x && x.find && x.replace != null && x.find !== x.replace).slice(0, 1000)
       .map(x => ({ find: str(x.find, 4000), replace: str(x.replace, 4000), ...(x.was && x.was !== x.find ? { was: str(x.was, 4000) } : {}) })),
   };
   if (Array.isArray(d.rules)) return { rules: d.rules.map(r => ({ from: str(r.from, 300).trim(), to: str(r.to, 600).trim(), code: +r.code === 302 ? 302 : 301 })) }; // redirects
+  if (Array.isArray(d.alts)) {   // alt text for pictures in the site's own files: "assets/..." addresses only, one text per picture
+    const seen = new Set();
+    return { alts: d.alts.map(a => ({ src: altSrc(a && a.src), alt: str(a && a.alt, 300).trim() })).filter(a => a.src && a.alt && !seen.has(a.src) && seen.add(a.src)).slice(0, 2000) };
+  }
   return d; // settings: the editor sends the full shape
 }
 
@@ -405,7 +458,7 @@ function publishMode() {
 function scopeOf(c, slug) {
   if (c === 'blog') return 'blog';
   if (c === 'pages') return 'pages';
-  if (c === 'settings') return slug === 'redirects' ? 'redirects' : slug === 'site' ? 'site' : '';
+  if (c === 'settings') return slug === 'redirects' ? 'redirects' : slug === 'site' ? 'site' : slug === 'image-alts' ? 'imagealts' : '';
   return '';
 }
 async function publish(by, what = '', only = '') {

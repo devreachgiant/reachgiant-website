@@ -79,7 +79,7 @@ export default async (req) => {
       const rw = rewriteOf(addr); if (rw) add(rw);
       for (const s of stems) {
         const d = await C.liveItem('pages', s);
-        if (d) return reply({ file: d.file || s + '.html', title: d.title || '', description: d.description || '', changes: (d.changes || []).filter(c => c && c.find && c.replace != null && c.replace !== c.find).map(c => ({ find: c.find, replace: c.replace, was: c.was || '' })) });
+        if (d) return reply({ file: d.file || s + '.html', ...(d.hidden ? { hidden: true } : {}), title: d.title || '', description: d.description || '', changes: (d.changes || []).filter(c => c && c.find && c.replace != null && c.replace !== c.find).map(c => ({ find: c.find, replace: c.replace, was: c.was || '' })) });
       }
       return reply({});
     }
@@ -87,9 +87,21 @@ export default async (req) => {
     if (what.startsWith('media/')) {
       const name = decodeURIComponent(what.slice(6));
       if (!/^[\w.\-]+$/.test(name)) return reply({ error: 'Not found' }, 404);
+      if (name.startsWith('.')) return reply({ error: 'Not found' }, 404);
+      const info = await C.mediaInfo(name);
+      if (!info) return reply({ error: 'Not found' }, 404, { 'Cache-Control': 'no-store', 'Netlify-CDN-Cache-Control': 'no-store' });
+      const SLICE = 3 * 1024 * 1024, total = Number(info.size) || 0;   // a function answer can't be larger than 6 MB
+      const rg = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range') || '');
+      if (rg || total > SLICE) {
+        let a = rg && rg[1] !== '' ? Number(rg[1]) : 0, z = rg && rg[2] !== '' ? Number(rg[2]) : total - 1;
+        if (rg && rg[1] === '' && rg[2] !== '') { a = Math.max(0, total - Number(rg[2])); z = total - 1; }
+        if (a >= total) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${total}` } });
+        z = Math.min(z, total - 1, a + SLICE - 1);
+        const buf = await C.mediaSlice(name, a, z - a + 1);
+        return new Response(buf, { status: 206, headers: { 'Content-Type': info.mime || 'application/octet-stream', 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${a}-${a + buf.length - 1}/${total}`, 'Cache-Control': 'public, max-age=300' } });
+      }
       const m = await C.getMedia(name);
-      if (!m) return reply({ error: 'Not found' }, 404, { 'Cache-Control': 'no-store', 'Netlify-CDN-Cache-Control': 'no-store' });
-      return new Response(Buffer.from(m.data, 'base64'), { headers: { 'Content-Type': m.mime || 'application/octet-stream', 'Cache-Control': 'public, max-age=300', 'Netlify-CDN-Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400' } });
+      return new Response(Buffer.from(m.data, 'base64'), { headers: { 'Accept-Ranges': 'bytes', 'Content-Type': m.mime || 'application/octet-stream', 'Cache-Control': 'public, max-age=300', 'Netlify-CDN-Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400' } });
     }
     return reply({ error: 'Not found' }, 404);
   } catch (e) {

@@ -80,8 +80,11 @@
 
   /* ---- title and description ---- */
   function meta(sel, v) { const m = document.querySelector(sel); if (m && m.getAttribute('content') !== v) m.setAttribute('content', v); }
+  /* a page made a draft or deleted in the admin: send the visitor to "Page not found" */
+  const gone = () => { try { document.documentElement.style.visibility = 'hidden'; } catch (e) {} location.replace(root + '404'); };
   function apply(d) {
     if (!d) return;
+    if (d.hidden) return gone();
     if (d.title && document.title !== d.title) {
       document.title = d.title;
       meta('meta[property="og:title"]', d.title); meta('meta[name="twitter:title"]', d.title);
@@ -95,6 +98,9 @@
   /* ---- start ---- */
   let cached = null;
   try { cached = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  // the last build marked this page hidden: keep it out of sight until the server says otherwise
+  const markedHidden = !!document.querySelector('meta[name="rg-hidden"]');
+  if (markedHidden) { try { document.documentElement.style.visibility = 'hidden'; } catch (e) {} }
   const run = fn => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn, { once: true }) : fn();
   run(() => {
     apply(cached);
@@ -103,7 +109,9 @@
     fetch(root + 'api/live/page?p=' + encodeURIComponent(addr), { headers: { accept: 'application/json' }, signal: ctl ? ctl.signal : undefined })
       .then(r => r.ok && /json/.test(r.headers.get('content-type') || '') ? r.json() : null)
       .then(d => {
-        if (!d) return;
+        if (!d) { if (markedHidden) gone(); return; }
+        if (d.hidden) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} return gone(); }
+        if (markedHidden) { try { document.documentElement.style.visibility = ''; } catch (e) {} }   // put back on the website since the last build
         const now = JSON.stringify(d), was = cached ? JSON.stringify(cached) : '';
         if (now === was || (!was && !d.title && !d.description && !(d.changes || []).length)) return;
         try { localStorage.setItem(KEY, now); } catch (e) {}
@@ -111,7 +119,7 @@
         if (cached && cached.changes && cached.changes.length && !sessionStorage.getItem(KEY)) { try { sessionStorage.setItem(KEY, '1'); } catch (e) {} location.reload(); return; }
         apply(d);
       })
-      .catch(() => {})
+      .catch(() => { if (markedHidden) gone(); })
       .then(() => { if (timer) clearTimeout(timer); });
   });
 })();

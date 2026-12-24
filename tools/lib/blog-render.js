@@ -89,7 +89,9 @@ ${more.map((o, i) => `<li class="bl-card" style="--i:${i}"><a href="${esc(href(o
 /* posts (each with .slug) -> the posts that are shown, in the order of the blog list.
    Original posts keep their "order"; new ones (no "order") go by date, newest first, ahead of them. */
 function orderPosts(raw) {
-  const posts = raw.filter(p => p && p.title && p.published !== false);
+  const now = Date.now();
+  // a scheduled post (publish_at in the future) stays off the website until that time
+  const posts = raw.filter(p => p && p.title && p.published !== false && !(p.publish_at && Date.parse(p.publish_at) > now));
   posts.forEach(p => { p.date = day(p.date); p.hasPage = !!String(p.body || '').trim(); });
   const fresh = posts.filter(p => !p.order).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   const old = posts.filter(p => p.order).sort((a, b) => a.order - b.order);

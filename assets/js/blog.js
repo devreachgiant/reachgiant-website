@@ -287,6 +287,20 @@ pgBox.addEventListener('click', e => {
 });
 
 markChips(); render(false);
+/* a newer list from the admin (assets/js/live-blog.js): update the cards in place, no page reload,
+   so pictures that are already loading are not thrown away and fetched again */
+addEventListener('rg:blog-update', e => {
+  const raw = Array.isArray(e.detail) ? e.detail : null; if (!raw || !raw.length) return;
+  let last = '9999-12-31';
+  const next = raw.map((p, i) => { if (p.date) last = p.date; return Object.assign({}, p, { _d: p.date || last, _i: i }); })
+    .sort((a, b) => b._d.localeCompare(a._d) || a._i - b._i);
+  next.forEach(p => { p._t = topicOf(p); p._s = (p.title + ' ' + (p.excerpt || '') + ' ' + topicName(p._t)).toLowerCase(); });
+  POSTS.length = 0; next.forEach(p => POSTS.push(p));
+  Object.keys(counts).forEach(k => delete counts[k]); counts.all = POSTS.length;
+  POSTS.forEach(p => counts[p._t] = (counts[p._t] || 0) + 1);
+  chips.querySelectorAll('button').forEach(b => { const n = b.querySelector('span'); if (n) n.textContent = counts[b.dataset.t] || 0; });
+  render(false, true);
+});
 requestAnimationFrame(moveInd);
 document.fonts && document.fonts.ready.then(moveInd);
 }

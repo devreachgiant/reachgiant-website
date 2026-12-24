@@ -21,6 +21,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const LIVE = 'https://www.reachgiant.com';
 const { localizeLinks } = require('./local-links');
+const IMGALT = require('./lib/image-alts');
 const { orderPosts, listEntry, renderArticle, topicOf, topicName, esc, nice, day, TEAM, upName } = require('./lib/blog-render');
 const depthOf = f => f.replace(/\\/g, '/').split('/').length - 1;
 const rel = (...p) => path.join(ROOT, ...p);
@@ -224,6 +225,11 @@ function swapText(h, from, to) {
 }
 
 let MOVED = {};
+/* a page made a draft or deleted in the admin: a marker that assets/js/live-pages.js reads (it sends visitors to 404) */
+function markHidden(h, on) {
+  h = h.replace(/\s*<meta name="rg-hidden" content="1">/g, '');
+  return on ? h.replace(/<head([^>]*)>/i, m => m + '<meta name="rg-hidden" content="1">') : h;
+}
 function buildPages() {
   const pages = readJsonDir(rel('content/pages'));
   // On your computer the build changes the page files in place. .data/applied.json remembers
@@ -259,7 +265,7 @@ function buildPages() {
       (old.texts || []).slice().reverse().forEach(t => { h = swapText(h, t.to, t.from).h; });
       (old.meta || []).forEach((v, i) => { if (v != null) h = setMeta(h, i, v); });
     }
-    if (!p) { if (h !== before) { write(file, h); changed++; } return; }
+    if (!p) { h = markHidden(h, false); if (h !== before) { write(file, h); changed++; } return; }
     // 2. apply the saved title, description and text changes
     const rec = { meta: META.map(re => { const m = re.exec(h); return m ? m[1] : null; }), texts: [] };
     const cur = i => rec.meta[i] == null ? null : unesc(rec.meta[i]);
@@ -276,6 +282,7 @@ function buildPages() {
       rec.texts.push({ from: hit, to: rep });
     });
     if (rec.texts.length || rec.meta.some((v, i) => { const m = META[i].exec(h); return (m ? m[1] : null) !== v; })) next[fileName] = rec;
+    h = markHidden(h, p.hidden);
     h = localizeLinks(h, depthOf(fileName)).html;
     if (h !== before) { write(file, h); changed++; }
     // the page's new address: the same page, with its own address in the canonical and share links
@@ -309,6 +316,7 @@ function buildPages() {
       if (!hit) return;
       h = swapText(h, hit, hit === c.find || hit === c.was ? c.replace : esc(c.replace).replace(/&quot;/g, '"')).h;
     });
+    h = markHidden(h, p.hidden);
     h = localizeLinks(h, depthOf(p.file)).html;
     next[p.file] = { copy: true, from: p.copyOf };
     if (!fs.existsSync(rel(p.file)) || read(rel(p.file)) !== h) { fs.mkdirSync(path.dirname(rel(p.file)), { recursive: true }); write(rel(p.file), h); changed++; }
@@ -350,8 +358,11 @@ async function pullFromDatabase() {
     if (!fs.existsSync(f) || read(f) !== s) write(f, s);
   });
   // picture details from the Pictures screen (alt text used where a post gives none)
-  const meta = {}; media.forEach(m => { if (m.alt || m.title) meta[m.name] = { alt: m.alt || '', title: m.title || '' }; });
-  const mf = rel('content', 'settings', 'media.json'), ms = JSON.stringify(meta, null, 2) + '\n';
+  // text in the database wins; a picture with none there keeps what the committed file has (another database can be behind)
+  const mf = rel('content', 'settings', 'media.json');
+  let had = {}; try { had = JSON.parse(read(mf)); } catch (e) {}
+  const meta = {}; media.forEach(m => { const h = had[m.name] || {}; const alt = m.alt || h.alt || '', title = m.title || h.title || ''; if (alt || title) meta[m.name] = { alt, title }; });
+  const ms = JSON.stringify(meta, null, 2) + '\n';
   if (!fs.existsSync(mf) || read(mf) !== ms) { fs.mkdirSync(path.dirname(mf), { recursive: true }); write(mf, ms); }
   // pictures: only the ones missing from the uploads folder, or with another size, are read from the database
   let wrote = 0;
@@ -364,7 +375,9 @@ async function pullFromDatabase() {
   }
   // a picture deleted or renamed in the admin leaves the uploads folder too
   const upDir = rel('assets', 'images', 'uploads'), inDb = new Set(media.map(m => m.name));
-  if (media.length && fs.existsSync(upDir)) fs.readdirSync(upDir).forEach(f => { if (!inDb.has(f) && fs.statSync(path.join(upDir, f)).isFile()) fs.unlinkSync(path.join(upDir, f)); });
+  // Only on this computer: on a Netlify build the database can be behind the committed files (another
+  // database, not copied yet), and deleting would take committed pictures off the website (broken images).
+  if (!process.env.NETLIFY && media.length && fs.existsSync(upDir)) fs.readdirSync(upDir).forEach(f => { if (!inDb.has(f) && fs.statSync(path.join(upDir, f)).isFile()) fs.unlinkSync(path.join(upDir, f)); });
   await closeDb();
   console.log(`Content: from the admin database (${items.length} items, ${media.length} pictures)`);
 }
@@ -431,6 +444,33 @@ function buildCustomCode() {
   console.log(`Custom code: ${changed} page(s) updated of ${files.length}`);
 }
 
+/* =====================================================================
+   2d. ALT TEXT FOR PICTURES IN THE SITE'S OWN FILES (content/settings/image-alts.json, set with the MCP tool update_image_alts)
+   Written into the <img> tags of every page. Runs after every build and is safe to repeat: see tools/lib/image-alts.js.
+   ===================================================================== */
+function buildImageAlts() {
+  const map = new Map();
+  try { (JSON.parse(read(rel('content/settings/image-alts.json'))).alts || []).forEach(a => { const k = IMGALT.altSrc(a && a.src), v = String((a && a.alt) || '').trim(); if (k && v) map.set(k, v); }); } catch (e) { /* no list yet */ }
+  const SKIP = new Set(['rg-admin', 'tools', 'mega-menu-versions', 'node_modules', 'netlify', 'content', 'assets']);
+  const files = [];
+  (function walk(dir) {
+    fs.readdirSync(dir, { withFileTypes: true }).forEach(e => {
+      if (e.name.startsWith('.')) return;
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) { if (!SKIP.has(e.name)) walk(full); }
+      else if (e.name.endsWith('.html') && !e.name.startsWith('_')) files.push(full);
+    });
+  })(ROOT);
+  let pages = 0, set = 0, back = 0;
+  files.forEach(f => {
+    const old = fs.readFileSync(f, 'utf8');
+    if (!/<img\b/i.test(old)) return;
+    const r = IMGALT.apply(old, map);
+    if (r.html !== old) { fs.writeFileSync(f, r.html); pages++; set += r.set; back += r.reverted; }
+  });
+  console.log(`Picture alt text: ${map.size} in the list, ${set} picture(s) set and ${back} cleared on ${pages} page(s)`);
+}
+
 const want = k => !ONLY.length || ONLY.includes(k);
 (async () => {
   console.log('Building the site ...' + (ONLY.length ? ' (' + ONLY.join(', ') + ')' : ''));
@@ -443,5 +483,6 @@ const want = k => !ONLY.length || ONLY.includes(k);
   if (want('redirects')) { buildRedirects(); lap('redirects'); }
   if (want('pages')) { buildPages(); lap('pages'); buildPageIndex(); lap('page list'); }
   buildCustomCode(); lap('custom code');
+  buildImageAlts(); lap('picture alt text');
   console.log(warnings.length ? `Done, with ${warnings.length} warning(s) above.` : 'Done.');
 })();

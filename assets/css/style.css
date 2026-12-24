@@ -802,7 +802,7 @@ html:has(#how) .band{--pad:56px}
    middle of it. A shorter logo area plus lighter padding keeps the banner compact. */
 @media (min-width:901px){
 html:has(#how) .hero .stage{height:min(560px,42vw)}
-html:has(#how) header.hero:has(>.marq)>.wrap.hero-grid{padding-top:clamp(18px,2.2vw,34px)!important;padding-bottom:calc(var(--hero-pb) + 16px)!important}
+html:has(#how) header.hero:has(>.marq)>.wrap.hero-grid{padding-top:clamp(18px,2.2vw,34px)!important;padding-bottom:calc(var(--hero-pb) + 16px + clamp(32px,3.4vw,64px))!important}
 html:has(#how) header.hero .copy{padding-top:clamp(8px,1.2vw,18px);padding-bottom:calc(var(--ov) * .45)}
 }
 @media (max-width:900px){
@@ -814,3 +814,25 @@ html:has(#how) header.hero .copy{padding-top:clamp(4px,1.6vw,14px)}
 html:has(#mission) header.hero:has(>.marq)>.wrap.hero-grid{padding-top:clamp(40px,3.6vw,58px)!important}
 html:has(#mission) header.hero .copy{padding-bottom:calc(var(--ov) * 1.1)}
 }
+/* About banner: its text block is taller than Home's, so the "Powered by Giant" card needs more room above the big scrolling words */
+@media (min-width:901px){
+html:has(#mission) header.hero:has(>.marq)>.wrap.hero-grid{padding-bottom:calc(var(--hero-pb) + 16px + clamp(32px,3.4vw,64px) + clamp(28px,3vw,56px))!important}
+}
+
+/* ===== Sticky header =====
+   assets/js/site-layout.js pins the header to the window (a spacer keeps its place). At the top of the page it looks as
+   before. Scrolling down hides it; scrolling up brings it back as a floating glass bar around the header content only. */
+.top.is-fixed{position:fixed;top:0;left:0;right:0;z-index:1000;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.top.is-fixed .wrap{position:relative;isolation:isolate;transition:height .45s cubic-bezier(.16,1,.3,1),margin .45s cubic-bezier(.16,1,.3,1)}
+.top.is-fixed .wrap::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:max(8px,calc(var(--g) - 30px));right:max(8px,calc(var(--g) - 11px));border-radius:999px;background:rgba(14,13,12,.72);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 18px 44px -18px rgba(0,0,0,.7);opacity:0;transform:scale(.97);transition:opacity .4s ease,transform .45s cubic-bezier(.16,1,.3,1);pointer-events:none}
+.top.is-fixed.scrolled .wrap{height:64px;margin-top:12px;grid-template-rows:100%}
+.top.is-fixed.scrolled .wrap::before{opacity:1;transform:none}
+.top.is-fixed.scrolled .top-talk{min-height:44px}
+.top.is-fixed.hide{transform:translateY(calc(-100% - 16px))}
+.top.is-fixed.enter{animation:topIn .6s cubic-bezier(.16,1,.3,1) both}
+@keyframes topIn{from{transform:translateY(calc(-100% - 16px))}to{transform:none}}
+/* no glass support: a solid dark bar instead */
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.top.is-fixed .wrap::before{background:rgba(14,13,12,.96)}}
+@media (max-width:700px){.top.is-fixed.scrolled .wrap{padding-inline:26px 16px;margin-top:8px;height:60px}.top.is-fixed .wrap::before{left:8px;right:8px}}
+.top-spacer{display:block;height:88px}
+@media (prefers-reduced-motion:reduce){.top.is-fixed,.top.is-fixed .wrap,.top.is-fixed .wrap::before{transition:none}.top.is-fixed.enter{animation:none}}

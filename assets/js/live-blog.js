@@ -1,7 +1,7 @@
 /* ===== Blog list saved in the admin panel shows without a new deploy =====
    Loaded between assets/data/blog-posts.js (the list the last build made) and assets/js/blog.js.
    It swaps in the published list kept from the last visit, then asks /api/live/blog for a newer one;
-   if that differs from what the page was drawn with, the page loads once more with it. ===== */
+   if that differs from what the page was drawn with, the cards are updated in place (no reload). ===== */
 (() => {
   if (location.protocol === 'file:' || typeof fetch !== 'function') return;
   const KEY = 'rg_live_blog_v1';
@@ -21,8 +21,10 @@
       const now = JSON.stringify(list);
       try { localStorage.setItem(KEY, now); } catch (e) {}
       if (now !== used) {
-        let again = false; try { again = sessionStorage.getItem(KEY) === String(now.length); sessionStorage.setItem(KEY, String(now.length)); } catch (e) {}
-        if (!again) location.reload();
+        // update the list in place (assets/js/blog.js listens); a page reload would restart every picture
+        window.BLOG_POSTS = list; used = now;
+        const fire = () => dispatchEvent(new CustomEvent('rg:blog-update', { detail: list }));
+        if (document.readyState === 'loading') addEventListener('DOMContentLoaded', fire, { once: true }); else fire();
       }
     })
     .catch(() => {})

@@ -1,8 +1,10 @@
 /* Access tokens for the MCP endpoint (netlify/functions/mcp.mjs).
-   A token acts as the admin account that created it. Only a SHA-256 hash is stored, so a token can be shown once only.
+   A token acts as the admin account that created it. A SHA-256 hash checks it; a copy encrypted with
+   ADMIN_SESSION_SECRET (AES-256-GCM) lets an admin copy it again later from the MCP screen.
    The tokens are long and random (256 bits), so a plain hash is enough here (no slow password hash needed). */
 import { createHash, randomBytes } from 'node:crypto';
 import { query, yes } from './db.mjs';
+import { seal, unseal } from './mail.mjs';
 
 const hash = t => createHash('sha256').update(String(t)).digest('hex');
 const now = () => new Date().toISOString();
@@ -17,12 +19,20 @@ export const SCOPES = ['content', 'full'];
 export async function createToken(email, name, by, scope = 'content') {
   const token = 'rgmcp_' + randomBytes(32).toString('base64url');
   const id = randomBytes(6).toString('hex');
-  await query('INSERT INTO mcp_tokens (id, name, prefix, token_hash, user_email, created_at, created_by, scope) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-    [id, String(name || '').trim().slice(0, 60) || 'Untitled token', token.slice(0, 12), hash(token), email, now(), by || '', scope === 'full' ? 'full' : 'content']);
+  let secret = ''; try { secret = seal(token); } catch (e) { /* no ADMIN_SESSION_SECRET: the token can't be copied again later */ }
+  await query('INSERT INTO mcp_tokens (id, name, prefix, token_hash, user_email, created_at, created_by, scope, secret) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    [id, String(name || '').trim().slice(0, 60) || 'Untitled token', token.slice(0, 12), hash(token), email, now(), by || '', scope === 'full' ? 'full' : 'content', secret]);
   return { id, token };
 }
 export async function listTokens() {
-  return query('SELECT id, name, prefix, user_email, created_at, created_by, last_used, scope FROM mcp_tokens ORDER BY created_at DESC');
+  const rows = await query("SELECT id, name, prefix, user_email, created_at, created_by, last_used, scope, CASE WHEN secret <> '' THEN 1 ELSE 0 END AS can_copy FROM mcp_tokens ORDER BY created_at DESC");
+  return rows.map(r => ({ ...r, can_copy: !!Number(r.can_copy) }));
+}
+/* the full token again, for the Copy button (admins only; checked by the caller) */
+export async function revealToken(id) {
+  const [r] = await query('SELECT secret, token_hash FROM mcp_tokens WHERE id = ?', [String(id)]);
+  const t = r && r.secret ? unseal(r.secret) : '';
+  return t && hash(t) === r.token_hash ? t : '';
 }
 export async function revokeToken(id) {
   await query('DELETE FROM mcp_tokens WHERE id = ?', [String(id)]);

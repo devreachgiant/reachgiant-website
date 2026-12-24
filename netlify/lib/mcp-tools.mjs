@@ -91,12 +91,13 @@ SETTINGS:
      "href" is a page name ("about-us", "services/seo", "./" for home) or a full https:// address. code.head / code.footer are custom HTML
      (meta tags, scripts) added to every page. Always get_content "site" first and send the complete object back, only changing what is needed.
   "redirects" = { rules: [{ from: "/old", to: "/new", code: 301 | 302 }] }. Send the complete list.
+  "image-alts" = { alts: [{ src: "assets/images/team/annie.jpg", alt: "..." }] }: alt text for pictures that are files of the website (not in the media library), applied on every page. Use update_image_alts instead of editing it by hand.
 
 SEO: the Google title and description of a page are its title/description; of a blog post seo_title/seo_description (the post title/excerpt are used when empty). Good: title up to ~60 characters, description 70-160. seo_report finds what is missing or too long; update_content / edit_page fix it. Picture alt text: update_media.
 
 ACCOUNTS, EMAIL SETTINGS, TOKENS (only with a full-access token): list_accounts, manage_account, update_my_profile, get_email_settings, update_email_settings, send_test_email, list_mcp_tokens, create_mcp_token, revoke_mcp_token. Treat these with care: never create accounts, change passwords or create tokens unless the user asked for exactly that, and do not repeat passwords or tokens in later messages.
 
-PICTURES: uploaded pictures live in the media library and are used as "assets/images/uploads/<name>". Give every picture alt text.`;
+PICTURES: uploaded pictures live in the media library and are used as "assets/images/uploads/<name>". Give every picture alt text. Pictures that are part of the website's own files (assets/images/team/..., assets/images/our-work/...) get their alt text with update_image_alts.`;
 
 export const TOOLS = [
   {
@@ -175,7 +176,7 @@ export const TOOLS = [
   },
   {
     name: 'upload_media', write: true,
-    description: 'Upload a picture (JPG, PNG, WebP, GIF, SVG or AVIF, 3 MB at most). Send the file as base64. Returns the name to use in posts: "assets/images/uploads/<name>". Afterwards use update_media to set alt text, and publish.',
+    description: 'Upload a file to the media library: a picture, video, audio file, PDF, Office document, text file, ZIP or font (about 3 MB at most through MCP; bigger files upload in the admin). Send the file as base64. Returns the name to use in posts: "assets/images/uploads/<name>". Afterwards use update_media to set alt text, and publish.',
     inputSchema: { type: 'object', properties: { name: { type: 'string', description: 'A file name such as "migration-checklist-cover" (the extension and a free name are chosen for you).' }, type: { type: 'string', description: 'MIME type, e.g. image/webp.' }, data_base64: { type: 'string', description: 'The file content, base64 encoded (no "data:" prefix needed).' }, alt: { type: 'string', description: 'Optional alt text to set straight away.' }, title: { type: 'string' } }, required: ['name', 'type', 'data_base64'], additionalProperties: false },
     async run(a, api) {
       const up = must(await api('POST', 'media', { body: { name: a.name, type: a.type, data: a.data_base64 } }));
@@ -193,6 +194,25 @@ export const TOOLS = [
       const body = { name: a.name, alt: a.alt != null ? a.alt : cur.alt || '', title: a.title != null ? a.title : cur.title || '', ...(a.new_name ? { newName: a.new_name } : {}), ...(a.data_base64 ? { data: a.data_base64, type: a.type || cur.mime } : {}) };
       const d = must(await api('PUT', 'media', { body }));
       return { updated: true, name: d.name, path: d.path };
+    },
+  },
+  {
+    name: 'update_image_alts', write: true,
+    description: 'Set alt text for pictures that are files of the website itself (for example assets/images/team/annie.jpg or assets/images/our-work/...), not pictures in the media library (use update_media for assets/images/uploads/...). The text is written into every page that shows the picture, only where the picture has no alt text of its own. It is added to the list already saved; an empty alt removes a picture from the list. Nothing is on the website until publish is true (or you call publish).',
+    inputSchema: { type: 'object', properties: { images: { type: 'array', description: 'The pictures and their alt text.', items: { type: 'object', properties: { src: { type: 'string', description: 'Picture address as on the website, e.g. "assets/images/team/annie.jpg" (a full https address or a leading ../ is accepted).' }, alt: { type: 'string', description: 'What the picture shows, up to 300 characters. Empty removes the saved text.' } }, required: ['src', 'alt'], additionalProperties: false } }, publish: { type: 'boolean', description: 'Put it on the website now.' } }, required: ['images'], additionalProperties: false },
+    async run(a, api) {
+      const key = s => { let v = String(s == null ? '' : s).trim().split(/[?#]/)[0]; v = v.replace(/^https?:\/\/[^/]+/i, '').replace(/^(?:\.{1,2}\/)+/, '').replace(/^\/+/, ''); try { v = decodeURIComponent(v); } catch (e) { /* as written */ } return /^assets\/[A-Za-z0-9._~\/ +%()\-]+$/.test(v) && !/\.\./.test(v) ? v : ''; };
+      const imgs = Array.isArray(a.images) ? a.images : [];
+      if (!imgs.length) throw new ToolError('Send at least one picture: { src, alt }.');
+      const bad = imgs.filter(x => !key(x && x.src)).map(x => String((x && x.src) || '').slice(0, 80));
+      if (bad.length) throw new ToolError('These addresses are not pictures in the website\'s assets folder (they must look like assets/images/...): ' + bad.join('; ') + '. Uploaded pictures use update_media.');
+      const cur = await api('GET', 'item', { query: { c: 'settings', s: 'image-alts' } });
+      const have = cur.status === 200 && cur.data && cur.data.data && Array.isArray(cur.data.data.alts) ? cur.data.data.alts : [];
+      const next = new Map(have.map(x => [key(x.src), x.alt]));
+      imgs.forEach(x => { const k = key(x.src), t = String(x.alt == null ? '' : x.alt).trim(); if (t) next.set(k, t); else next.delete(k); });
+      const alts = [...next].map(([src, alt]) => ({ src, alt }));
+      const r = must(await api('PUT', 'item', { query: { c: 'settings', s: 'image-alts' }, body: { data: { alts }, publish: !!a.publish } }));
+      return { saved: true, pictures_in_list: alts.length, changed: imgs.map(x => key(x.src)), published: r.published ? { ok: r.published.ok, message: r.published.message } : null, pending: r.pending };
     },
   },
   {

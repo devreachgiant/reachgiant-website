@@ -25,7 +25,7 @@ export function seal(plain) {
   const enc = Buffer.concat([c.update(String(plain), 'utf8'), c.final()]);
   return ['v1', iv.toString('base64'), c.getAuthTag().toString('base64'), enc.toString('base64')].join(':');
 }
-function unseal(s) {
+export function unseal(s) {
   try {
     const [v, iv, tag, enc] = String(s || '').split(':');
     if (v !== 'v1') return '';

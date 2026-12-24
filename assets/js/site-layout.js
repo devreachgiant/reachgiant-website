@@ -441,6 +441,38 @@ ${logo}
 <ul>${[...S().menu, S().cta].map(mobileItem).join('')}</ul></details>
 </div>
 </div>`);
+  stickyHeader(el);
+}
+
+/* Sticky header: the header stays at the top of the window. It is moved out of the banner (which clips
+   anything that overflows) and pinned to the window; a spacer keeps its old place, so nothing moves.
+   Scrolled down, it gets a glass background, gets a little shorter and slides in. */
+function stickyHeader(el) {
+  if (el.dataset.sticky || /\/rg-admin(\/|$)/.test(location.pathname)) return;
+  el.dataset.sticky = '1';
+  const spacer = document.createElement('div');
+  spacer.className = 'top-spacer'; spacer.setAttribute('aria-hidden', 'true');
+  el.parentNode.insertBefore(spacer, el);
+  document.body.insertBefore(el, document.body.firstChild);
+  el.classList.add('is-fixed');
+  const set = () => { spacer.style.height = (el.dataset.h || 88) + 'px'; };
+  el.dataset.h = Math.round(el.offsetHeight) || 88; set();
+  let last = -1, ticking = false, prevY = window.scrollY || 0;
+  const onScroll = () => {
+    ticking = false;
+    const y = window.scrollY || 0, on = y > 24, dy = y - prevY;
+    if (on !== last) { el.classList.toggle('scrolled', on); last = on; }
+    // hidden while scrolling down, back as soon as the visitor scrolls up (never while a menu is open)
+    const menuOpen = !!el.querySelector('.nav-i.open, .menu[open]');
+    if (y < 160 || menuOpen) el.classList.remove('hide');
+    else if (dy > 6) el.classList.add('hide');
+    else if (dy < -6) el.classList.remove('hide');
+    if (Math.abs(dy) > 6 || y < 160) prevY = y;
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+  // opened part-way down the page (reload, back button): the header slides in once
+  if (last) { el.classList.add('enter'); el.addEventListener('animationend', () => el.classList.remove('enter'), { once: true }); }
 }
 
 function footer() {

@@ -18,6 +18,7 @@ const onView = (type, fn, opt) => { view.addEventListener(type, fn, opt); viewOn
 const offView = () => viewOn.splice(0).forEach(([type, fn, opt]) => view.removeEventListener(type, fn, opt));
 
 const ICON = {
+  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', eyeoff: '<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 4.4-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', chev: '<path d="M6 9l6 6 6-6"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', back: '<path d="M19 12H5M11 6l-6 6 6 6"/>', save: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', up: '<path d="M12 19V5M5 12l7-7 7 7"/>', down: '<path d="M12 5v14M5 12l7 7 7-7"/>',
@@ -131,6 +132,105 @@ const getList = async (key, url, pick, force) => {
   if (Date.now() - fresh[key] > 5000) { fresh[key] = Date.now(); api(url).then(r => { if (S[key] === old) S[key] = pick(r); }).catch(() => {}); }
   return old;
 };
+/* ---------- date / date-and-time picker (the browser's own calendar can't be styled) ----------
+   The value lives in a hidden input: "YYYY-MM-DD" or, with data-time, "YYYY-MM-DDTHH:MM" (local time). */
+const MONTHS_L = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const pad2 = n => String(n).padStart(2, '0');
+function dtLabel(bt) {
+  const inp = bt.parentElement.querySelector(`[name="${bt.dataset.dt}"]`), v = inp ? inp.value : '';
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(v || '');
+  bt.innerHTML = ico(bt.dataset.time ? 'clock' : 'cal') + `<span>${m ? (+m[3]) + ' ' + MONTHS_L[+m[2] - 1].slice(0, 3) + ' ' + m[1] + (bt.dataset.time && m[4] ? ' · ' + m[4] + ':' + m[5] : '') : '<i>Pick a date</i>'}</span>` + ico('chev');
+}
+function dtPicker(bt, onPick) {
+  document.querySelectorAll('.ap-dtpop').forEach(x => x.remove());
+  const inp = bt.parentElement.querySelector(`[name="${bt.dataset.dt}"]`), withTime = !!bt.dataset.time;
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(inp.value || '');
+  const now = new Date();
+  let sel = m ? { y: +m[1], mo: +m[2] - 1, d: +m[3] } : null;
+  let hh = m && m[4] ? +m[4] : 9, mm = m && m[5] ? +m[5] : 0;
+  let view_ = sel ? { y: sel.y, mo: sel.mo } : { y: now.getFullYear(), mo: now.getMonth() };
+  const pop = document.createElement('div'); pop.className = 'ap-dtpop' + (withTime ? ' time' : ''); pop.setAttribute('role', 'dialog');
+  document.body.appendChild(pop);
+  const place = () => { const r = bt.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    let top = r.bottom + 8; if (top + h > innerHeight - 8 && r.top - h - 8 > 8) top = r.top - h - 8;
+    pop.style.top = Math.max(8, top) + 'px'; pop.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + 'px'; };
+  const commit = () => { if (!sel) { inp.value = ''; } else inp.value = sel.y + '-' + pad2(sel.mo + 1) + '-' + pad2(sel.d) + (withTime ? 'T' + pad2(hh) + ':' + pad2(mm) : ''); dtLabel(bt); onPick && onPick(); };
+  const draw = () => {
+    const first = new Date(view_.y, view_.mo, 1), lead = (first.getDay() + 6) % 7, days = new Date(view_.y, view_.mo + 1, 0).getDate();
+    let cells = ''; for (let i = 0; i < lead; i++) cells += '<span></span>';
+    for (let d = 1; d <= days; d++) {
+      const isT = d === now.getDate() && view_.mo === now.getMonth() && view_.y === now.getFullYear();
+      const isS = sel && sel.d === d && sel.mo === view_.mo && sel.y === view_.y;
+      const past = withTime && new Date(view_.y, view_.mo, d + 1) <= now;
+      cells += `<button type="button" data-d="${d}" class="${isS ? 'on' : ''}${isT ? ' today' : ''}"${past ? ' disabled' : ''}>${d}</button>`;
+    }
+    pop.innerHTML = `<div class="ap-dt-cal"><div class="ap-dt-head"><button type="button" data-nav="-1" aria-label="Previous month">${ico('back')}</button><b>${MONTHS_L[view_.mo]} ${view_.y}</b><button type="button" data-nav="1" aria-label="Next month" class="fw">${ico('back')}</button></div>
+      <div class="ap-dt-wk">${['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(x => `<span>${x}</span>`).join('')}</div><div class="ap-dt-days">${cells}</div>
+      <div class="ap-dt-foot">${withTime ? '' : '<button type="button" data-clear>Clear</button>'}<button type="button" data-today>${withTime ? 'Tomorrow 9:00' : 'Today'}</button></div></div>
+      ${withTime ? `<div class="ap-dt-time"><b>Time</b><div class="ap-dt-cols"><div class="ap-dt-col" data-col="h">${Array.from({ length: 24 }, (_, i) => `<button type="button" data-h="${i}" class="${i === hh ? 'on' : ''}">${pad2(i)}</button>`).join('')}</div>
+        <div class="ap-dt-col" data-col="m">${[0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55].map(i => `<button type="button" data-m="${i}" class="${i === mm ? 'on' : ''}">${pad2(i)}</button>`).join('')}</div></div>
+        <button type="button" class="ap-btn red ap-dt-done" data-done>Done</button></div>` : ''}`;
+    pop.querySelectorAll('.ap-dt-col .on').forEach(b => b.parentElement.scrollTop = b.offsetTop - b.parentElement.clientHeight / 2 + b.offsetHeight / 2);
+    place();
+  };
+  const close = () => { pop.remove(); document.removeEventListener('mousedown', out, true); document.removeEventListener('keydown', key, true); removeEventListener('resize', place); bt.focus(); };
+  const out = e => { if (!pop.contains(e.target) && e.target !== bt && !bt.contains(e.target)) close(); };
+  const key = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  pop.addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t || t.disabled) return;
+    if (t.dataset.nav) { view_.mo += +t.dataset.nav; if (view_.mo < 0) { view_.mo = 11; view_.y--; } if (view_.mo > 11) { view_.mo = 0; view_.y++; } draw(); }
+    else if (t.dataset.d) { sel = { y: view_.y, mo: view_.mo, d: +t.dataset.d }; commit(); if (withTime) draw(); else close(); }
+    else if ('h' in t.dataset) { hh = +t.dataset.h; if (sel) commit(); draw(); }
+    else if ('m' in t.dataset) { mm = +t.dataset.m; if (sel) commit(); draw(); }
+    else if ('today' in t.dataset) { const d = withTime ? new Date(Date.now() + 864e5) : now; sel = { y: d.getFullYear(), mo: d.getMonth(), d: d.getDate() }; if (withTime) { hh = 9; mm = 0; } view_ = { y: sel.y, mo: sel.mo }; commit(); if (withTime) draw(); else close(); }
+    else if ('clear' in t.dataset) { sel = null; commit(); close(); }
+    else if ('done' in t.dataset) { if (sel) commit(); close(); }
+  });
+  draw();
+  setTimeout(() => { document.addEventListener('mousedown', out, true); document.addEventListener('keydown', key, true); addEventListener('resize', place); });
+}
+
+/* ---------- dropdowns: every <select> in the panel gets the panel's own list (the native one stays, hidden, and keeps the value) ---------- */
+function enhanceSelect(sel) {
+  if (sel.dataset.dd || sel.multiple || sel.closest('.ap-dtpop')) return;
+  sel.dataset.dd = '1';
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'ap-dd' + (sel.classList.contains('ap-select') ? ' tool' : '');
+  btn.setAttribute('aria-haspopup', 'listbox'); if (sel.getAttribute('aria-label')) btn.setAttribute('aria-label', sel.getAttribute('aria-label'));
+  const label = () => { const o = sel.options[sel.selectedIndex]; btn.innerHTML = `<span>${esc(o ? o.text : '')}</span>${ico('chev')}`; btn.disabled = sel.disabled; };
+  label(); sel.classList.add('ap-native'); sel.after(btn);
+  sel.addEventListener('change', label);
+  new MutationObserver(label).observe(sel, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
+  btn.addEventListener('click', () => {
+    if (document.querySelector('.ap-ddpop[data-for]') && btn.classList.contains('open')) return closeDD();
+    closeDD();
+    const pop = document.createElement('ul'); pop.className = 'ap-ddpop'; pop.setAttribute('role', 'listbox'); pop.dataset.for = '1';
+    pop.innerHTML = [...sel.options].map((o, i) => `<li role="option" data-i="${i}" class="${i === sel.selectedIndex ? 'on' : ''}${o.disabled ? ' off' : ''}" aria-selected="${i === sel.selectedIndex}">${esc(o.text)}${i === sel.selectedIndex ? ico('save') : ''}</li>`).join('');
+    document.body.appendChild(pop); btn.classList.add('open');
+    const r = btn.getBoundingClientRect(); pop.style.minWidth = r.width + 'px';
+    const h = pop.offsetHeight; let top = r.bottom + 6; if (top + h > innerHeight - 8 && r.top - h - 6 > 8) top = r.top - h - 6;
+    pop.style.top = Math.max(8, top) + 'px'; pop.style.left = Math.max(8, Math.min(r.left, innerWidth - pop.offsetWidth - 8)) + 'px';
+    const on = pop.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+    let at = sel.selectedIndex;
+    const pick = i => { if (i < 0 || sel.options[i].disabled) return; sel.selectedIndex = i; sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); closeDD(); btn.focus(); };
+    pop.addEventListener('click', e => { const li = e.target.closest('li'); if (li) pick(+li.dataset.i); });
+    const key = e => {
+      if (e.key === 'Escape') { e.preventDefault(); closeDD(); btn.focus(); }
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); at = Math.max(0, Math.min(sel.options.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1))); pop.querySelectorAll('li').forEach((li, i) => li.classList.toggle('kb', i === at)); pop.children[at].scrollIntoView({ block: 'nearest' }); }
+      else if (e.key === 'Enter') { e.preventDefault(); pick(at); }
+    };
+    const out = e => { if (!pop.contains(e.target) && !btn.contains(e.target)) closeDD(); };
+    setTimeout(() => { document.addEventListener('mousedown', out, true); document.addEventListener('keydown', key, true); });
+    closeDD.off = () => { document.removeEventListener('mousedown', out, true); document.removeEventListener('keydown', key, true); };
+  });
+}
+function closeDD() { document.querySelectorAll('.ap-ddpop').forEach(x => x.remove()); document.querySelectorAll('.ap-dd.open').forEach(x => x.classList.remove('open')); if (closeDD.off) { closeDD.off(); closeDD.off = null; } }
+addEventListener('scroll', e => { if (!(e.target.closest && e.target.closest('.ap-ddpop'))) closeDD(); }, true);
+new MutationObserver(() => document.querySelectorAll('select:not([data-dd])').forEach(enhanceSelect)).observe(document.documentElement, { childList: true, subtree: true });
+
+/* a post is a draft (hidden), scheduled (shown from publish_at) or live */
+const postState = p => p.published === false ? 'draft' : (p.publish_at && Date.parse(p.publish_at) > Date.now() ? 'scheduled' : 'live');
+const localDT = iso => { if (!iso) return ''; const d = new Date(iso); if (isNaN(d)) return ''; const z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + 'T' + z(d.getHours()) + ':' + z(d.getMinutes()); };
+const niceDT = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
 const loadBlog = force => getList('blog', 'items?c=blog&lite=1', r => r.items, force);
 const loadPages = force => getList('pages', 'items?c=pages', r => r.items, force);
 const loadMedia = force => getList('media', 'media', r => r.items || [], force);
@@ -378,11 +478,11 @@ async function dash() {
   view.innerHTML = `
   <section class="ap-hello" data-in>
     <div><p class="ap-eye"><span class="dot"></span>${esc(hi)}</p><h1>${esc((b.me.name || 'there').split(' ')[0])}, here’s your website.</h1>
-    <p class="ap-lead">Write blog posts, change the text on any page, and edit the menu and footer. Saved changes go live when you press <b>Publish</b>.</p></div>
+    <p class="ap-lead">Write blog posts, change the text on any page, and edit the menu and footer. <b>Save &amp; publish</b> puts a change on the website straight away.</p></div>
     <svg class="ap-hello-mark" viewBox="522 320 184 156" aria-hidden="true"><use href="#rmark"/></svg>
   </section>
   <section class="ap-stats">
-    ${[['posts', 'Blog posts', '#/blog'], ['live', 'Live on the website', '#/blog'], ['drafts', 'Hidden posts', '#/blog'], ['pagesEdited', 'Pages with text changes', '#/pages']].map(([k, t, h]) =>
+    ${[['posts', 'Blog posts', '#/blog'], ['live', 'Live on the website', '#/blog'], ['drafts', 'Drafts', '#/blog'], ['pagesEdited', 'Pages with text changes', '#/pages']].map(([k, t, h]) =>
       `<a class="ap-stat" href="${h}" data-in><b data-n="${b.counts[k]}">0</b><span>${t}</span></a>`).join('')}
   </section>
   <div class="ap-grid2">
@@ -442,12 +542,11 @@ function savedToast(r, what) {
 
 /* ---------- Edit / Duplicate / Publish / Delete on every row ---------- */
 const STATE_PILL = { draft: '<span class="ap-pill warn">Not published</span>', changed: '<span class="ap-pill chg">Unpublished changes</span>' };
-function rowActs(editHref, state, del) {
-  const pubOff = state === 'live' || !state;
+function rowActs(editHref, state, del, vis) {
   return `<span class="ap-acts">
+    ${vis ? `<button type="button" class="ap-act vis${vis.hidden ? ' off' : ''}" data-act="vis" data-tip="${vis.hidden ? 'Put it back on the website' : 'Take it off the website (visitors get “Page not found”)'}">${ico(vis.hidden ? 'eye' : 'eyeoff')}<span>${vis.hidden ? 'Put live' : 'Move to draft'}</span></button>` : '<span class="ap-act-gap" aria-hidden="true"></span>'}
     <a class="ap-act" href="${editHref}" data-tip="Edit" aria-label="Edit">${ico('edit')}</a>
     <button type="button" class="ap-act" data-act="dup" data-tip="Duplicate" aria-label="Duplicate">${ico('copy')}</button>
-    <button type="button" class="ap-act pub${pubOff ? '' : ' hot'}" data-act="pub" data-tip="${pubOff ? 'Already on the website' : 'Publish'}" aria-label="Publish"${pubOff ? ' disabled' : ''}>${ico('up')}</button>
     <button type="button" class="ap-act del" data-act="del" data-tip="${esc(del.tip || 'Delete')}" aria-label="Delete"${del.off ? ' disabled' : ''}>${ico('trash')}</button>
   </span>`;
 }
@@ -495,7 +594,7 @@ async function blogList() {
     <a class="ap-btn red" href="#/blog/new">${ico('plus')}New post</a></div>
   <div class="ap-tools" data-in>
     <label class="ap-search">${ico('search')}<input type="search" placeholder="Search titles, authors…" aria-label="Search posts"></label>
-    <div class="ap-seg" role="tablist">${[['all', 'All'], ['live', 'Live'], ['hidden', 'Hidden'], ['page', 'Own page']].map(([k, t], i) => `<button type="button" data-s="${k}" class="${i ? '' : 'on'}">${t}</button>`).join('')}</div>
+    <div class="ap-seg" role="tablist">${[['all', 'All'], ['live', 'Live'], ['draft', 'Draft'], ['scheduled', 'Scheduled']].map(([k, t], i) => `<button type="button" data-s="${k}" class="${i ? '' : 'on'}">${t}</button>`).join('')}</div>
     <select class="ap-select" aria-label="Topic"><option value="">All topics</option>${TOPICS.slice(1).map(t => `<option value="${t[0]}">${t[1]}</option>`).join('')}</select>
   </div>
   <ul class="ap-list" id="apBL"></ul>
@@ -504,22 +603,32 @@ async function blogList() {
   const draw = () => {
     const q = st.q.toLowerCase();
     const f = items.filter(p => (!q || (p.title + ' ' + p.author + ' ' + p.slug).toLowerCase().includes(q))
-      && (st.status === 'all' || (st.status === 'live' ? p.published !== false : st.status === 'hidden' ? p.published === false : String(p.body || '').trim()))
+      && (st.status === 'all' || postState(p) === st.status)
       && (!st.topic || p.topic === st.topic));
     const pages = Math.max(1, Math.ceil(f.length / PER)); if (st.page > pages) st.page = pages;
     list.innerHTML = f.slice((st.page - 1) * PER, st.page * PER).map((p, i) => `
       <li class="ap-row" data-slug="${esc(p.slug)}" style="--d:${Math.min(i, 12) * 30}ms"><a href="#/blog/edit/${encodeURIComponent(p.slug)}">
         <span class="ap-thumb">${p.image ? `<img src="${esc(thumbSrc(p.image))}"${thumbFb(p.image)} alt="" loading="lazy" decoding="async" onerror="if(!this.dataset.fb)this.remove()">` : ''}<svg viewBox="522 320 184 156"><use href="#rmark"/></svg></span>
         <span class="ap-li-main"><b>${esc(p.title)}</b><small>${esc(niceDate(p.date))}${p.author ? ' · ' + esc(p.author) : ''}${p.topic ? ' · ' + esc(topicName(p.topic)) : ''}</small></span>
-        <span class="ap-li-tags">${String(p.body || '').trim() ? '<span class="ap-pill dark">Own page</span>' : '<span class="ap-pill">Links out</span>'}${p.published === false ? '<span class="ap-pill warn">Hidden</span>' : '<span class="ap-pill ok">Live</span>'}</span>
-      </a>${rowActs('#/blog/edit/' + encodeURIComponent(p.slug), p._st, {})}</li>`).join('') || '<li class="ap-empty"><p>No posts match.</p></li>';
+        <span class="ap-li-tags">${String(p.body || '').trim() ? '' : '<span class="ap-pill">Links out</span>'}${postState(p) === 'draft' ? '<span class="ap-pill warn">Draft</span>' : postState(p) === 'scheduled' ? `<span class="ap-pill sched" title="Goes live ${esc(niceDT(p.publish_at))}">Scheduled · ${esc(niceDT(p.publish_at))}</span>` : '<span class="ap-pill ok">Live</span>'}</span>
+      </a>${rowActs('#/blog/edit/' + encodeURIComponent(p.slug), p._st, {}, { hidden: p.published === false })}</li>`).join('') || '<li class="ap-empty"><p>No posts match.</p></li>';
     pager(more, 'blog', f.length, st.page, n => { st.page = n; draw(); });
   };
   draw();
   list.addEventListener('click', async e => {
     const b = e.target.closest('[data-act]'); if (!b || b.disabled || b.classList.contains('busy')) return;
     const li = b.closest('[data-slug]'), slug = li.dataset.slug, p = items.find(x => x.slug === slug);
-    if (b.dataset.act === 'pub') {
+    if (b.dataset.act === 'vis') {
+      b.classList.add('busy');
+      try {
+        const full = (await api('item?c=blog&s=' + encodeURIComponent(slug))).data;
+        const toDraft = full.published !== false;
+        const data = { ...full, published: !toDraft }; if (toDraft) delete data.publish_at;
+        const r = await api('item?c=blog&s=' + encodeURIComponent(slug), { method: 'PUT', body: { data, publish: true } });
+        setPending(r.pending); S.blog = null; p.published = !toDraft; if (toDraft) delete p.publish_at; p._st = 'live'; draw();
+        toast(toDraft ? 'Moved to drafts: it’s off the website.' : 'Published: it’s on the website.', 'ok', 4000);
+      } catch (err) { b.classList.remove('busy'); toast(err.message, 'err'); }
+    } else if (b.dataset.act === 'pub') {
       if (await publishOne('blog', slug, b)) { p._st = 'live'; draw(); }
     } else if (b.dataset.act === 'del') {
       const live = p._st !== 'draft';
@@ -536,7 +645,7 @@ async function blogList() {
       const res = await modal({ title: 'Duplicate post', ok: 'Duplicate', form: true, body: `
         <label class="ap-f"><span>Title</span><input name="title" value="${esc(p.title + ' (copy)')}" required></label>
         <label class="ap-slug"><span>reachgiant.com/blog-post/</span><input name="slug" value="${esc(freeSlug(slug, taken))}" aria-label="Address" spellcheck="false"></label>
-        <p class="ap-muted small">The copy starts as <b>Hidden</b>. Open it, untick Hidden and press Save &amp; publish when it’s ready.</p>` });
+        <p class="ap-muted small">The copy starts as a <b>Draft</b>. Open it, turn on “Show on the website” and press Save &amp; publish when it’s ready.</p>` });
       if (!res) return;
       const ns = slugify(res.slug || res.title);
       if (taken.has(ns)) return toast('Another post already uses that address.', 'err');
@@ -544,7 +653,7 @@ async function blogList() {
       try {
         // the list holds no article text, so read the full post before copying it
         const full = await api('item?c=blog&s=' + encodeURIComponent(slug)); data.body = (full.item && full.item.data && full.item.data.body) || '';
-        const r = await api('item?c=blog&s=' + encodeURIComponent(ns), { method: 'PUT', body: { create: true, data: { ...data, title: res.title.trim() || p.title, published: false } } });
+        const r = await api('item?c=blog&s=' + encodeURIComponent(ns), { method: 'PUT', body: { create: true, publish: true, data: { ...data, title: res.title.trim() || p.title, published: false } } });
         setPending(r.pending); S.blog = null;
         items.unshift({ slug: ns, ...r.item.data, _u: r.item.updated_at, _st: r.item.state });
         st.q = ''; st.page = pageMem.blog = 1; $('.ap-search input', view).value = ''; draw();
@@ -611,8 +720,11 @@ async function blogEdit(slug) {
     <aside class="ap-col side">
       <section class="ap-card" data-in>
         <h3>Publishing</h3>
-        <label class="ap-switch"><input type="checkbox" name="published" ${item.published !== false ? 'checked' : ''}><i></i><span>Show on the website</span></label>
-        <label class="ap-f"><span>Date</span><input type="date" name="date" value="${esc(item.date)}"></label>
+        <input type="checkbox" name="published" hidden ${item.published !== false ? 'checked' : ''}><input type="checkbox" name="schedule" hidden ${item.publish_at && Date.parse(item.publish_at) > Date.now() ? 'checked' : ''}>
+        <div class="ap-status" role="radiogroup" aria-label="Status">${[['live', 'eye', 'Live'], ['scheduled', 'clock', 'Scheduled'], ['draft', 'eyeoff', 'Draft']].map(([k, ic, t]) => `<button type="button" role="radio" data-status="${k}">${ico(ic)}${t}</button>`).join('')}</div>
+        <div class="ap-f" data-schedat hidden><span>Go live on</span><input type="hidden" name="publish_at" value="${esc(localDT(item.publish_at))}"><button type="button" class="ap-dtbtn" data-dt="publish_at" data-time="1"></button></div>
+        <p class="ap-muted small ap-schednote" data-schednote></p>
+        <div class="ap-f"><span>Date</span><input type="hidden" name="date" value="${esc(item.date)}"><button type="button" class="ap-dtbtn" data-dt="date"></button></div>
         <label class="ap-f"><span>Author</span><input name="author" value="${esc(item.author)}"></label>
         <label class="ap-f"><span>Topic</span><select name="topic">${TOPICS.map(t => `<option value="${t[0]}" ${t[0] === (item.topic || '') ? 'selected' : ''}>${t[1]}</option>`).join('')}</select></label>
       </section>
@@ -637,6 +749,25 @@ async function blogEdit(slug) {
   </div>`;
   const f = n => $(`[name="${n}"]`, view);
   const ta = f('body'), prev = $('.ap-mdprev', view), wrap = $('.ap-mdwrap', view);
+  const schedUI = () => {
+    const on = f('published').checked, sch = on && f('schedule').checked;
+    view.querySelectorAll('[data-status]').forEach(b => { const k = b.dataset.status, act = k === (!on ? 'draft' : sch ? 'scheduled' : 'live'); b.classList.toggle('on', act); b.setAttribute('aria-checked', act); });
+    $('[data-schedat]', view).hidden = !sch;
+    if (sch && !f('publish_at').value) { const d = new Date(Date.now() + 864e5); d.setHours(9, 0, 0, 0); f('publish_at').value = localDT(d.toISOString()); }
+    const t = sch && f('publish_at').value ? new Date(f('publish_at').value) : null;
+    $('[data-schednote]', view).textContent = !on ? 'Draft: only people in this admin panel can see it.'
+      : sch ? (t && t > new Date() ? 'Stays hidden until ' + niceDT(t.toISOString()) + ', then appears on the website and the Blog page by itself.' : 'Pick a time in the future.')
+      : 'Live: shown on the website as soon as you save.';
+    view.querySelectorAll('[data-dt]').forEach(dtLabel);
+  };
+  view.querySelectorAll('[data-status]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.status;
+    f('published').checked = k !== 'draft'; f('schedule').checked = k === 'scheduled';
+    schedUI(); f('published').dispatchEvent(new Event('change', { bubbles: true }));
+  }));
+  view.querySelectorAll('[data-dt]').forEach(bt => bt.addEventListener('click', () => dtPicker(bt, () => { schedUI(); f(bt.dataset.dt).dispatchEvent(new Event('change', { bubbles: true })); })));
+  ['published', 'schedule', 'publish_at'].forEach(n => { f(n).addEventListener('input', schedUI); f(n).addEventListener('change', schedUI); });
+  schedUI();
   const words = () => { const n = ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0; $('[data-words]', view).textContent = n + ' words · ' + Math.max(1, Math.round(n / 220)) + ' min read'; };
   const render = () => { prev.innerHTML = window.RGMarkdown.markdown(ta.value).replace(/src="(assets\/images\/uploads\/[^"]+)"/g, (_, p) => `src="${imgSrc(p)}"`) || '<p class="ap-muted">Nothing written yet.</p>'; };
   const dirty = () => { S.dirty = true; $('[data-save]', view).classList.add('pulse'); };
@@ -794,13 +925,20 @@ async function blogEdit(slug) {
     if (!newSlug) { toast('Give the post an address.', 'err'); f('slug').focus(); return; }
     const data = { ...item, title: f('title').value.trim(), excerpt: f('excerpt').value.trim(), body: ta.value, published: f('published').checked, date: f('date').value, author: f('author').value.trim(), topic: f('topic').value, image: f('image').value.trim(), image_alt: f('image_alt').value.trim(), link: f('link').value.trim() };
     data.seo_title = f('seo_title').value.trim(); data.seo_description = f('seo_description').value.trim();
+    delete data.publish_at;
+    if (data.published && f('schedule').checked) {
+      const t = new Date(f('publish_at').value);
+      if (!f('publish_at').value || isNaN(t)) { toast('Pick the date and time the post should go live.', 'err'); f('publish_at').focus(); return; }
+      if (t.getTime() <= Date.now()) { toast('The scheduled time has passed. Pick a time in the future, or turn off “Schedule for later”.', 'err'); f('publish_at').focus(); return; }
+      data.publish_at = t.toISOString();
+    }
     btn.classList.add('busy');
     try {
       const r = await api('item?c=blog&s=' + encodeURIComponent(newSlug), { method: 'PUT', body: { data, oldSlug: isNew ? undefined : slug, create: isNew, publish: true } });
       S.dirty = false; btn.classList.remove('pulse'); setPending(r.pending); S.blog = null;
       btn.classList.add('done'); setTimeout(() => btn.classList.remove('done'), 1400);
       if (myRole() === 'author') toast('Post saved. An admin or editor will put it on the website.', 'ok', 5000);
-      else savedToast(r, data.published === false ? 'Post (hidden)' : 'Post');
+      else savedToast(r, data.published === false ? 'Post (draft)' : data.publish_at ? 'Post (scheduled for ' + niceDT(data.publish_at) + ')' : 'Post');
       if (r.moved) toast('The old address now forwards to /blog-post/' + newSlug + '.', 'info', 5000);
       if (isNew || newSlug !== slug) { lastHash = '#/blog/edit/' + encodeURIComponent(newSlug); history.replaceState(null, '', toUrl(lastHash)); setTimeout(route, 500); }
     } catch (e) { toast(e.message, 'err', 6000); }
@@ -836,11 +974,18 @@ function bindSaveKey(fn) { if (saveKey) removeEventListener('keydown', saveKey);
 
 /* pictures: shrink big photos in the browser, then upload */
 function readAsDataURL(b) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); }); }
-async function uploadImage(fl, progress = () => {}) {
-  if (!/^image\//.test(fl.type)) throw new Error('That file is not a picture.');
-  progress(.15);
+/* what kind of file: image / video / audio / doc, from its type or extension */
+const MEDIA_ACCEPT = 'image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.rtf,.txt,.csv,.json,.zip,.epub,.woff,.woff2,.ttf,.otf';
+const mediaKind = m => { const t = (m.mime || '') + ' ' + (m.name || '').toLowerCase();
+  return /^image\//.test(t) || /\.(jpe?g|png|webp|gif|svg|avif|ico|bmp|tiff?|heic)$/.test(t) ? 'image' : /^video\//.test(t) || /\.(mp4|webm|mov|ogv|m4v|mpeg|avi)$/.test(t) ? 'video' : /^audio\//.test(t) || /\.(mp3|wav|ogg|m4a|aac|weba|flac)$/.test(t) ? 'audio' : 'doc'; };
+const fmtSize = b => b >= 1048576 ? (b / 1048576).toFixed(b >= 10485760 ? 0 : 1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+async function uploadImage(fl, progress = () => {}) { return uploadFile(fl, progress); }
+async function uploadFile(fl, progress = () => {}) {
+  const kind = mediaKind({ mime: fl.type, name: fl.name });
+  if (fl.size > 50 * 1024 * 1024) throw new Error('That file is too large (50 MB at most).');
+  progress(.1);
   let blob = fl, type = fl.type;
-  if (/jpeg|png|webp/.test(type) && (fl.size > 600 * 1024)) {
+  if (kind === 'image' && /jpeg|png|webp/.test(type) && fl.size > 600 * 1024) {   // shrink big photos in the browser
     const bmp = await createImageBitmap(fl);
     const k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
     const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
@@ -848,12 +993,15 @@ async function uploadImage(fl, progress = () => {}) {
     type = type === 'image/png' && fl.size < 1.5e6 ? 'image/png' : 'image/webp';
     blob = await new Promise(r => c.toBlob(r, type, .86));
   }
-  if (blob.size > 3 * 1024 * 1024) throw new Error('That picture is too large (3 MB at most).');
-  progress(.45);
-  const data = await readAsDataURL(blob);
-  progress(.7);
-  const r = await api('media', { method: 'POST', body: { name: fl.name, type, data } }); S.media = null;
-  progress(1);
+  const PART = 3 * 1024 * 1024, parts = Math.max(1, Math.ceil(blob.size / PART));   // a multiple of 3 bytes: the parts join as one file
+  const upload = Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+  let r;
+  for (let i = 0; i < parts; i++) {
+    const data = await readAsDataURL(blob.slice(i * PART, (i + 1) * PART));
+    r = await api('media', { method: 'POST', body: { name: fl.name, type, data, ...(parts > 1 ? { upload, part: i, parts } : {}) } });
+    progress(.1 + .9 * (i + 1) / parts);
+  }
+  S.media = null;
   return r.path;
 }
 /* Choose a picture: the Pictures library first, with search; upload a new one from the same window. */
@@ -890,7 +1038,7 @@ function pickMedia() {
       m.addEventListener('dragleave', e => { if (e.target === m || !m.contains(e.relatedTarget)) m.classList.remove('drag'); });
       m.addEventListener('drop', e => { e.preventDefault(); m.classList.remove('drag'); up(e.dataTransfer.files[0]); });
       finish = () => chosen ? { path: chosen, alt: (items.find(x => chosen.endsWith('/' + x.name)) || {}).alt || '' } : null;
-      loadMedia().then(list => { items = list.slice(); draw(); setTimeout(() => $('[data-q]', m).focus(), 50); }).catch(e => { grid.innerHTML = `<p class="ap-lib-msg">${esc(e.message)}</p>`; });
+      loadMedia().then(list => { items = list.filter(x => mediaKind(x) === 'image'); draw(); setTimeout(() => $('[data-q]', m).focus(), 50); }).catch(e => { grid.innerHTML = `<p class="ap-lib-msg">${esc(e.message)}</p>`; });
     } });
     res((await m0) ? finish() : null);
   });
@@ -908,17 +1056,19 @@ async function pageList(group) {
   const index = await allPages();
   const edited = new Map(saved.map(p => [p.slug, p.data])), stateOf = new Map(saved.map(p => [p.slug, p.state]));
   const list = index.filter(p => p.group === group);
-  const st = { q: '', page: pageMem[group] || 1 };
+  const st = { q: '', page: pageMem[group] || 1, status: 'all' };
   view.innerHTML = `
   <div class="ap-head" data-in><div><h1>${esc(group)}</h1><p class="ap-muted">${list.length} pages. Open one to change its text, browser title and Google description; click any text in the preview to edit it.</p></div></div>
   <div class="ap-tools" data-in>
     <label class="ap-search">${ico('search')}<input type="search" placeholder="Search ${esc(group.toLowerCase())}…" aria-label="Search pages"></label>
+    <div class="ap-seg" role="tablist" data-pseg>${[['all', 'All'], ['live', 'Live'], ['draft', 'Draft']].map(([k, t], i) => `<button type="button" data-s="${k}" class="${i ? '' : 'on'}">${t}</button>`).join('')}</div>
   </div>
   <ul class="ap-list pages" id="apPL"></ul>
   <div class="ap-pager" id="apPP"></div>`;
   const draw = () => {
     const q = st.q.toLowerCase();
-    const f = list.filter(p => !q || (p.title + ' ' + p.slug).toLowerCase().includes(q));
+    const isDraft = p => { const d = edited.get(p.slug); return !!(d && d.hidden); };
+    const f = list.filter(p => (!q || (p.title + ' ' + p.slug).toLowerCase().includes(q)) && (st.status === 'all' || (st.status === 'draft') === isDraft(p)));
     const pages = Math.max(1, Math.ceil(f.length / PER)); if (st.page > pages) st.page = pages;
     $('#apPL').innerHTML = f.slice((st.page - 1) * PER, st.page * PER).map((p, i) => {
       const d = edited.get(p.slug), n = d && (d.changes || []).length;
@@ -926,19 +1076,39 @@ async function pageList(group) {
       return `<li class="ap-row" data-slug="${esc(p.slug)}" style="--d:${Math.min(i, 14) * 25}ms"><a href="#/pages/edit/${encodeURIComponent(p.slug)}">
         <span class="ap-pico">${ico(copy ? 'copy' : 'page')}</span>
         <span class="ap-li-main"><b>${esc(p.title.replace(/\s*\|\s*ReachGiant.*$/i, '') || p.slug)}</b><small>/${esc(p.slug === 'index' ? '' : p.slug)}</small></span>
-        <span class="ap-li-tags">${copy ? '<span class="ap-pill">Copy</span>' : ''}${n ? `<span class="ap-pill dark">${n} text change${n > 1 ? 's' : ''}</span>` : ''}${STATE_PILL[stt] || ''}</span></a>
-        ${rowActs('#/pages/edit/' + encodeURIComponent(p.slug), stt, copy ? {} : d ? { tip: 'Delete my changes' } : { off: true, tip: 'Built-in page: nothing to delete' })}</li>`;
+        <span class="ap-li-tags">${copy ? '<span class="ap-pill">Copy</span>' : ''}${n ? `<span class="ap-pill dark">${n} text change${n > 1 ? 's' : ''}</span>` : ''}${d && d.removed ? '<span class="ap-pill del">Deleted · off the website</span>' : d && d.hidden ? '<span class="ap-pill warn">Draft</span>' : (STATE_PILL[stt] || '<span class="ap-pill ok">Live</span>')}</span></a>
+        ${rowActs('#/pages/edit/' + encodeURIComponent(p.slug), stt, ['index', '404'].includes(p.slug) ? { off: true, tip: 'The home page and the error page can’t be deleted' } : d && d.removed ? { off: true, tip: 'Already deleted: use the eye to put it back' } : {}, ['index', '404'].includes(p.slug) ? null : { hidden: !!(d && d.hidden) })}</li>`;
     }).join('') || '<li class="ap-empty"><p>No pages match.</p></li>';
     pager($('#apPP'), group, f.length, st.page, n => { st.page = n; draw(); });
   };
   draw();
   $('.ap-search input', view).addEventListener('input', e => { st.q = e.target.value; st.page = pageMem[group] = 1; draw(); });
+  view.querySelectorAll('[data-pseg] [data-s]').forEach(b => b.addEventListener('click', () => {
+    view.querySelectorAll('[data-pseg] [data-s]').forEach(x => x.classList.toggle('on', x === b)); st.status = b.dataset.s; st.page = 1; draw();
+  }));
   $('#apPL').addEventListener('click', async e => {
     const b = e.target.closest('[data-act]'); if (!b || b.disabled || b.classList.contains('busy')) return;
     const li = b.closest('[data-slug]'), slug = li.dataset.slug, p = list.find(x => x.slug === slug), d = edited.get(slug);
     const name = p.title.replace(/\s*\|\s*ReachGiant.*$/i, '') || slug;
-    if (b.dataset.act === 'pub') {
+    const base = () => d ? { ...d } : { name, file: p.file || slug + '.html', title: '', description: '', changes: [] };
+    const setPage = async (data, msg) => {
+      b.classList.add('busy');
+      try {
+        const r = await api('item?c=pages&s=' + encodeURIComponent(slug), { method: 'PUT', body: { data, publish: true } });
+        setPending(r.pending); S.pages = null; S.index = null; edited.set(slug, r.item.data); stateOf.set(slug, r.item.state); draw();
+        const bad = r.published && !r.published.ok;
+        toast(bad ? 'Saved, but the website didn’t update: ' + r.published.message : msg, bad ? 'err' : 'ok', 5000);
+      } catch (err) { b.classList.remove('busy'); toast(err.message, 'err'); }
+    };
+    if (b.dataset.act === 'vis') {
+      const hidden = !!(d && d.hidden), data = base();
+      if (hidden) { delete data.hidden; delete data.removed; } else data.hidden = true;
+      await setPage(data, hidden ? '“' + name + '” is back on the website.' : '“' + name + '” is a draft now: visitors get “Page not found”.');
+    } else if (b.dataset.act === 'pub') {
       if (await publishOne('pages', slug, b)) stateOf.set(slug, 'live'), draw();
+    } else if (b.dataset.act === 'del' && !(d && d.copyOf)) {
+      if (!(await confirmBox('Delete this page from the website?', `“${esc(name)}” (/${esc(slug)}) is taken off the website straight away: visitors get “Page not found”. It stays listed here as <b>Deleted</b>, so you can put it back with the eye button.`))) return;
+      await setPage({ ...base(), hidden: true, removed: true }, '“' + name + '” is deleted from the website.');
     } else if (b.dataset.act === 'del') {
       const copy = d && d.copyOf, live = stateOf.get(slug) !== 'draft';
       const ok = await confirmBox(copy ? 'Delete this page?' : 'Delete your changes to this page?', copy
@@ -960,15 +1130,15 @@ async function pageList(group) {
       const res = await modal({ title: 'Duplicate page', ok: 'Duplicate', form: true, body: `
         <label class="ap-f"><span>Name in the admin</span><input name="name" value="${esc(name + ' (copy)')}" required></label>
         <label class="ap-slug"><span>reachgiant.com/${esc(folder)}</span><input name="slug" value="${esc(freeSlug(base, new Set([...taken].filter(s => s.startsWith(folder)).map(s => s.slice(folder.length)))))}" aria-label="Address" spellcheck="false"></label>
-        <p class="ap-muted small">The copy has the same design and text, which you can then change. It goes on the website when you publish it.</p>` });
+        <p class="ap-muted small">The copy has the same design and text, which you can then change. It starts as a <b>Draft</b>: press the eye button in the list to put it on the website.</p>` });
       if (!res) return;
       const ns = folder + slugify(res.slug || res.name);
       if (!slugify(res.slug || res.name)) return toast('Give the copy an address.', 'err');
       if (taken.has(ns)) return toast('Another page already uses that address.', 'err');
       const src = d && d.copyOf ? d.copyOf : p.file;
-      const data = { name: res.name.trim(), file: ns + '.html', copyOf: src, title: (d && d.title) || '', description: (d && d.description) || '', changes: (d && d.changes) || [] };
+      const data = { name: res.name.trim(), file: ns + '.html', copyOf: src, title: (d && d.title) || '', description: (d && d.description) || '', changes: (d && d.changes) || [], hidden: true };
       try {
-        const r = await api('item?c=pages&s=' + encodeURIComponent(ns), { method: 'PUT', body: { create: true, data } });
+        const r = await api('item?c=pages&s=' + encodeURIComponent(ns), { method: 'PUT', body: { create: true, publish: true, data } });
         setPending(r.pending); S.pages = null;
         edited.set(ns, r.item.data); stateOf.set(ns, r.item.state);
         list.splice(list.indexOf(p) + 1, 0, { slug: ns, file: data.file, title: data.name, group, copy: true });
@@ -1010,7 +1180,7 @@ async function pageEdit(slug) {
   view.innerHTML = `
   <div class="ap-head" data-in>
     <div><a class="ap-back" href="${grp.hash}">${ico('back')}All ${esc(grp.name.toLowerCase())}</a><h1>${esc(info.title.replace(/\s*\|\s*ReachGiant.*$/i, '') || slug)}</h1></div>
-    <div class="ap-headact"><a class="ap-btn ghost" href="${esc(url)}" target="_blank" rel="noopener">${ico('ext')}Open page</a><button type="button" class="ap-btn red" data-save>${ico('save')}<span>Save &amp; publish</span></button></div>
+    <div class="ap-headact"><span class="ap-pgstate" data-pgstate></span><a class="ap-btn ghost" href="${esc(url)}" target="_blank" rel="noopener">${ico('ext')}Open page</a>${['index', '404'].includes(fileStem) ? '' : `<button type="button" class="ap-btn ghost ap-draftbtn" data-savedraft>${ico('eyeoff')}<span>Save as draft</span></button>`}<button type="button" class="ap-btn red" data-save>${ico('save')}<span>Save &amp; publish</span></button></div>
   </div>
   <div class="ap-pe">
     <div class="ap-pe-side">
@@ -1219,8 +1389,13 @@ async function pageEdit(slug) {
     $('textarea', lab).focus({ preventScroll: true }); highlight(i, false);
   }
 
-  const save = async () => {
-    const btn = $('[data-save]', view); if (btn.classList.contains('busy')) return;
+  // Draft = off the website (visitors get "Page not found"); Save & publish always puts the page live
+  const pgState = () => { const el = $('[data-pgstate]', view); if (!el) return; const dr = !!data.hidden;
+    el.className = 'ap-pgstate ' + (dr ? 'draft' : 'live'); el.innerHTML = dr ? ico('eyeoff') + 'Draft · not on the website' : ico('eye') + 'Live on the website'; };
+  pgState();
+  const save = async (asDraft) => {
+    asDraft = asDraft === true;
+    const btn = $(asDraft ? '[data-savedraft]' : '[data-save]', view); if (!btn || btn.classList.contains('busy')) return;
     // keep saved changes for texts not on the page right now (e.g. added by scripts), replace the rest
     const onPage = new Set(fields.map(x => x.orig));
     const changes = data.changes.filter(c => !onPage.has(c.find));
@@ -1228,18 +1403,22 @@ async function pageEdit(slug) {
     const addrIn = $('[name="addr"]', view);
     if (addrIn) { const a = slugify(addrIn.value); if (!a) { toast('Give the page an address.', 'err'); addrIn.focus(); return; } addrIn.value = a; data.path = folder + a === fileStem ? '' : folder + a; }
     const body = { ...data, name: data.name || info.title, file: info.file, title: tIn.value.trim() === un(origTitle) && !data.title ? '' : tIn.value.trim(), description: dIn.value.trim() === un(origDesc) && !data.description ? '' : dIn.value.trim(), changes };
+    delete body.removed; if (asDraft) body.hidden = true; else delete body.hidden;
     btn.classList.add('busy');
     try {
       const r = await api('item?c=pages&s=' + encodeURIComponent(slug), { method: 'PUT', body: { data: body, publish: true } });
       data.changes = r.item.data.changes; data.title = r.item.data.title; data.description = r.item.data.description; data.path = r.item.data.path || '';
+      if (r.item.data.hidden) data.hidden = true; else delete data.hidden; delete data.removed; pgState();
       if (r.moved) { toast('Saved. ' + r.moved[0] + ' now forwards to ' + r.moved[1] + '.', 'info', 6000); S.index = null; setTimeout(() => route(), 900); }
       S.dirty = false; btn.classList.remove('pulse'); setPending(r.pending); S.pages = null;
       btn.classList.add('done'); setTimeout(() => btn.classList.remove('done'), 1400);
-      savedToast(r, 'Page');
+      if (asDraft) toast(r.published && !r.published.ok ? 'Saved as a draft, but the website didn’t update: ' + r.published.message : 'Saved as a draft: the page is off the website (visitors get “Page not found”). Save & publish puts it back.', r.published && !r.published.ok ? 'err' : 'ok', 6000);
+      else savedToast(r, 'Page');
     } catch (e) { toast(e.message, 'err', 6000); }
     btn.classList.remove('busy');
   };
-  $('[data-save]', view).addEventListener('click', save);
+  $('[data-save]', view).addEventListener('click', () => save(false));
+  const sd = $('[data-savedraft]', view); if (sd) sd.addEventListener('click', () => save(true));
   bindSaveKey(save);
 }
 
@@ -1342,41 +1521,68 @@ async function menuEdit() {
    PICTURES
    ===================================================================== */
 async function mediaView() {
-  crumbs([['Pictures']]);
+  crumbs([['Media']]);
   const items = (await loadMedia()).slice();
   view.innerHTML = `
-  <div class="ap-head" data-in><div><h1>Pictures</h1><p class="ap-muted">Pictures uploaded in the admin. After publishing they are at <code>assets/images/uploads/</code>.</p></div>
-    <button type="button" class="ap-btn red" data-up>${ico('plus')}Upload pictures</button></div>
+  <div class="ap-head" data-in><div><h1>Media</h1><p class="ap-muted">Pictures, videos, audio and documents uploaded in the admin, up to 50 MB each. They are at <code>assets/images/uploads/</code>.</p></div>
+    <div class="ap-head-acts"><label class="ap-search ap-msearch">${ico('search')}<input type="search" placeholder="Search media by name or alt text…" aria-label="Search media" data-mq></label>
+    <button type="button" class="ap-btn red" data-up>${ico('plus')}Upload media</button></div></div>
   <div class="ap-media" data-mg></div>
   <div class="ap-pager" id="apMP"></div>
-  ${items.length ? '' : '<div class="ap-empty" data-in><svg viewBox="522 320 184 156"><use href="#rmark"/></svg><h2>No pictures yet</h2><p>Upload pictures here, or add them while writing a blog post.</p></div>'}`;
+  ${items.length ? '' : '<div class="ap-empty" data-in><svg viewBox="522 320 184 156"><use href="#rmark"/></svg><h2>No media yet</h2><p>Upload pictures, videos, audio or documents here, or add pictures while writing a blog post.</p></div>'}`;
   function card(m, i) {
     const p = 'assets/images/uploads/' + m.name;
-    return `<figure class="ap-mc" style="--d:${Math.min(i, 16) * 35}ms" data-name="${esc(m.name)}" tabindex="0" role="button" aria-label="Edit details of ${esc(m.name)}"><span><img src="${esc(thumbSrc(p))}"${thumbFb(p)} alt="${esc(m.alt || '')}" loading="lazy" decoding="async"><em class="ap-mc-edit">${ico('edit')}Edit details</em></span>
-      <figcaption><b title="${esc(m.title || m.name)}">${esc(m.title || m.name)}</b><small>${Math.round(m.size / 1024)} KB · ${esc(ago(m.created_at))}${m.alt ? '' : ' · <i class="ap-noalt">no alt text</i>'}</small></figcaption>
+    const kind = mediaKind(m), ext = m.name.split('.').pop().toUpperCase();
+    const thumb = kind === 'image' ? `<img src="${esc(thumbSrc(p))}"${thumbFb(p)} alt="${esc(m.alt || '')}" loading="lazy" decoding="async">`
+      : kind === 'video' ? `<video src="${esc(imgSrc(p))}#t=0.5" muted playsinline preload="metadata"></video><i class="ap-mc-kind play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i>`
+      : `<i class="ap-mc-file ${kind}" aria-hidden="true">${kind === 'audio' ? '<svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>'}<b>${esc(ext)}</b></i>`;
+    return `<figure class="ap-mc" style="--d:${Math.min(i, 16) * 35}ms" data-name="${esc(m.name)}" data-kind="${kind}" tabindex="0" role="button" aria-label="Edit details of ${esc(m.name)}"><span>${thumb}<em class="ap-mc-edit">${ico('edit')}Edit details</em>${kind !== 'image' ? `<s class="ap-mc-tag">${esc(ext)}</s>` : ''}</span>
+      <figcaption><b title="${esc(m.title || m.name)}">${esc(m.title || m.name)}</b><small>${fmtSize(m.size)} · ${esc(ago(m.created_at))}${m.alt || kind === 'doc' || kind === 'audio' ? '' : ' · <i class="ap-noalt">no alt text</i>'}</small></figcaption>
       <div class="ap-mca"><button type="button" data-cp="${esc(p)}" title="Copy the address">${ico('copy')}</button><button type="button" data-rmm title="Delete">${ico('trash')}</button></div></figure>`;
   }
-  const st = { page: pageMem.media || 1 };
+  const st = { page: pageMem.media || 1, q: '', alt: 'all' };
+  let shown = items;
   const draw = () => {
-    const pages = Math.max(1, Math.ceil(items.length / PER)); if (st.page > pages) st.page = pages;
-    $('[data-mg]', view).innerHTML = items.slice((st.page - 1) * PER, st.page * PER).map((m, i) => card(m, i)).join('');
-    pager($('#apMP'), 'media', items.length, st.page, n => { st.page = n; draw(); });
+    const words = st.q.toLowerCase().split(/\s+/).filter(Boolean);
+    shown = items.filter(m => words.every(w => (m.name + ' ' + (m.alt || '') + ' ' + (m.title || '')).toLowerCase().includes(w)));
+    const pages = Math.max(1, Math.ceil(shown.length / PER)); if (st.page > pages) st.page = pages;
+    $('[data-mg]', view).innerHTML = shown.slice((st.page - 1) * PER, st.page * PER).map((m, i) => card(m, i)).join('')
+      || (items.length ? '<p class="ap-empty-s">No pictures match.</p>' : '');
+    pager($('#apMP'), 'media', shown.length, st.page, n => { st.page = n; draw(); });
   };
+  let mqT; $('[data-mq]', view).addEventListener('input', e => { clearTimeout(mqT); mqT = setTimeout(() => { st.q = e.target.value.trim(); st.page = 1; draw(); }, 150); });
+
   draw();
   $('[data-up]', view).addEventListener('click', () => {
-    const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = true;
-    i.onchange = async () => { for (const fl of i.files) { try { await uploadImage(fl); toast('Uploaded ' + fl.name); } catch (e) { toast(fl.name + ': ' + e.message, 'err'); } } route(); };
+    const i = document.createElement('input'); i.type = 'file'; i.accept = MEDIA_ACCEPT; i.multiple = true;
+    i.onchange = () => upMany([...i.files]);
     i.click();
   });
+  const upBtn = $('[data-up]', view);
+  async function upMany(files) {   // one after another, with the progress on the button
+    if (!files.length) return;
+    const label = upBtn.innerHTML; upBtn.disabled = true; let ok = 0;
+    for (const [n, fl] of files.entries()) {
+      const show = pct => { upBtn.innerHTML = `${ico('up')}${files.length > 1 ? (n + 1) + ' of ' + files.length + ' · ' : ''}${Math.round(pct * 100)}%`; };
+      try { show(0); await uploadFile(fl, show); ok++; } catch (e) { toast(fl.name + ': ' + e.message, 'err', 6000); }
+    }
+    upBtn.disabled = false; upBtn.innerHTML = label;
+    if (ok) toast(ok === 1 ? 'Uploaded ' + (files.length === 1 ? files[0].name : '1 file') : 'Uploaded ' + ok + ' files');
+    route();
+  }
+  // drop files anywhere on the screen
+  onView('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); view.classList.add('ap-drop'); } });
+  onView('dragleave', e => { if (!view.contains(e.relatedTarget)) view.classList.remove('ap-drop'); });
+  onView('drop', e => { if (!e.dataTransfer || !e.dataTransfer.files.length) return; e.preventDefault(); view.classList.remove('ap-drop'); upMany([...e.dataTransfer.files]); });
   onView('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.ap-mc')) { e.preventDefault(); e.target.click(); } });
   onView('click', async e => {
     const cp = e.target.closest('[data-cp]'), rm = e.target.closest('[data-rmm]');
     const open = !cp && !rm && e.target.closest('.ap-mc[data-name]');
     if (open) {
-      let at = items.findIndex(x => x.name === open.dataset.name); if (at < 0) return;
+      const list = shown.slice(); let at = list.findIndex(x => x.name === open.dataset.name); if (at < 0) return;
       for (;;) {   // the arrows in the window open the previous / next picture
-        const m = items[at], r = await pictureDetails(m, { i: at, n: items.length });
-        if (r && r.go) { at = Math.max(0, Math.min(items.length - 1, at + r.go)); continue; }
+        const m = list[at], r = await pictureDetails(m, { i: at, n: list.length });
+        if (r && r.go) { at = Math.max(0, Math.min(list.length - 1, at + r.go)); continue; }
         if (r) { Object.assign(m, r); draw(); }
         break;
       }
@@ -1385,7 +1591,7 @@ async function mediaView() {
     if (cp) { try { await navigator.clipboard.writeText(cp.dataset.cp); toast('Address copied: ' + cp.dataset.cp, 'info'); } catch (x) { toast(cp.dataset.cp, 'info'); } }
     if (rm) {
       const fig = rm.closest('[data-name]');
-      if (!(await confirmBox('Delete this picture?', 'Posts that use it will show no picture after the next publish.'))) return;
+      if (!(await confirmBox('Delete this file?', 'Posts and pages that use it will lose it after the next publish.'))) return;
       try { await api('media?name=' + encodeURIComponent(fig.dataset.name), { method: 'DELETE' }); S.media = null; fig.classList.add('out'); const at = items.findIndex(m => m.name === fig.dataset.name); if (at >= 0) items.splice(at, 1); setTimeout(draw, 300); toast('Picture deleted.'); } catch (x) { toast(x.message, 'err'); }
     }
   });
@@ -1530,28 +1736,33 @@ async function editImage(srcUrl, mime) {
    Saving publishes, so posts that use a renamed picture keep showing it. */
 async function pictureDetails(m, nav) {
   const ext = m.name.split('.').pop(), base = m.name.slice(0, -(ext.length + 1));
-  const path = 'assets/images/uploads/' + m.name;
+  const path = 'assets/images/uploads/' + m.name, kind = mediaKind(m);
+  const word = { image: 'picture', video: 'video', audio: 'audio file', doc: 'document' }[kind];
+  const prev = kind === 'image' ? `<img src="${esc(imgSrc(path))}" alt="" data-pv>`
+    : kind === 'video' ? `<video src="${esc(imgSrc(path))}" controls playsinline preload="metadata" data-pv></video>`
+    : kind === 'audio' ? `<span class="ap-pic-file">${ico('img')}<b>${esc(ext.toUpperCase())}</b><audio src="${esc(imgSrc(path))}" controls preload="metadata" data-pv></audio></span>`
+    : `<span class="ap-pic-file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><b>${esc(ext.toUpperCase())}</b><a class="ap-btn ghost small" href="${esc(imgSrc(path))}" target="_blank" rel="noopener">Open file</a></span>`;
   let repl = null, result = null, go = 0;
   const ok = await modal({
-    title: 'Picture details', ok: 'Save & publish', wide: true, form: async v => {
+    title: word[0].toUpperCase() + word.slice(1) + ' details', ok: 'Save & publish', wide: true, form: async v => {
       const body = { name: m.name, alt: v.alt.trim(), title: v.title.trim(), newName: v.newName.trim() || base };
       if (repl) Object.assign(body, repl);
       try {
         const r = await api('media', { method: 'PUT', body }); S.media = null;
         result = { name: r.name, alt: body.alt, title: body.title, size: repl ? Math.floor(repl.data.replace(/^data:[^,]+,/, '').length * 3 / 4) : m.size };
         if (r.published && !r.published.ok) toast('Saved, but the website didn’t update: ' + r.published.message, 'err', 6000);
-        else toast(r.name !== m.name ? 'Saved. Renamed to ' + r.name + ' everywhere it is used.' : 'Picture details saved.', 'ok', 4000);
+        else toast(r.name !== m.name ? 'Saved. Renamed to ' + r.name + ' everywhere it is used.' : 'Details saved.', 'ok', 4000);
         return '';
       } catch (e) { return e.message; }
     },
     body: `<div class="ap-pic">
-      <div class="ap-pic-prev"><span class="ap-pic-img"><img src="${esc(imgSrc(path))}" alt="" data-pv></span>
-        <div class="ap-pic-btns"><button type="button" class="ap-btn ghost small" data-repl>${ico('up')}Replace picture</button>${/^image\/(jpeg|png|webp)$/.test(m.mime) ? `<button type="button" class="ap-btn ghost small" data-edit>${ico('edit')}Edit picture</button>` : ''}</div>
-        <dl class="ap-pic-meta"><div><dt>Size</dt><dd data-sz>${Math.round(m.size / 1024)} KB</dd></div><div><dt>Dimensions</dt><dd data-dim>…</dd></div>
+      <div class="ap-pic-prev"><span class="ap-pic-img ${kind}">${prev}</span>
+        <div class="ap-pic-btns"><button type="button" class="ap-btn ghost small" data-repl>${ico('up')}Replace ${kind === 'image' ? 'picture' : 'file'}</button>${/^image\/(jpeg|png|webp)$/.test(m.mime) ? `<button type="button" class="ap-btn ghost small" data-edit>${ico('edit')}Edit picture</button>` : ''}</div>
+        <dl class="ap-pic-meta"><div><dt>Size</dt><dd data-sz>${fmtSize(m.size)}</dd></div><div><dt>${kind === 'doc' ? 'Kind' : kind === 'audio' ? 'Length' : 'Dimensions'}</dt><dd data-dim>…</dd></div>
           <div><dt>Type</dt><dd>${esc(ext.toUpperCase())}</dd></div><div><dt>Uploaded</dt><dd>${esc(ago(m.created_at))}${m.created_by ? ' by ' + esc(m.created_by) : ''}</dd></div></dl></div>
       <div class="ap-pic-f">
         <label class="ap-f"><span>File name <small>used in the picture's address</small></span><span class="ap-pic-name"><input name="newName" value="${esc(base)}" spellcheck="false"><b>.${esc(ext)}</b></span></label>
-        <label class="ap-f"><span>Alt text <small data-altn></small></span><textarea name="alt" rows="3" maxlength="300" placeholder="Describe what the picture shows, e.g. Laptop showing a Google Ads dashboard">${esc(m.alt || '')}</textarea>
+        <label class="ap-f"><span>${kind === 'image' ? 'Alt text' : 'Description'} <small data-altn></small></span><textarea name="alt" rows="3" maxlength="300" placeholder="Describe what the picture shows, e.g. Laptop showing a Google Ads dashboard">${esc(m.alt || '')}</textarea>
           <small>Read by Google and screen readers. Used wherever this picture has no alt text of its own.</small></label>
         <label class="ap-f"><span>Title <small>optional, shown when someone hovers the picture</small></span><input name="title" maxlength="200" value="${esc(m.title || '')}"></label>
         <div class="ap-f"><span>Address</span><span class="ap-pic-addr"><code data-addr>${esc(path)}</code><button type="button" class="ap-act" data-cpa title="Copy the address">${ico('copy')}</button></span></div>
@@ -1577,8 +1788,8 @@ async function pictureDetails(m, nav) {
         };
         document.addEventListener('keydown', keys);
       }
-      const sizeIt = () => { dim.textContent = img.naturalWidth ? img.naturalWidth + ' × ' + img.naturalHeight + ' px' : '–'; };
-      img.complete ? sizeIt() : img.addEventListener('load', sizeIt);
+      const sizeIt = () => { dim.textContent = img.naturalWidth ? img.naturalWidth + ' × ' + img.naturalHeight + ' px' : img.videoWidth ? img.videoWidth + ' × ' + img.videoHeight + ' px' + (img.duration ? ' · ' + Math.floor(img.duration / 60) + ':' + String(Math.round(img.duration % 60)).padStart(2, '0') : '') : img.duration ? Math.floor(img.duration / 60) + ':' + String(Math.round(img.duration % 60)).padStart(2, '0') + ' long' : '–'; };
+      if (kind === 'image') img.complete ? sizeIt() : img.addEventListener('load', sizeIt); else if (kind === 'doc') dim.textContent = ext.toUpperCase() + ' file'; else img.addEventListener('loadedmetadata', sizeIt);
       const cnt = () => { altn.textContent = alt.value.length + ' / 300'; }; cnt(); alt.addEventListener('input', cnt);
       $('[name=newName]', box).addEventListener('input', e => { const v = slugify(e.target.value) || base; $('[data-addr]', box).textContent = 'assets/images/uploads/' + v + '.' + ext; });
       $('[data-cpa]', box).addEventListener('click', async () => { const a = $('[data-addr]', box).textContent; try { await navigator.clipboard.writeText(a); toast('Address copied', 'info'); } catch (x) { toast(a, 'info'); } });
@@ -1586,8 +1797,8 @@ async function pictureDetails(m, nav) {
         const i = document.createElement('input'); i.type = 'file'; i.accept = m.mime;
         i.onchange = async () => {
           const fl = i.files[0]; if (!fl) return;
-          if (fl.type !== m.mime) return toast('Choose a ' + ext.toUpperCase() + ' picture, the same type as this one.', 'err');
-          if (fl.size > 3 * 1024 * 1024) return toast('That picture is too large (3 MB at most).', 'err');
+          if (fl.type && fl.type !== m.mime) return toast('Choose a ' + ext.toUpperCase() + ' file, the same type as this one.', 'err');
+          if (fl.size > 3 * 1024 * 1024) return toast('Files over 3 MB can’t replace one here. Upload it as a new file instead.', 'err');
           const data = await readAsDataURL(fl);
           useNew(fl.type, data, fl.size);
         };
@@ -1595,9 +1806,9 @@ async function pictureDetails(m, nav) {
       });
       const useNew = (type, data, bytes) => {   // a replacement picture, or the edited one
         repl = { type, data };
-        img.src = data; img.onload = sizeIt; $('[data-sz]', box).textContent = Math.round(bytes / 1024) + ' KB';
+        if (img) { img.src = data; if (kind === 'image') img.onload = sizeIt; } $('[data-sz]', box).textContent = fmtSize(bytes);
         box.querySelector('.ap-pic-img').classList.add('new');
-        toast('New picture ready. Press Save & publish to use it.', 'info');
+        toast('New ' + word + ' ready. Press Save & publish to use it.', 'info');
       };
       const editBtn = $('[data-edit]', box);
       if (editBtn) editBtn.addEventListener('click', async () => {
@@ -1704,7 +1915,7 @@ async function mcpView() {
     <p class="ap-muted" style="margin:10px 0 0">The app sends an access token with every request. This address is worked out from the domain you opened the admin on, so it changes by itself when the website moves to another domain: open the admin on the new domain and it shows the new address. Apps you already set up keep the old address, so change it there once (the tokens stay valid).${local ? ' You opened the admin on your own computer, so this address only works from this computer. On the live website it is <b>https://your-domain/mcp</b>.' : ''}</p></section>
   <section class="ap-card flush mcp-s" data-in><div class="ap-cardh" style="padding:18px 20px 0"><h3>Access tokens</h3><button type="button" class="ap-btn red small" data-new>${ico('plus')}Create token</button></div>
     ${d.tokens.length ? `<table class="ap-table"><thead><tr><th>Name</th><th>Token</th><th>Access</th><th>Acts as</th><th>Created</th><th>Last used</th><th></th></tr></thead><tbody>
-    ${d.tokens.map(t => `<tr data-id="${esc(t.id)}" data-n="${esc(t.name)}"><td><b>${esc(t.name)}</b></td><td><code>${esc(t.prefix)}…</code></td><td>${t.scope === 'full' ? '<span class="ap-pill warn">Full access</span>' : '<span class="ap-pill ok">Content</span>'}</td><td>${esc(t.user_email)}</td><td>${esc(ago(t.created_at))}</td><td>${t.last_used ? esc(ago(t.last_used)) : 'Never'}</td><td class="r"><button type="button" class="ap-btn ghost small danger-t" data-revoke>${ico('x')}Revoke</button></td></tr>`).join('')}</tbody></table>`
+    ${d.tokens.map(t => `<tr data-id="${esc(t.id)}" data-n="${esc(t.name)}"><td><b>${esc(t.name)}</b></td><td><code>${esc(t.prefix)}…</code></td><td>${t.scope === 'full' ? '<span class="ap-pill warn">Full access</span>' : '<span class="ap-pill ok">Content</span>'}</td><td>${esc(t.user_email)}</td><td>${esc(ago(t.created_at))}</td><td>${t.last_used ? esc(ago(t.last_used)) : 'Never'}</td><td class="r"><span class="ap-tkacts"><button type="button" class="ap-btn ghost small danger-t" data-revoke>${ico('x')}Revoke</button></span></td></tr>`).join('')}</tbody></table>`
     : `<p class="ap-muted" style="padding:6px 20px 20px">No tokens yet. Create one, then paste it into your AI app.</p>`}
     <p class="ap-muted" style="padding:0 20px 18px;margin:0;font-size:12.5px">A token has the same access as the admin who made it. Only the first characters are kept here; the full token is shown once. Revoke a token and it stops working at once. Give each app its own token.</p></section>
   <section class="ap-card mcp-s" data-in><h3>Connect your AI app</h3>
@@ -1714,7 +1925,7 @@ async function mcpView() {
     ${block('Test with curl', 'Lists the tools, to check that the address and token work.', 'curl')}
     <p class="ap-muted" style="margin:8px 0 0;font-size:12.5px">Apps that only let you type an address and sign in with a login page (for example the web version of claude.ai connectors) can’t send an access token yet. Use Claude Code, Claude Desktop or any app that allows a header.</p></section>
   <section class="ap-card mcp-s" data-in><h3>What the AI app can do</h3>
-    <div class="ap-tools">${d.tools.map(t => `<div class="ap-tool"><div><code>${esc(t.name)}</code><span class="ap-pill ${t.write ? 'warn' : 'ok'}">${t.write ? (t.scope === 'full' ? 'Changes settings' : 'Changes content') : 'Read only'}</span></div>${t.scope === 'full' ? '<p class="ap-tool-full">Full-access tokens only</p>' : ''}<p>${esc(t.description)}</p></div>`).join('')}</div>
+    <div class="ap-mcptools">${d.tools.map(t => `<div class="ap-tool"><div><code>${esc(t.name)}</code><span class="ap-pill ${t.write ? 'warn' : 'ok'}">${t.write ? (t.scope === 'full' ? 'Changes settings' : 'Changes content') : 'Read only'}</span></div>${t.scope === 'full' ? '<p class="ap-tool-full">Full-access tokens only</p>' : ''}<p>${esc(t.description)}</p></div>`).join('')}</div>
     <p class="ap-muted" style="margin:14px 0 0;font-size:12.5px"><b>Content</b> tokens use the tools for posts, pages, SEO, the menu and footer, redirects, pictures and form messages. <b>Full access</b> tokens also get the tools marked above: accounts and passwords, email settings and other tokens. Only give full access to apps you completely trust.</p></section>`;
   onView('click', async e => {
     const cp = e.target.closest('[data-copy]');

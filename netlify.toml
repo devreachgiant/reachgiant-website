@@ -48,11 +48,8 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
 
-# A picture uploaded in the admin shows straight away: until the next build has the file, it comes from the database.
-[[redirects]]
-  from = "/assets/images/uploads/*"
-  to = "/api/live/media/:splat"
-  status = 200
+# A file uploaded in the admin shows straight away: /assets/images/uploads/* that the deploy doesn't have is answered by
+# netlify/functions/uploads.mjs (config.path with preferStatic), which uses live.mjs to read the database.
 
 # Project notes and the local Apache file are not part of the website.
 [[redirects]]

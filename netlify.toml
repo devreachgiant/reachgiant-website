@@ -43,6 +43,21 @@
   [headers.values]
     Cache-Control = "no-cache"
 
+# Pictures: browsers keep them instead of asking again on every page. Uploads keep their name when replaced,
+# so they are kept for an hour (then refreshed quietly in the background).
+[[headers]]
+  for = "/assets/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+[[headers]]
+  for = "/assets/images/uploads/*"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, stale-while-revalidate=86400"
+[[headers]]
+  for = "/assets/images/cards/*"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, stale-while-revalidate=86400"
+
 [[headers]]
   for = "/*"
   [headers.values]

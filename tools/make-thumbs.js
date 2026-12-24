@@ -3,6 +3,7 @@
 
    node tools/make-thumbs.js            make previews that are missing
    node tools/make-thumbs.js --all      make them all again
+   node tools/make-thumbs.js --cards    the 720px copies the website's blog cards use (assets/images/cards/)
 
    Needs Google Chrome (it does the resizing) and a local server that serves this folder,
    for example netlify dev on http://localhost:8888 (set THUMB_BASE to use another one).
@@ -10,9 +11,10 @@
 const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
-const UP = path.join(ROOT, 'assets', 'images', 'uploads'), OUT = path.join(ROOT, 'assets', 'images', 'admin-thumbs');
+const CARDS = process.argv.includes('--cards');
+const UP = path.join(ROOT, 'assets', 'images', 'uploads'), OUT = path.join(ROOT, 'assets', 'images', CARDS ? 'cards' : 'admin-thumbs');
 const BASE = (process.env.THUMB_BASE || 'http://localhost:8888').replace(/\/$/, '');
-const WIDTH = 360, QUALITY = 0.72, BATCH = 40;
+const WIDTH = CARDS ? 720 : 360, QUALITY = CARDS ? 0.74 : 0.72, BATCH = 40;
 const CHROME = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome'].find(p => p && fs.existsSync(p));
 if (!CHROME) { console.error('Google Chrome was not found. Set CHROME to its path.'); process.exit(1); }

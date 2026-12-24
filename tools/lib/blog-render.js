@@ -35,6 +35,8 @@ function renderArticle(p, ctx) {
   const local = img => img && !/^(https?:)?\/\//.test(img) && !img.startsWith('/');
     const t = topicOf(p);
     const fixImg = u => local(u) ? '../' + u : u;
+    // related-post cards use the 720px copy in assets/images/cards (falls back to the full picture)
+    const cardImg = u => u.replace(/assets\/images\/uploads\/([^/?#]+)\.(?:png|jpe?g|webp|avif|gif)$/i, 'assets/images/cards/$1.webp');
     let body = markdown(p.body).replace(/(<img src=")(?!(https?:)?\/\/|\/)([^"]+)"/g, '$1../$3"')
       // a link to another article: its page here if it has one, otherwise the article on the live blog
       .replace(/href="([a-z0-9-]+)"/g, (m, s) => pageSlugs.has(s) ? m : `href="${LIVE}/blog-post/${s}"`)
@@ -63,7 +65,7 @@ function renderArticle(p, ctx) {
 <div class="wrap">
 <div class="head"><h2 class="disp" id="ba-more-h">Keep reading</h2><a class="btn btn-line" href="../blog?topic=${t}">More on ${esc(topicName(t))}</a></div>
 <ul class="bl-grid">
-${more.map((o, i) => `<li class="bl-card" style="--i:${i}"><a href="${esc(href(o))}"><span class="bl-img">${o.image ? `<img src="${esc(fixImg(o.image))}" alt="" loading="lazy" decoding="async">` : '<span class="bl-noimg" aria-hidden="true"><svg viewBox="522 320 184 156"><use href="#rmark"/></svg></span>'}<span class="bl-tag">${esc(topicName(topicOf(o)))}</span></span><span class="bl-body"><b class="bl-title">${esc(o.title)}</b><span class="bl-meta">${[o.date ? nice(o.date) : '', o.author ? 'by ' + esc(o.author) : ''].filter(Boolean).join(' · ')}</span><span class="bl-go">Read the article<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></span></span></a></li>`).join('\n')}
+${more.map((o, i) => `<li class="bl-card" style="--i:${i}"><a href="${esc(href(o))}"><span class="bl-img">${o.image ? `<img src="${esc(cardImg(fixImg(o.image)))}" data-full="${esc(fixImg(o.image))}" alt="" loading="lazy" decoding="async" onerror="if(this.dataset.full&&this.getAttribute('src')!==this.dataset.full){this.src=this.dataset.full}else if(window.rgMediaFallback){window.rgMediaFallback(this)}">` : '<span class="bl-noimg" aria-hidden="true"><svg viewBox="522 320 184 156"><use href="#rmark"/></svg></span>'}<span class="bl-tag">${esc(topicName(topicOf(o)))}</span></span><span class="bl-body"><b class="bl-title">${esc(o.title)}</b><span class="bl-meta">${[o.date ? nice(o.date) : '', o.author ? 'by ' + esc(o.author) : ''].filter(Boolean).join(' · ')}</span><span class="bl-go">Read the article<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></span></span></a></li>`).join('\n')}
 </ul>
 </div>
 </section>`;

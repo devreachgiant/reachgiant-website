@@ -33,6 +33,9 @@ const url = p => p.url || SITE + '/blog-post/' + p.slug;
 /* Webflow keeps smaller copies of each image ("-p-500"); cards load those so the page stays light */
 const img = (p, w) => {
   const src = p.image || '';
+  // our own uploads: the 720px copy made for cards (assets/images/cards), about a third the size
+  const up = /(?:^|\/)assets\/images\/uploads\/([^/?#]+)\.(?:png|jpe?g|webp|avif|gif)$/i.exec(src);
+  if (w && up) return src.slice(0, up.index) + (up[0].startsWith('/') ? '/' : '') + 'assets/images/cards/' + up[1] + '.webp';
   if (!w || !/website-files\.com/.test(src) || /\.svg$/i.test(src)) return src;
   return src.replace(/(\.(?:png|jpe?g|webp))$/i, '-p-' + w + '$1');
 };

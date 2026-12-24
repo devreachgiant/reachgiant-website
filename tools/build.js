@@ -477,7 +477,7 @@ function buildImageAlts() {
 --------------------------------------------------------------------------------------------------------------------- */
 function buildSiteMedia() {
   const MEDIA = /\.(jpe?g|png|webp|gif|svg|avif|ico|bmp|mp4|webm|mov|m4v|ogv|mp3|wav|m4a|ogg|pdf)$/i;
-  const skip = /^assets\/images\/(uploads|admin-thumbs)\//;
+  const skip = /^assets\/images\/(uploads|admin-thumbs|cards)\//;
   const out = [];
   const walk = d => fs.readdirSync(rel(d), { withFileTypes: true }).forEach(e => {
     const p = d + '/' + e.name;

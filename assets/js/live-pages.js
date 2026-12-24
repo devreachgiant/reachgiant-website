@@ -8,7 +8,7 @@
   if (location.protocol === 'file:' || typeof fetch !== 'function') return;
   const src = (document.currentScript && document.currentScript.src) || '';
   let root = '/';
-  try { root = new URL(src).pathname.replace(/assets\/js\/live-pages\.js.*$/, ''); } catch (e) {}
+  try { root = decodeURIComponent(new URL(src).pathname).replace(/assets\/js\/live-pages\.js.*$/, ''); } catch (e) {}
   const full = decodeURIComponent(location.pathname);
   if (full.indexOf(root + 'rg-admin') === 0) return;
   const addr = '/' + full.slice(root.length).replace(/^\/+/, '');

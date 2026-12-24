@@ -56,12 +56,14 @@ function rewriteOf(p) {
 
 export default async (req, context = {}) => {
   const url = new URL(req.url);
-  const p = url.pathname;
+  // Netlify's look-up for a folder index can hand the function the address with /index.html or /index.htm on the end
+  const p = url.pathname.replace(/\/index\.html?$/, '') || '/';
   if (req.method !== 'GET' && req.method !== 'HEAD') return reply({ error: 'Not found' }, 404);
   try {
     if (p.startsWith('/blog-post/')) return await article(p);
     // /assets/images/uploads/<name> reaches here through the rewrite in netlify.toml with its own address
-    const what = p.startsWith('/assets/images/uploads/') ? 'media/' + p.slice('/assets/images/uploads/'.length) : p.replace(/^\/api\/live\/?/, '').replace(/\/+$/, '');
+    const up = /^\/assets\/images\/uploads\/([^/]+)$/.exec(p);
+    const what = up ? 'media/' + up[1] : p.replace(/^\/api\/live\/?/, '').replace(/\/+$/, '');
 
     if (what === 'site') return reply({ site: await C.liveItem('settings', 'site') });
 
@@ -104,7 +106,7 @@ export default async (req, context = {}) => {
       const m = await C.getMedia(name);
       return new Response(Buffer.from(m.data, 'base64'), { headers: { 'Accept-Ranges': 'bytes', 'Content-Type': m.mime || 'application/octet-stream', 'Cache-Control': 'public, max-age=300', 'Netlify-CDN-Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400' } });
     }
-    return reply({ error: 'Not found' }, 404);
+    return reply({ error: 'Not found' }, 404, { 'x-rg-path': p.slice(0, 200) });
   } catch (e) {
     console.error('live:', e && e.message);
     return reply({ error: 'Temporarily unavailable' }, 503, { 'Cache-Control': 'no-store', 'Netlify-CDN-Cache-Control': 'no-store' });

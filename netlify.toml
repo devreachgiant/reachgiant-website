@@ -48,8 +48,8 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
 
-# A file uploaded in the admin shows straight away: /assets/images/uploads/* that the deploy doesn't have is answered by
-# netlify/functions/uploads.mjs (config.path with preferStatic), which uses live.mjs to read the database.
+# Uploaded files are plain files of the deploy (tools/build.js writes them from the database). No rule here on purpose:
+# a file uploaded since the last deploy is fetched by the page itself from /api/live/media/<name> (assets/js/site-layout.js).
 
 # Project notes and the local Apache file are not part of the website.
 [[redirects]]

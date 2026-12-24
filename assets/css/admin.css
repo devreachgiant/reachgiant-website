@@ -1104,3 +1104,5 @@ button.ap-rolesel.pop{animation:apRolePop .45s cubic-bezier(.3,1.6,.5,1)}
 /* MCP token list: copy button */
 .ap-tk{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.ap-tk .ap-btn.small{padding:5px 10px;min-height:0;font-size:12px}.ap-tk small{font-size:11.5px}
 .ap-tkacts{display:inline-flex;gap:8px;justify-content:flex-end;white-space:nowrap}.ap-tkacts .ap-btn[disabled]{opacity:.45;cursor:not-allowed}
+.ap-mc-tag.site{background:rgba(196,16,16,.88)}
+.ap-pic-f .ap-note{margin:0 0 14px;padding:10px 12px;border-radius:12px;background:#F6F3EE;color:#5d564d;font-size:13px;line-height:1.5}

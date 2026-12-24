@@ -471,6 +471,25 @@ function buildImageAlts() {
   console.log(`Picture alt text: ${map.size} in the list, ${set} picture(s) set and ${back} cleared on ${pages} page(s)`);
 }
 
+/* ---------------------------------------------------------------------------------------------------------------------
+   2e. THE SITE'S OWN PICTURES AND VIDEOS (assets/data/site-media.json) for the admin's Media screen, next to the uploads.
+   Uploads (assets/images/uploads/) and the admin's small previews are left out: those come from the database.
+--------------------------------------------------------------------------------------------------------------------- */
+function buildSiteMedia() {
+  const MEDIA = /\.(jpe?g|png|webp|gif|svg|avif|ico|bmp|mp4|webm|mov|m4v|ogv|mp3|wav|m4a|ogg|pdf)$/i;
+  const skip = /^assets\/images\/(uploads|admin-thumbs)\//;
+  const out = [];
+  const walk = d => fs.readdirSync(rel(d), { withFileTypes: true }).forEach(e => {
+    const p = d + '/' + e.name;
+    if (e.isDirectory()) { if (!skip.test(p + '/')) walk(p); }
+    else if (MEDIA.test(e.name) && !skip.test(p)) out.push({ path: p, size: fs.statSync(rel(p)).size });
+  });
+  if (fs.existsSync(rel('assets'))) walk('assets');
+  out.sort((a, b) => a.path.localeCompare(b.path));
+  const f = rel('assets', 'data', 'site-media.json'), txt = JSON.stringify({ files: out }, null, 1) + '\n';
+  if (!fs.existsSync(f) || read(f) !== txt) { fs.mkdirSync(path.dirname(f), { recursive: true }); write(f, txt); }
+}
+
 const want = k => !ONLY.length || ONLY.includes(k);
 (async () => {
   console.log('Building the site ...' + (ONLY.length ? ' (' + ONLY.join(', ') + ')' : ''));
@@ -484,5 +503,6 @@ const want = k => !ONLY.length || ONLY.includes(k);
   if (want('pages')) { buildPages(); lap('pages'); buildPageIndex(); lap('page list'); }
   buildCustomCode(); lap('custom code');
   buildImageAlts(); lap('picture alt text');
+  buildSiteMedia(); lap('site media list');
   console.log(warnings.length ? `Done, with ${warnings.length} warning(s) above.` : 'Done.');
 })();

@@ -1522,29 +1522,30 @@ async function menuEdit() {
    ===================================================================== */
 async function mediaView() {
   crumbs([['Media']]);
-  const items = (await loadMedia()).slice();
+  const items = (await loadMedia()).map(m => ({ ...m, key: m.name }));
+  items.push(...await loadSiteMedia());
   view.innerHTML = `
-  <div class="ap-head" data-in><div><h1>Media</h1><p class="ap-muted">Pictures, videos, audio and documents uploaded in the admin, up to 50 MB each. They are at <code>assets/images/uploads/</code>.</p></div>
+  <div class="ap-head" data-in><div><h1>Media</h1><p class="ap-muted">Every picture and video of the website. Uploads (up to 50 MB each) are at <code>assets/images/uploads/</code>; files marked <b>Site file</b> are part of the website's own design.</p></div>
     <div class="ap-head-acts"><label class="ap-search ap-msearch">${ico('search')}<input type="search" placeholder="Search media by name or alt text…" aria-label="Search media" data-mq></label>
     <button type="button" class="ap-btn red" data-up>${ico('plus')}Upload media</button></div></div>
   <div class="ap-media" data-mg></div>
   <div class="ap-pager" id="apMP"></div>
   ${items.length ? '' : '<div class="ap-empty" data-in><svg viewBox="522 320 184 156"><use href="#rmark"/></svg><h2>No media yet</h2><p>Upload pictures, videos, audio or documents here, or add pictures while writing a blog post.</p></div>'}`;
   function card(m, i) {
-    const p = 'assets/images/uploads/' + m.name;
+    const p = m.site ? m.path : 'assets/images/uploads/' + m.name;
     const kind = mediaKind(m), ext = m.name.split('.').pop().toUpperCase();
     const thumb = kind === 'image' ? `<img src="${esc(thumbSrc(p))}"${thumbFb(p)} alt="${esc(m.alt || '')}" loading="lazy" decoding="async">`
       : kind === 'video' ? `<video src="${esc(imgSrc(p))}#t=0.5" muted playsinline preload="metadata"></video><i class="ap-mc-kind play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i>`
       : `<i class="ap-mc-file ${kind}" aria-hidden="true">${kind === 'audio' ? '<svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>'}<b>${esc(ext)}</b></i>`;
-    return `<figure class="ap-mc" style="--d:${Math.min(i, 16) * 35}ms" data-name="${esc(m.name)}" data-kind="${kind}" tabindex="0" role="button" aria-label="Edit details of ${esc(m.name)}"><span>${thumb}<em class="ap-mc-edit">${ico('edit')}Edit details</em>${kind !== 'image' ? `<s class="ap-mc-tag">${esc(ext)}</s>` : ''}</span>
-      <figcaption><b title="${esc(m.title || m.name)}">${esc(m.title || m.name)}</b><small>${fmtSize(m.size)} · ${esc(ago(m.created_at))}${m.alt || kind === 'doc' || kind === 'audio' ? '' : ' · <i class="ap-noalt">no alt text</i>'}</small></figcaption>
-      <div class="ap-mca"><button type="button" data-cp="${esc(p)}" title="Copy the address">${ico('copy')}</button><button type="button" data-rmm title="Delete">${ico('trash')}</button></div></figure>`;
+    return `<figure class="ap-mc" style="--d:${Math.min(i, 16) * 35}ms" data-name="${esc(m.key)}" data-kind="${kind}" tabindex="0" role="button" aria-label="Edit details of ${esc(m.name)}"><span>${thumb}<em class="ap-mc-edit">${ico('edit')}Edit details</em>${m.site ? '<s class="ap-mc-tag site">Site file</s>' : kind !== 'image' ? `<s class="ap-mc-tag">${esc(ext)}</s>` : ''}</span>
+      <figcaption><b title="${esc(m.title || m.name)}">${esc(m.title || m.name)}</b><small>${fmtSize(m.size)} · ${m.site ? esc(m.path.split('/').slice(2, -1).join('/') || 'images') : esc(ago(m.created_at))}${m.alt || kind === 'doc' || kind === 'audio' ? '' : ' · <i class="ap-noalt">no alt text</i>'}</small></figcaption>
+      <div class="ap-mca"><button type="button" data-cp="${esc(p)}" title="Copy the address">${ico('copy')}</button>${m.site ? '' : `<button type="button" data-rmm title="Delete">${ico('trash')}</button>`}</div></figure>`;
   }
   const st = { page: pageMem.media || 1, q: '', alt: 'all' };
   let shown = items;
   const draw = () => {
     const words = st.q.toLowerCase().split(/\s+/).filter(Boolean);
-    shown = items.filter(m => words.every(w => (m.name + ' ' + (m.alt || '') + ' ' + (m.title || '')).toLowerCase().includes(w)));
+    shown = items.filter(m => words.every(w => ((m.path || m.name) + ' ' + (m.alt || '') + ' ' + (m.title || '') + (m.site ? ' site file' : '')).toLowerCase().includes(w)));
     const pages = Math.max(1, Math.ceil(shown.length / PER)); if (st.page > pages) st.page = pages;
     $('[data-mg]', view).innerHTML = shown.slice((st.page - 1) * PER, st.page * PER).map((m, i) => card(m, i)).join('')
       || (items.length ? '<p class="ap-empty-s">No pictures match.</p>' : '');
@@ -1579,7 +1580,7 @@ async function mediaView() {
     const cp = e.target.closest('[data-cp]'), rm = e.target.closest('[data-rmm]');
     const open = !cp && !rm && e.target.closest('.ap-mc[data-name]');
     if (open) {
-      const list = shown.slice(); let at = list.findIndex(x => x.name === open.dataset.name); if (at < 0) return;
+      const list = shown.slice(); let at = list.findIndex(x => x.key === open.dataset.name); if (at < 0) return;
       for (;;) {   // the arrows in the window open the previous / next picture
         const m = list[at], r = await pictureDetails(m, { i: at, n: list.length });
         if (r && r.go) { at = Math.max(0, Math.min(list.length - 1, at + r.go)); continue; }
@@ -1592,7 +1593,7 @@ async function mediaView() {
     if (rm) {
       const fig = rm.closest('[data-name]');
       if (!(await confirmBox('Delete this file?', 'Posts and pages that use it will lose it after the next publish.'))) return;
-      try { await api('media?name=' + encodeURIComponent(fig.dataset.name), { method: 'DELETE' }); S.media = null; fig.classList.add('out'); const at = items.findIndex(m => m.name === fig.dataset.name); if (at >= 0) items.splice(at, 1); setTimeout(draw, 300); toast('Picture deleted.'); } catch (x) { toast(x.message, 'err'); }
+      try { await api('media?name=' + encodeURIComponent(fig.dataset.name), { method: 'DELETE' }); S.media = null; fig.classList.add('out'); const at = items.findIndex(m => m.key === fig.dataset.name); if (at >= 0) items.splice(at, 1); setTimeout(draw, 300); toast('Picture deleted.'); } catch (x) { toast(x.message, 'err'); }
     }
   });
 }
@@ -1734,7 +1735,65 @@ async function editImage(srcUrl, mime) {
 
 /* Picture details: alt text, title, file name, replace the picture, and where it is used.
    Saving publishes, so posts that use a renamed picture keep showing it. */
+/* the website's own pictures and videos (assets/data/site-media.json, made by tools/build.js), with the alt text saved for them */
+async function loadSiteMedia() {
+  try {
+    const [list, alts] = await Promise.all([
+      fetch('/assets/data/site-media.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : { files: [] }),
+      api('item?c=settings&s=image-alts').then(r => (r && r.data && r.data.alts) || []).catch(() => []),
+    ]);
+    const A = new Map(alts.map(a => [a.src, a.alt]));
+    const MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml', avif: 'image/avif', ico: 'image/x-icon', mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', mp3: 'audio/mpeg', pdf: 'application/pdf' };
+    return (list.files || []).map(f => { const name = f.path.split('/').pop(); return { key: f.path, path: f.path, name, site: true, size: f.size, mime: MIME[name.split('.').pop().toLowerCase()] || '', alt: A.get(f.path) || '', title: '' }; });
+  } catch (e) { return []; }
+}
+/* details of a site file: alt text only (the file itself is part of the website's code) */
+async function siteFileDetails(m, nav) {
+  const kind = mediaKind(m), src = '/' + m.path;
+  let go = 0, saved = null;
+  const ok = await modal({
+    title: (kind === 'video' ? 'Video' : 'Picture') + ' details', ok: 'Save & publish', wide: true,
+    form: async v => {
+      const alt = v.alt.trim();
+      try {
+        const cur = await api('item?c=settings&s=image-alts').catch(() => null);
+        const list = ((cur && cur.data && cur.data.alts) || []).filter(a => a.src !== m.path);
+        if (alt) list.push({ src: m.path, alt });
+        const r = await api('item?c=settings&s=image-alts', { method: 'PUT', body: { data: { alts: list }, publish: true } });
+        if (r.published && !r.published.ok) toast('Saved, but the website didn’t update: ' + r.published.message, 'err', 6000); else toast('Alt text saved.', 'ok', 3000);
+        saved = { alt }; return '';
+      } catch (e) { return e.message; }
+    },
+    body: `<div class="ap-pic">
+      <div class="ap-pic-prev"><span class="ap-pic-img ${kind}">${kind === 'video' ? `<video src="${esc(src)}" controls playsinline preload="metadata"></video>` : `<img src="${esc(src)}" alt="" data-pv>`}</span>
+        <dl class="ap-pic-meta"><div><dt>Size</dt><dd>${fmtSize(m.size)}</dd></div><div><dt>Dimensions</dt><dd data-dim>…</dd></div><div><dt>Type</dt><dd>${esc(m.name.split('.').pop().toUpperCase())}</dd></div><div><dt>Kind</dt><dd>Site file</dd></div></dl></div>
+      <div class="ap-pic-f">
+        <p class="ap-note">This file is part of the website's own design, so it can't be renamed, replaced or deleted here. Its alt text is written into every page that shows it, where the page has none of its own.</p>
+        <label class="ap-f"><span>Alt text <small data-altn></small></span><textarea name="alt" rows="3" maxlength="300" placeholder="Describe what the picture shows">${esc(m.alt || '')}</textarea>
+          <small>Read by Google and screen readers.</small></label>
+        <div class="ap-f"><span>Address</span><span class="ap-pic-addr"><code>${esc(m.path)}</code><button type="button" class="ap-act" data-cpa title="Copy the address">${ico('copy')}</button></span></div>
+      </div></div>`,
+    onOpen: box => {
+      const img = $('[data-pv]', box), dim = $('[data-dim]', box), alt = $('[name=alt]', box), altn = $('[data-altn]', box);
+      if (img) { const sz = () => { dim.textContent = img.naturalWidth ? img.naturalWidth + ' × ' + img.naturalHeight + ' px' : '–'; }; img.complete ? sz() : img.addEventListener('load', sz); } else dim.textContent = '–';
+      const cnt = () => { altn.textContent = alt.value.length + ' / 300'; }; cnt(); alt.addEventListener('input', cnt);
+      $('[data-cpa]', box).addEventListener('click', async () => { try { await navigator.clipboard.writeText(m.path); toast('Address copied', 'info'); } catch (x) { toast(m.path, 'info'); } });
+      if (nav && nav.n > 1) {
+        $('h3', box).insertAdjacentHTML('beforeend', ` <small class="ap-pic-count">${nav.i + 1} of ${nav.n}</small>`);
+        const arrow = (d, label, path) => `<button type="button" class="ap-pic-nav ${d < 0 ? 'prev' : 'next'}" data-nav="${d}" aria-label="${label}" title="${label}"${(d < 0 ? nav.i === 0 : nav.i === nav.n - 1) ? ' disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></button>`;
+        box.insertAdjacentHTML('beforeend', arrow(-1, 'Previous', 'M15 5l-7 7 7 7') + arrow(1, 'Next', 'M9 5l7 7-7 7'));
+        const step = async d => { if (d < 0 ? nav.i === 0 : nav.i === nav.n - 1) return; if (alt.value !== (m.alt || '') && !(await confirmBox('Discard your changes?', 'You changed the alt text but did not save.', 'Discard'))) return; go = d; $('[data-x]', box).click(); };
+        box.addEventListener('click', e => { const b = e.target.closest('[data-nav]'); if (b) step(+b.dataset.nav); });
+        const keys = e => { if (!document.body.contains(box)) return document.removeEventListener('keydown', keys); if (document.querySelectorAll('.ap-modal').length > 1 || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1); };
+        document.addEventListener('keydown', keys);
+      }
+    }
+  });
+  if (go) return { go };
+  return ok ? saved : null;
+}
 async function pictureDetails(m, nav) {
+  if (m.site) return siteFileDetails(m, nav);
   const ext = m.name.split('.').pop(), base = m.name.slice(0, -(ext.length + 1));
   const path = 'assets/images/uploads/' + m.name, kind = mediaKind(m);
   const word = { image: 'picture', video: 'video', audio: 'audio file', doc: 'document' }[kind];

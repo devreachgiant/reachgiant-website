@@ -42,7 +42,7 @@ const meta = p => [p.date ? `<time datetime="${esc(p.date)}">${esc(nice(p.date))
 const ARR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 /* if a smaller copy is missing, fall back to the full-size image once */
 const NOIMG = '<span class="bl-noimg" aria-hidden="true"><svg viewBox="522 320 184 156"><use href="#rmark"/></svg></span>';
-const imgTag = (p, w, extra) => !p.image ? NOIMG : `<img src="${esc(img(p, w))}" data-full="${esc(p.image || '')}" alt="" loading="lazy" decoding="async"${extra || ''} onerror="if(this.dataset.full&&this.src!==this.dataset.full){this.src=this.dataset.full}else{this.closest('[data-ph]')&&this.closest('[data-ph]').classList.add('noimg')}">`;
+const imgTag = (p, w, extra) => !p.image ? NOIMG : `<img src="${esc(img(p, w))}" data-full="${esc(p.image || '')}" alt="" loading="lazy" decoding="async"${extra || ''} onerror="if(this.dataset.full&&this.getAttribute('src')!==this.dataset.full){this.src=this.dataset.full}else if(!(window.rgMediaFallback&&window.rgMediaFallback(this))){this.closest('[data-ph]')&&this.closest('[data-ph]').classList.add('noimg')}">`;
 
 const $ = s => document.querySelector(s);
 const grid = $('#blGrid'), feat = $('#blFeat'), pgBox = $('#blPg'), count = $('#blCount'), empty = $('#blEmpty');

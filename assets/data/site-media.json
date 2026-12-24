@@ -1,0 +1,200 @@
+{
+ "files": [
+  {
+   "path": "assets/images/favicon.svg",
+   "size": 1753
+  },
+  {
+   "path": "assets/images/our-work/bulgari/bulgari-1.webp",
+   "size": 48934
+  },
+  {
+   "path": "assets/images/our-work/bulgari/bulgari-2.webp",
+   "size": 44088
+  },
+  {
+   "path": "assets/images/our-work/bulgari/bulgari-3.png",
+   "size": 168041
+  },
+  {
+   "path": "assets/images/our-work/bulgari/bulgari-4.png",
+   "size": 214145
+  },
+  {
+   "path": "assets/images/our-work/bulgari/bulgari-5.webp",
+   "size": 34366
+  },
+  {
+   "path": "assets/images/our-work/bulgari/bulgari-6.webp",
+   "size": 49758
+  },
+  {
+   "path": "assets/images/our-work/porsche/porsche-1.webp",
+   "size": 46204
+  },
+  {
+   "path": "assets/images/our-work/porsche/porsche-2.webp",
+   "size": 60722
+  },
+  {
+   "path": "assets/images/our-work/porsche/porsche-3.png",
+   "size": 92782
+  },
+  {
+   "path": "assets/images/our-work/porsche/porsche-4.png",
+   "size": 52535
+  },
+  {
+   "path": "assets/images/our-work/porsche/porsche-5.webp",
+   "size": 63366
+  },
+  {
+   "path": "assets/images/our-work/reachgiant/reachgiant-1.webp",
+   "size": 32118
+  },
+  {
+   "path": "assets/images/our-work/reachgiant/reachgiant-2.webp",
+   "size": 23414
+  },
+  {
+   "path": "assets/images/our-work/reachgiant/reachgiant-3.png",
+   "size": 65462
+  },
+  {
+   "path": "assets/images/our-work/reachgiant/reachgiant-4.png",
+   "size": 5153
+  },
+  {
+   "path": "assets/images/our-work/reachgiant/reachgiant-5.webp",
+   "size": 31724
+  },
+  {
+   "path": "assets/images/our-work/reachgiant/reachgiant-6.webp",
+   "size": 14030
+  },
+  {
+   "path": "assets/images/our-work/spotify/spotify-1.webp",
+   "size": 33722
+  },
+  {
+   "path": "assets/images/our-work/spotify/spotify-2.webp",
+   "size": 23702
+  },
+  {
+   "path": "assets/images/our-work/spotify/spotify-3.png",
+   "size": 101010
+  },
+  {
+   "path": "assets/images/our-work/spotify/spotify-4.png",
+   "size": 144435
+  },
+  {
+   "path": "assets/images/our-work/spotify/spotify-5.png",
+   "size": 93158
+  },
+  {
+   "path": "assets/images/our-work/spotify/spotify-6.webp",
+   "size": 64356
+  },
+  {
+   "path": "assets/images/our-work/wizmoving/wizmoving-1.webp",
+   "size": 34138
+  },
+  {
+   "path": "assets/images/our-work/wizmoving/wizmoving-2.webp",
+   "size": 18458
+  },
+  {
+   "path": "assets/images/our-work/wizmoving/wizmoving-3.png",
+   "size": 106279
+  },
+  {
+   "path": "assets/images/our-work/wizmoving/wizmoving-4.png",
+   "size": 94862
+  },
+  {
+   "path": "assets/images/our-work/wizmoving/wizmoving-5.png",
+   "size": 180512
+  },
+  {
+   "path": "assets/images/our-work/wizmoving/wizmoving-6.webp",
+   "size": 26400
+  },
+  {
+   "path": "assets/images/our-work/wonderpark/wonderpark-1.webp",
+   "size": 205694
+  },
+  {
+   "path": "assets/images/our-work/wonderpark/wonderpark-2.webp",
+   "size": 56838
+  },
+  {
+   "path": "assets/images/our-work/wonderpark/wonderpark-3.webp",
+   "size": 19176
+  },
+  {
+   "path": "assets/images/our-work/wonderpark/wonderpark-4.png",
+   "size": 30285
+  },
+  {
+   "path": "assets/images/our-work/wonderpark/wonderpark-5.png",
+   "size": 52647
+  },
+  {
+   "path": "assets/images/our-work/wonderpark/wonderpark-6.webp",
+   "size": 24744
+  },
+  {
+   "path": "assets/images/our-work/wonderpark/wonderpark-7.png",
+   "size": 236130
+  },
+  {
+   "path": "assets/images/our-work/wonderpark/wonderpark-8.webp",
+   "size": 43048
+  },
+  {
+   "path": "assets/images/reviews/austin-moss.jpg",
+   "size": 63598
+  },
+  {
+   "path": "assets/images/reviews/emmalyn-marie.jpg",
+   "size": 24483
+  },
+  {
+   "path": "assets/images/reviews/mango-vans.jpg",
+   "size": 41974
+  },
+  {
+   "path": "assets/images/reviews/sequoia-salt.jpg",
+   "size": 33267
+  },
+  {
+   "path": "assets/images/reviews/servpro.jpg",
+   "size": 67819
+  },
+  {
+   "path": "assets/images/reviews/stormwater-pro.jpg",
+   "size": 14889
+  },
+  {
+   "path": "assets/images/reviews/z-movers.jpg",
+   "size": 30956
+  },
+  {
+   "path": "assets/images/team/annie.jpg",
+   "size": 47150
+  },
+  {
+   "path": "assets/images/team/luke.jpg",
+   "size": 100784
+  },
+  {
+   "path": "assets/images/team/matthew.jpg",
+   "size": 61331
+  },
+  {
+   "path": "assets/images/thumb.jpg",
+   "size": 59506
+  }
+ ]
+}

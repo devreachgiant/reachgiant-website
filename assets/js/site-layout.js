@@ -527,6 +527,17 @@ window.SiteLayout = { header, footer, icons: ICONS };
 if (document.readyState === 'complete') setTimeout(refreshLive, 0); else addEventListener('load', () => setTimeout(refreshLive, 0));
 /* page text, title and description saved in the admin panel (until the next deploy writes them into the file) */
 if (!/\/rg-admin(\/|$)/.test(location.pathname)) { const s = document.createElement('script'); s.src = ROOT + 'assets/js/live-pages.js'; document.head.appendChild(s); }
+/* A picture or video uploaded in the admin since the last deploy is not a file of the website yet: ask the database for it,
+   once. Works on any domain (the address is taken from the page). Not on a local Apache copy, which has no /api. */
+window.rgMediaFallback = el => {
+  const m = /assets\/images\/uploads\/([^?#/]+)/.exec(el.getAttribute('src') || '');
+  if (!m || el.dataset.rgTried || (location.port === '' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) return false;
+  el.dataset.rgTried = '1'; el.src = '/api/live/media/' + m[1]; return true;
+};
+if (!/\/rg-admin(\/|$)/.test(location.pathname)) document.addEventListener('error', e => {
+  const el = e.target;
+  if (el && /^(IMG|VIDEO|AUDIO|SOURCE)$/.test(el.tagName) && !el.hasAttribute('data-full')) window.rgMediaFallback(el);
+}, true);
 })();
 
 /* FAQs on every page: opening one question closes the others in the same list */

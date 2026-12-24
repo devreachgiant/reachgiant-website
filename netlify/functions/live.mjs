@@ -54,13 +54,14 @@ function rewriteOf(p) {
   return rewrites[p.replace(/\/+$/, '') || '/'] || null;
 }
 
-export default async (req) => {
+export default async (req, context = {}) => {
   const url = new URL(req.url);
   const p = url.pathname;
   if (req.method !== 'GET' && req.method !== 'HEAD') return reply({ error: 'Not found' }, 404);
   try {
     if (p.startsWith('/blog-post/')) return await article(p);
-    const what = p.replace(/^\/api\/live\/?/, '').replace(/\/+$/, '');
+    // /assets/images/uploads/<name> reaches here through the rewrite in netlify.toml with its own address
+    const what = p.startsWith('/assets/images/uploads/') ? 'media/' + p.slice('/assets/images/uploads/'.length) : p.replace(/^\/api\/live\/?/, '').replace(/\/+$/, '');
 
     if (what === 'site') return reply({ site: await C.liveItem('settings', 'site') });
 
@@ -89,7 +90,7 @@ export default async (req) => {
       if (!/^[\w.\-]+$/.test(name)) return reply({ error: 'Not found' }, 404);
       if (name.startsWith('.')) return reply({ error: 'Not found' }, 404);
       const info = await C.mediaInfo(name);
-      if (!info) return reply({ error: 'Not found' }, 404, { 'Cache-Control': 'no-store', 'Netlify-CDN-Cache-Control': 'no-store' });
+      if (!info) return await fromDeploy(req, context, name);
       const SLICE = 3 * 1024 * 1024, total = Number(info.size) || 0;   // a function answer can't be larger than 6 MB
       const rg = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range') || '');
       if (rg || total > SLICE) {
@@ -148,4 +149,20 @@ async function article(p) {
 function notFound() {
   const s = readFile('404.html');
   return s ? html(s.replace('<head>', '<head><meta name="robots" content="noindex, nofollow">'), 404) : new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain' } });
+}
+
+/* A file the database doesn't have (uploaded before the admin moved to this database, or committed with the site):
+   send the copy in this deploy. The deploy's own address serves its files directly; the marker header stops a loop. */
+async function fromDeploy(req, context, name) {
+  const gone = () => reply({ error: 'Not found' }, 404, { 'Cache-Control': 'no-store', 'Netlify-CDN-Cache-Control': 'no-store' });
+  const id = context.deploy && context.deploy.id, site = context.site && context.site.name;
+  if (!id || !site || req.headers.get('x-rg-from-deploy')) return gone();
+  try {
+    const h = { 'x-rg-from-deploy': '1' }; const rg = req.headers.get('range'); if (rg) h.range = rg;
+    const r = await fetch(`https://${id}--${site}.netlify.app/assets/images/uploads/${encodeURIComponent(name)}`, { headers: h });
+    if (!r.ok) return gone();
+    const out = { 'Content-Type': r.headers.get('content-type') || 'application/octet-stream', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=300', 'Netlify-CDN-Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800' };
+    ['content-length', 'content-range', 'etag', 'last-modified'].forEach(k => { const v = r.headers.get(k); if (v) out[k] = v; });
+    return new Response(req.method === 'HEAD' ? null : r.body, { status: r.status, headers: out });
+  } catch (e) { return gone(); }
 }

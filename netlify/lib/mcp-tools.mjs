@@ -186,12 +186,12 @@ export const TOOLS = [
   },
   {
     name: 'update_media', write: true,
-    description: 'Change a picture\'s alt text and/or title, rename it (posts and pages that use it are updated) or replace the file with a new one of the same type. Only the fields you send are changed.',
-    inputSchema: { type: 'object', properties: { name: { type: 'string', description: 'Current file name.' }, alt: { type: 'string', description: 'Alt text (what the picture shows), up to 300 characters.' }, title: { type: 'string' }, new_name: { type: 'string', description: 'New file name, without extension.' }, type: { type: 'string', description: 'MIME type of the new file (must match the old one).' }, data_base64: { type: 'string', description: 'New file content, base64.' } }, required: ['name'], additionalProperties: false },
+    description: 'Change a picture\'s alt text and/or title, or replace the file with a new one of the same type. The file name (its address) never changes. Only the fields you send are changed.',
+    inputSchema: { type: 'object', properties: { name: { type: 'string', description: 'Current file name.' }, alt: { type: 'string', description: 'Alt text (what the picture shows), up to 300 characters.' }, title: { type: 'string' }, type: { type: 'string', description: 'MIME type of the new file (must match the old one).' }, data_base64: { type: 'string', description: 'New file content, base64.' } }, required: ['name'], additionalProperties: false },
     async run(a, api) {
       const cur = (must(await api('GET', 'media')).items || []).find(x => x.name === a.name);
       if (!cur) throw new ToolError('No picture is called ' + a.name + '.');
-      const body = { name: a.name, alt: a.alt != null ? a.alt : cur.alt || '', title: a.title != null ? a.title : cur.title || '', ...(a.new_name ? { newName: a.new_name } : {}), ...(a.data_base64 ? { data: a.data_base64, type: a.type || cur.mime } : {}) };
+      const body = { name: a.name, alt: a.alt != null ? a.alt : cur.alt || '', title: a.title != null ? a.title : cur.title || '', ...(a.data_base64 ? { data: a.data_base64, type: a.type || cur.mime } : {}) };
       const d = must(await api('PUT', 'media', { body }));
       return { updated: true, name: d.name, path: d.path };
     },

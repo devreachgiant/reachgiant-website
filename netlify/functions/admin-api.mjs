@@ -270,13 +270,7 @@ export default async (req) => {
           if (data.length > PART_MAX) return json({ error: 'That file is too large to replace here (3 MB at most). Upload it as a new file instead.' }, 413);
           await C.putMedia(name, type, data, by); changedFiles = true;
         }
-        const ext = name.split('.').pop();
-        const base = String(b.newName || '').toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
-        if (base && base + '.' + ext !== name) {
-          const to = base + '.' + ext;
-          if (await C.getMedia(to)) return json({ error: 'Another picture is already called ' + to + '.' }, 409);
-          await C.renameMedia(name, to); cur = to; changedFiles = true;
-        }
+        // The file name (its address) never changes, whatever else is edited: pages and posts link to it.
         await C.setMediaMeta(cur, String(b.alt || '').slice(0, 300), String(b.title || '').slice(0, 200));
         const published = await publish(by, 'Picture details: ' + cur);
         return json({ ok: true, name: cur, path: 'assets/images/uploads/' + cur, published });

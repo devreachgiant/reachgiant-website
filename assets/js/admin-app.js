@@ -1733,8 +1733,8 @@ async function editImage(srcUrl, mime) {
   return ok ? result : null;
 }
 
-/* Picture details: alt text, title, file name, replace the picture, and where it is used.
-   Saving publishes, so posts that use a renamed picture keep showing it. */
+/* Picture details: alt text, title, replace the picture, and where it is used. The file name (the address the site
+   uses) is fixed and never changes, so editing the title can't break a picture on the website. */
 /* the website's own pictures and videos (assets/data/site-media.json, made by tools/build.js), with the alt text saved for them */
 async function loadSiteMedia() {
   try {
@@ -1804,13 +1804,13 @@ async function pictureDetails(m, nav) {
   let repl = null, result = null, go = 0;
   const ok = await modal({
     title: word[0].toUpperCase() + word.slice(1) + ' details', ok: 'Save & publish', wide: true, form: async v => {
-      const body = { name: m.name, alt: v.alt.trim(), title: v.title.trim(), newName: v.newName.trim() || base };
+      const body = { name: m.name, alt: v.alt.trim(), title: v.title.trim() };
       if (repl) Object.assign(body, repl);
       try {
         const r = await api('media', { method: 'PUT', body }); S.media = null;
         result = { name: r.name, alt: body.alt, title: body.title, size: repl ? Math.floor(repl.data.replace(/^data:[^,]+,/, '').length * 3 / 4) : m.size };
         if (r.published && !r.published.ok) toast('Saved, but the website didn’t update: ' + r.published.message, 'err', 6000);
-        else toast(r.name !== m.name ? 'Saved. Renamed to ' + r.name + ' everywhere it is used.' : 'Details saved.', 'ok', 4000);
+        else toast('Details saved.', 'ok', 4000);
         return '';
       } catch (e) { return e.message; }
     },
@@ -1820,10 +1820,10 @@ async function pictureDetails(m, nav) {
         <dl class="ap-pic-meta"><div><dt>Size</dt><dd data-sz>${fmtSize(m.size)}</dd></div><div><dt>${kind === 'doc' ? 'Kind' : kind === 'audio' ? 'Length' : 'Dimensions'}</dt><dd data-dim>…</dd></div>
           <div><dt>Type</dt><dd>${esc(ext.toUpperCase())}</dd></div><div><dt>Uploaded</dt><dd>${esc(ago(m.created_at))}${m.created_by ? ' by ' + esc(m.created_by) : ''}</dd></div></dl></div>
       <div class="ap-pic-f">
-        <label class="ap-f"><span>File name <small>used in the picture's address</small></span><span class="ap-pic-name"><input name="newName" value="${esc(base)}" spellcheck="false"><b>.${esc(ext)}</b></span></label>
+        <div class="ap-f"><span>File name <small>fixed, so the website's links to it never break</small></span><span class="ap-pic-name ap-locked">${ico('key')}<code>${esc(m.name)}</code></span></div>
         <label class="ap-f"><span>${kind === 'image' ? 'Alt text' : 'Description'} <small data-altn></small></span><textarea name="alt" rows="3" maxlength="300" placeholder="Describe what the picture shows, e.g. Laptop showing a Google Ads dashboard">${esc(m.alt || '')}</textarea>
           <small>Read by Google and screen readers. Used wherever this picture has no alt text of its own.</small></label>
-        <label class="ap-f"><span>Title <small>optional, shown when someone hovers the picture</small></span><input name="title" maxlength="200" value="${esc(m.title || '')}"></label>
+        <label class="ap-f"><span>Title <small>optional, shown on hover; changing it never changes the file name</small></span><input name="title" maxlength="200" value="${esc(m.title || '')}"></label>
         <div class="ap-f"><span>Address</span><span class="ap-pic-addr"><code data-addr>${esc(path)}</code><button type="button" class="ap-act" data-cpa title="Copy the address">${ico('copy')}</button></span></div>
         <div class="ap-f"><span>Used in</span><ul class="ap-pic-use" data-use><li class="ap-muted small">Looking…</li></ul></div>
       </div></div>`,
@@ -1833,7 +1833,7 @@ async function pictureDetails(m, nav) {
         const h = $('h3', box); h.insertAdjacentHTML('beforeend', ` <small class="ap-pic-count">${nav.i + 1} of ${nav.n}</small>`);
         const arrow = (d, label, path) => `<button type="button" class="ap-pic-nav ${d < 0 ? 'prev' : 'next'}" data-nav="${d}" aria-label="${label}" title="${label}"${(d < 0 ? nav.i === 0 : nav.i === nav.n - 1) ? ' disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></button>`;
         box.insertAdjacentHTML('beforeend', arrow(-1, 'Previous picture', 'M15 5l-7 7 7 7') + arrow(1, 'Next picture', 'M9 5l7 7-7 7'));
-        const dirty = () => repl || alt.value !== (m.alt || '') || $('[name=title]', box).value !== (m.title || '') || $('[name=newName]', box).value !== base;
+        const dirty = () => repl || alt.value !== (m.alt || '') || $('[name=title]', box).value !== (m.title || '');
         const step = async d => {
           if (d < 0 ? nav.i === 0 : nav.i === nav.n - 1) return;
           if (dirty() && !(await confirmBox('Discard your changes?', 'You changed this picture but did not save. Go to the next one anyway?', 'Discard'))) return;
@@ -1850,7 +1850,6 @@ async function pictureDetails(m, nav) {
       const sizeIt = () => { dim.textContent = img.naturalWidth ? img.naturalWidth + ' × ' + img.naturalHeight + ' px' : img.videoWidth ? img.videoWidth + ' × ' + img.videoHeight + ' px' + (img.duration ? ' · ' + Math.floor(img.duration / 60) + ':' + String(Math.round(img.duration % 60)).padStart(2, '0') : '') : img.duration ? Math.floor(img.duration / 60) + ':' + String(Math.round(img.duration % 60)).padStart(2, '0') + ' long' : '–'; };
       if (kind === 'image') img.complete ? sizeIt() : img.addEventListener('load', sizeIt); else if (kind === 'doc') dim.textContent = ext.toUpperCase() + ' file'; else img.addEventListener('loadedmetadata', sizeIt);
       const cnt = () => { altn.textContent = alt.value.length + ' / 300'; }; cnt(); alt.addEventListener('input', cnt);
-      $('[name=newName]', box).addEventListener('input', e => { const v = slugify(e.target.value) || base; $('[data-addr]', box).textContent = 'assets/images/uploads/' + v + '.' + ext; });
       $('[data-cpa]', box).addEventListener('click', async () => { const a = $('[data-addr]', box).textContent; try { await navigator.clipboard.writeText(a); toast('Address copied', 'info'); } catch (x) { toast(a, 'info'); } });
       $('[data-repl]', box).addEventListener('click', () => {
         const i = document.createElement('input'); i.type = 'file'; i.accept = m.mime;
